@@ -5,7 +5,7 @@ import { URL } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 
 /**
- * CineBook Uzbekistan Backend Server (Node.js + Prisma + TMDB Proxy)
+ * NOVA Streams Uzbekistan Backend Server (Node.js + Prisma + TMDB Proxy)
  * -------------------------------------------------------------------
  * - Enforces single location hierarchy: Uzbekistan -> Bukhara -> Bukhara (UZS).
  * - Enforces strictly two theatres: Ark Cinema (2K / 5.1) & Kino Theatre (4K / 7.1).
@@ -62,10 +62,10 @@ async function checkPostgresConnection() {
   try {
     await prisma.$queryRaw`SELECT 1`;
     postgresReady = true;
-    console.log('[CineBook DB] PostgreSQL connected via Prisma.');
+    console.log('[NOVA Streams DB] PostgreSQL connected via Prisma.');
   } catch (err) {
     postgresReady = false;
-    console.warn('[CineBook DB] PostgreSQL unavailable, using safe local persistence fallback:', err.code || err.message);
+    console.warn('[NOVA Streams DB] PostgreSQL unavailable, using safe local persistence fallback:', err.code || err.message);
   }
 }
 
@@ -161,7 +161,7 @@ async function refreshCoreLists() {
       }),
     ]);
   } catch (err) {
-    console.warn('[CineBook TMDB Refresh] Deferred:', err.message);
+    console.warn('[NOVA Streams TMDB Refresh] Deferred:', err.message);
   }
 }
 
@@ -433,7 +433,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', async () => {
   await checkPostgresConnection();
   console.log(
-    `[CineBook Uzbekistan Server] http://127.0.0.1:${PORT} | Location: Bukhara, Uzbekistan | TMDB Region: ${DEFAULT_REGION} (configured: ${isTmdbConfigured()})`
+    `[NOVA Streams Uzbekistan Server] http://127.0.0.1:${PORT} | Location: Bukhara, Uzbekistan | TMDB Region: ${DEFAULT_REGION} (configured: ${isTmdbConfigured()})`
   );
   refreshCoreLists();
 });

@@ -22,7 +22,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('[CineBook ErrorBoundary]', error, info);
+    console.error('[NOVA Streams ErrorBoundary]', error, info);
   }
 
   handleResetAndReload = (): void => {
@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<
       const keysToRemove: string[] = [];
       for (let i = 0; i < window.localStorage.length; i += 1) {
         const key = window.localStorage.key(i);
-        if (key && key.startsWith('cinebook_')) {
+        if (key && (key.startsWith('cinebook_') || key.startsWith('novastreams_'))) {
           keysToRemove.push(key);
         }
       }
@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<
         <div className="flex min-h-screen items-center justify-center bg-[#0B0B0D] px-4 text-[#F5F1E8]">
           <div className="w-full max-w-md rounded-2xl border border-[#343238] bg-[#151519] p-6 text-center shadow-cinematic">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D6B46A]">
-              CineBook Recovery
+              NOVA Streams Recovery
             </p>
             <h1 className="font-heading mt-2 text-2xl font-bold text-[#F5F1E8]">
               Unable to render session

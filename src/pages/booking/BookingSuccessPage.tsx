@@ -22,7 +22,7 @@ export function downloadDigitalTicket(booking: Booking): void {
 <html>
 <head>
 <meta charset="utf-8" />
-<title>CineBook Pass - ${booking.bookingRef}</title>
+<title>NOVA Streams Pass - ${booking.bookingRef}</title>
 <style>
   body { font-family: Inter, Arial, sans-serif; background: #0B0B0D; color: #F5F1E8; padding: 36px; }
   .pass { max-width: 560px; margin: 0 auto; background: #151519; border: 1px solid #D6B46A; border-radius: 18px; padding: 32px; }
@@ -36,7 +36,7 @@ export function downloadDigitalTicket(booking: Booking): void {
 </head>
 <body>
   <div class="pass">
-    <div class="brand">CINEBOOK PRIVATE PASS</div>
+    <div class="brand">NOVA STREAMS PRIVATE PASS</div>
     <h1>${booking.movieTitle}</h1>
     <p class="meta">${booking.theatreName} • ${booking.screenName}</p>
     <div class="grid">
@@ -53,7 +53,7 @@ export function downloadDigitalTicket(booking: Booking): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `CineBook-${booking.bookingRef}.html`;
+  a.download = `NOVA-Streams-${booking.bookingRef}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();

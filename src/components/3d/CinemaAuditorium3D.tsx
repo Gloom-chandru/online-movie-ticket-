@@ -66,7 +66,7 @@ function createScreenTexture(movie: Movie, screenFormat: string): THREE.CanvasTe
     ctx.fillStyle = '#D6B46A';
     ctx.font = '600 18px Inter, Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`CINEBOOK LUXURY • ${screenFormat.toUpperCase()}`, 512, 165);
+    ctx.fillText(`NOVA STREAMS • ${screenFormat.toUpperCase()}`, 512, 165);
 
     ctx.fillStyle = '#F5F1E8';
     ctx.font = 'bold 54px Inter, Arial, sans-serif';

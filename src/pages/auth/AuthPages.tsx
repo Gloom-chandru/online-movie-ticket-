@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Film,
   Loader2,
   Lock,
   Mail,
@@ -63,11 +62,13 @@ export const LoginPage: React.FC = () => {
       {/* Login Form */}
       <div className="flex-1 rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D6B46A]/45 bg-[#202026] text-[#D6B46A]">
-            <Film className="h-5 w-5" />
-          </div>
+          <img
+            src="/nova-streams-logo.jpg"
+            alt="NOVA Streams Logo"
+            className="h-10 w-10 rounded-xl border border-[#D6B46A]/45 object-cover"
+          />
           <span className="font-heading text-2xl font-bold text-[#F5F1E8]">
-            Sign in to CineBook
+            Sign in to NOVA Streams
           </span>
         </div>
         <p className="mt-2 text-sm text-[#A7A5A1]">
@@ -166,7 +167,7 @@ export const LoginPage: React.FC = () => {
         </Button>
 
         <p className="mt-6 text-center text-xs text-[#A7A5A1]">
-          New to CineBook?{' '}
+          New to NOVA Streams?{' '}
           <Link to="/register" className="font-semibold text-[#D6B46A] hover:underline">
             Create an account
           </Link>
@@ -270,7 +271,7 @@ export const RegisterPage: React.FC = () => {
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
       <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
         <h1 className="font-heading text-2xl font-bold text-[#F5F1E8]">
-          Create Your CineBook Membership
+          Create Your NOVA Streams Membership
         </h1>
         <p className="mt-1 text-sm text-[#A7A5A1]">
           Save your preferred cinemas, smart seat profiles, and digital QR passes.
@@ -439,7 +440,7 @@ export const ForgotPasswordPage: React.FC = () => {
       <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
         <h1 className="font-heading text-2xl font-bold text-[#F5F1E8]">Reset Password</h1>
         <p className="mt-1 text-sm text-[#A7A5A1]">
-          Enter your CineBook email to receive a simulated password reset link.
+          Enter your NOVA Streams email to receive a simulated password reset link.
         </p>
 
         {sent ? (

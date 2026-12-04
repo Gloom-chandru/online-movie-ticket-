@@ -332,7 +332,7 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="mb-4 border-b border-[#343238] pb-3">
             <Badge variant="gold">Executive Admin</Badge>
             <h1 className="font-heading mt-2 text-lg font-bold text-[#F5F1E8]">
-              CineBook Control
+              NOVA Streams Control
             </h1>
           </div>
 

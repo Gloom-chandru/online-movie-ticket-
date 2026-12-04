@@ -411,7 +411,7 @@ export const movieDataService = {
           postgresConnected: false,
           loading: false,
           lastSyncedAt: null,
-          error: err instanceof Error ? err.message : 'Unable to reach CineBook API server',
+          error: err instanceof Error ? err.message : 'Unable to reach NOVA Streams API server',
           region: 'UZ',
         },
       };

@@ -21,7 +21,7 @@ export const OffersPage: React.FC = () => {
           <Tag className="h-3.5 w-3.5 text-[#D6B46A]" /> Privilege Codes & Rewards
         </Badge>
         <h1 className="font-heading mt-3 text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
-          CineBook Privileges
+          NOVA Streams Privileges
         </h1>
         <p className="mt-1.5 text-sm text-[#A7A5A1]">
           Apply any verified privilege code during checkout to unlock instant ticket savings.

@@ -8,8 +8,8 @@ import { User } from '@/types';
  * Replace with JWT / Google OAuth endpoints in Node.js + Express backend.
  */
 
-const STORAGE_SESSION_KEY = 'cinebook_auth_user_uz_v5';
-const STORAGE_USERS_KEY = 'cinebook_users_uz_v5';
+const STORAGE_SESSION_KEY = 'novastreams_auth_user_uz_v1';
+const STORAGE_USERS_KEY = 'novastreams_users_uz_v1';
 
 function getRegisteredAccounts(): MockCredentialAccount[] {
   const cached = readStorage<MockCredentialAccount[] | null>(STORAGE_USERS_KEY, null);
@@ -47,7 +47,7 @@ export const authService = {
     const accounts = getRegisteredAccounts();
     const found = accounts.find((a) => a.email.toLowerCase() === normalized);
     if (!found) {
-      return { ok: false, error: 'No CineBook account found for this email.' };
+      return { ok: false, error: 'No NOVA Streams account found for this email.' };
     }
     if (found.password !== password) {
       return { ok: false, error: 'Incorrect password. Try Password@123 for demo accounts.' };

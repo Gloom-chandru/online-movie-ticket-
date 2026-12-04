@@ -1,5 +1,5 @@
 import React from 'react';
-import { Film, Globe, Instagram, Mail, Twitter, Youtube } from 'lucide-react';
+import { Globe, Instagram, Mail, Twitter, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Footer: React.FC = () => {
@@ -9,16 +9,19 @@ export const Footer: React.FC = () => {
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6B46A]/40 bg-[#151519] text-[#D6B46A]">
-                <Film className="h-4.5 w-4.5" />
-              </div>
+              <img
+                src="/nova-streams-logo.jpg"
+                alt="NOVA Streams Logo"
+                className="h-10 w-10 rounded-xl border border-[#D6B46A]/45 object-cover"
+              />
               <span className="font-heading text-xl font-bold text-[#F5F1E8]">
-                Cine<span className="text-[#D6B46A]">Book</span>
+                NOVA <span className="text-[#D6B46A]">Streams</span>
               </span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#A7A5A1]">
-              Don’t Just Book a Seat. Experience the Best View. Curated 3D auditorium seat
-              preview and online ticketing for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
+              Don’t Just Book a Seat. Experience the Best View. NOVA Streams pairs curated film
+              discovery, intelligent seat sightline scoring, and an interactive 3D auditorium preview
+              for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
             </p>
             <div className="mt-6 flex items-center gap-3">
               {[
@@ -66,11 +69,11 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="font-heading text-sm font-semibold text-[#F5F1E8]">CineBook</h4>
+            <h4 className="font-heading text-sm font-semibold text-[#F5F1E8]">NOVA Streams</h4>
             <ul className="mt-4 space-y-2.5 text-sm text-[#A7A5A1]">
               <li>
                 <Link to="/info/about" className="transition hover:text-[#D6B46A]">
-                  About CineBook
+                  About NOVA Streams
                 </Link>
               </li>
               <li>
@@ -98,7 +101,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#343238] pt-6 text-xs text-[#A7A5A1]/80 sm:flex-row">
-          <p>© {new Date().getFullYear()} CineBook Uzbekistan • Bukhara Region (UZS). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} NOVA Streams Uzbekistan • Bukhara Region (UZS). All rights reserved.</p>
           <p>Ark Cinema (2K • Dolby 5.1) & Kino Theatre (4K • Dolby 7.1)</p>
         </div>
       </div>

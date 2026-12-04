@@ -8,30 +8,30 @@ const INFO_CONTENT: Record<
   { title: string; subtitle: string; sections: { heading: string; body: string }[] }
 > = {
   about: {
-    title: 'About CineBook',
+    title: 'About NOVA Streams',
     subtitle: "Don't Just Book a Seat. Experience the Best View.",
     sections: [
       {
         heading: 'Precision Seat Discovery',
-        body: 'CineBook combines a mathematical sightline scoring engine with an interactive 3D cinema auditorium so moviegoers can evaluate screen angle, distance, and comfort before booking.',
+        body: 'NOVA Streams combines a mathematical sightline scoring engine with an interactive 3D cinema auditorium so moviegoers can evaluate screen angle, distance, and comfort before booking.',
       },
       {
         heading: 'Built for Bukhara Cinemas',
-        body: 'CineBook powers premier theatre discovery and digital QR ticketing exclusively for Ark Cinema (2K, Dolby 5.1) and Kino Theatre (4K, Dolby 7.1) in Bukhara, Uzbekistan.',
+        body: 'NOVA Streams powers premier theatre discovery and digital QR ticketing exclusively for Ark Cinema (2K, Dolby 5.1) and Kino Theatre (4K, Dolby 7.1) in Bukhara, Uzbekistan.',
       },
     ],
   },
   contact: {
-    title: 'Contact CineBook',
+    title: 'Contact NOVA Streams',
     subtitle: '24/7 Concierge & Partner Onboarding',
     sections: [
       {
         heading: 'Customer Concierge (Bukhara)',
-        body: 'Email concierge@cinebook.uz or call +998 65 224 00 88 for assistance with Ark Cinema and Kino Theatre bookings, refunds, or digital passes.',
+        body: 'Email concierge@novastreams.uz or call +998 65 224 00 88 for assistance with Ark Cinema and Kino Theatre bookings, refunds, or digital passes.',
       },
       {
         heading: 'Venue Operations',
-        body: 'Bukhara Theatre Operations Team: partners@cinebook.uz • Bukhara Region, Uzbekistan.',
+        body: 'Bukhara Theatre Operations Team: partners@novastreams.uz • Bukhara Region, Uzbekistan.',
       },
     ],
   },
@@ -51,7 +51,7 @@ const INFO_CONTENT: Record<
   },
   terms: {
     title: 'Terms of Service',
-    subtitle: 'CineBook Platform Usage Guidelines',
+    subtitle: 'NOVA Streams Platform Usage Guidelines',
     sections: [
       {
         heading: 'Demo Environment Notice',
@@ -69,7 +69,7 @@ const INFO_CONTENT: Record<
     sections: [
       {
         heading: 'Payment Safety',
-        body: 'CineBook never stores raw card numbers on client devices. Checkout supports Uzcard, Humo, Payme, Click, and international Visa/Mastercard in Uzbekistani Som (UZS).',
+        body: 'NOVA Streams never stores raw card numbers on client devices. Checkout supports Uzcard, Humo, Payme, Click, and international Visa/Mastercard in Uzbekistani Som (UZS).',
       },
       {
         heading: 'Booking Persistence',

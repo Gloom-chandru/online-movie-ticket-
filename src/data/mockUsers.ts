@@ -9,7 +9,7 @@ export const MOCK_ACCOUNTS: MockCredentialAccount[] = [
   {
     id: 'user-demo-1',
     name: 'Timur Rakhimov',
-    email: 'timur@cinebook.uz',
+    email: 'timur@novastreams.uz',
     phone: '+998 90 123 45 67',
     role: 'USER',
     cityId: 'bukhara',
@@ -20,7 +20,7 @@ export const MOCK_ACCOUNTS: MockCredentialAccount[] = [
   {
     id: 'admin-demo-1',
     name: 'Madina Karimova',
-    email: 'admin@cinebook.uz',
+    email: 'admin@novastreams.uz',
     phone: '+998 90 999 00 11',
     role: 'ADMIN',
     cityId: 'bukhara',
@@ -31,7 +31,7 @@ export const MOCK_ACCOUNTS: MockCredentialAccount[] = [
   {
     id: 'partner-ark-1',
     name: 'Ark Cinema Desk',
-    email: 'ark@cinebook.uz',
+    email: 'ark@novastreams.uz',
     phone: '+998 65 224 11 22',
     role: 'THEATRE_PARTNER',
     cityId: 'bukhara',
@@ -43,7 +43,7 @@ export const MOCK_ACCOUNTS: MockCredentialAccount[] = [
   {
     id: 'partner-kino-1',
     name: 'Kino Theatre Desk',
-    email: 'kino@cinebook.uz',
+    email: 'kino@novastreams.uz',
     phone: '+998 65 224 88 99',
     role: 'THEATRE_PARTNER',
     cityId: 'bukhara',
