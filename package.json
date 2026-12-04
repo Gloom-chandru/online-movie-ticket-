@@ -8,7 +8,7 @@
     "server": "node server/tmdbServer.mjs",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
-    "build": "tsc -b && vite build",
+    "build": "node ./node_modules/typescript/bin/tsc -b && node ./node_modules/vite/bin/vite.js build",
     "preview": "vite preview"
   },
   "dependencies": {
