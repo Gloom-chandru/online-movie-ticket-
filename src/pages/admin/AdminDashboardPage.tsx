@@ -23,11 +23,11 @@ import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { MetricBarChart, TrendSparkColumns } from '@/components/dashboard/DashboardCharts';
 import { useApp } from '@/context/AppContext';
-import { createStandardScreen, getUpcomingDates } from '@/data/mockTheatres';
+import { getUpcomingDates } from '@/data/mockTheatres';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
-import { Movie, SeatCategory, Showtime, Theatre } from '@/types';
+import { Movie, SeatCategory, Showtime } from '@/types';
 import { formatCurrency } from '@/utils/format';
 
 type AdminSection =
@@ -90,7 +90,6 @@ export const AdminDashboardPage: React.FC = () => {
   const bookings = useMemo(() => bookingService.getAllBookings(), [dataVersion]);
   const users = useMemo(() => authService.getAllUsers(), [dataVersion]);
   const coupons = useMemo(() => bookingService.getCoupons(), [dataVersion]);
-  const cities = useMemo(() => cinemaService.getCities(), []);
 
   const [tableSearch, setTableSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -100,19 +99,18 @@ export const AdminDashboardPage: React.FC = () => {
   const [movieModalOpen, setMovieModalOpen] = useState(false);
   const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
   const [mvTitle, setMvTitle] = useState('');
-  const [mvLang, setMvLang] = useState('Tamil');
+  const [mvLang, setMvLang] = useState('English');
   const [mvGenre, setMvGenre] = useState('Action');
   const [mvRating, setMvRating] = useState(8.5);
   const [mvDuration, setMvDuration] = useState(145);
   const [mvDirector, setMvDirector] = useState('');
 
-  const [theatreModalOpen, setTheatreModalOpen] = useState(false);
-  const [thName, setThName] = useState('');
-  const [thCity, setThCity] = useState('chennai');
-  const [thArea, setThArea] = useState('');
-  const [thAddress, setThAddress] = useState('');
-
   const [showModalOpen, setShowModalOpen] = useState(false);
+  const [editingShowPrices, setEditingShowPrices] = useState<Showtime | null>(null);
+  const [priceStandard, setPriceStandard] = useState(45000);
+  const [priceGold, setPriceGold] = useState(55000);
+  const [pricePremium, setPricePremium] = useState(75000);
+  const [priceVip, setPriceVip] = useState(95000);
   const [newShowMovieId, setNewShowMovieId] = useState(movies[0]?.id ?? '');
   const [newShowTheatreId, setNewShowTheatreId] = useState(theatres[0]?.id ?? '');
   const [newShowTime, setNewShowTime] = useState('19:00');
@@ -128,7 +126,7 @@ export const AdminDashboardPage: React.FC = () => {
     selectedConfigTheatre?.screens[0];
 
   const [couponCode, setCouponCode] = useState('');
-  const [couponValue, setCouponValue] = useState(100);
+  const [couponValue, setCouponValue] = useState(10000);
 
   const totalRevenue = useMemo(
     () =>
@@ -188,9 +186,12 @@ export const AdminDashboardPage: React.FC = () => {
           originalTitle: mvTitle.trim(),
           tagline: '',
           synopsis: `${mvTitle.trim()} theatrical listing.`,
-          industry: ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'Bengali', 'Marathi', 'Punjabi', 'Gujarati'].includes(mvLang)
-            ? 'Indian'
-            : 'International',
+          industry:
+            mvLang === 'Uzbek'
+              ? 'Uzbek'
+              : ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'Bengali', 'Marathi', 'Punjabi', 'Gujarati'].includes(mvLang)
+              ? 'Indian'
+              : 'International',
           genres: [mvGenre],
           language: mvLang,
           availableLanguages: [mvLang],
@@ -205,7 +206,7 @@ export const AdminDashboardPage: React.FC = () => {
           status: 'now_showing',
           trending: true,
           recommended: true,
-          formats: ['Dolby Atmos', '2D'],
+          formats: ['4K', '2K', 'Dolby 7.1', 'Dolby 5.1'],
           director: mvDirector || null,
           productionCompanies: [],
           cast: [],
@@ -217,8 +218,8 @@ export const AdminDashboardPage: React.FC = () => {
           backdropUrl: null,
           accentHex: '#D6B46A',
           popularityScore: 85,
-          theatricalCities: ['chennai', 'bengaluru', 'mumbai', 'delhi', 'hyderabad'],
-          streamingIN: [],
+          theatricalCities: ['bukhara'],
+          streamingUZ: [],
           similarMovieIds: [],
           reviews: [],
           lastUpdatedAt: today,
@@ -232,30 +233,6 @@ export const AdminDashboardPage: React.FC = () => {
   const handleDeleteMovie = (id: string) => {
     cinemaService.deleteMovie(id);
     refreshData();
-  };
-
-  const handleSaveTheatre = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!thName.trim()) return;
-    const id = thName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const newTheatre: Theatre = {
-      id,
-      name: thName.trim(),
-      cityId: thCity,
-      area: thArea.trim() || 'City Centre',
-      address: thAddress.trim() || 'Main Commercial Boulevard',
-      distanceKm: 3.5,
-      formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-      facilities: ['4K Laser', 'Dolby Atmos', 'Parking'],
-      partnerId: 'partner-chennai-1',
-      screens: [createStandardScreen(`scr-${id}-1`, id, 'Audi 01 • Atmos', 'Dolby Atmos')],
-    };
-    cinemaService.saveTheatre(newTheatre);
-    refreshData();
-    setTheatreModalOpen(false);
-    setThName('');
-    setThArea('');
-    setThAddress('');
   };
 
   const handleCreateShowtime = (e: React.FormEvent) => {
@@ -273,8 +250,10 @@ export const AdminDashboardPage: React.FC = () => {
       time: newShowTime,
       format: scr.format,
       language: 'English',
-      prices: { silver: 190, gold: 280, premium: 380, recliner: 560 },
-      occupiedSeatIds: ['F6', 'F7', 'G7'],
+      prices: th.isPremiumTier
+        ? { standard: 55000, gold: 70000, premium: 90000, vip: 120000 }
+        : { standard: 45000, gold: 55000, premium: 75000, vip: 95000 },
+      occupiedSeatIds: ['R6-7', 'R6-8'],
       lockedSeatIds: [],
       unavailableSeatIds: [],
       status: 'available',
@@ -282,6 +261,27 @@ export const AdminDashboardPage: React.FC = () => {
     cinemaService.createShowtime(show);
     refreshData();
     setShowModalOpen(false);
+  };
+
+  const openPriceEditor = (s: Showtime) => {
+    setEditingShowPrices(s);
+    setPriceStandard(s.prices.standard);
+    setPriceGold(s.prices.gold);
+    setPricePremium(s.prices.premium);
+    setPriceVip(s.prices.vip);
+  };
+
+  const handleSaveShowPrices = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingShowPrices) return;
+    cinemaService.updateShowtimePrices(editingShowPrices.id, {
+      standard: priceStandard,
+      gold: priceGold,
+      premium: pricePremium,
+      vip: priceVip,
+    });
+    refreshData();
+    setEditingShowPrices(null);
   };
 
   const handleRowCategoryChange = (rowLabel: string, cat: SeatCategory) => {
@@ -406,15 +406,15 @@ export const AdminDashboardPage: React.FC = () => {
                 />
 
                 <TrendSparkColumns
-                  title="Monthly Revenue (₹ Thousands)"
-                  subtitle="Gross platform ticket volume"
+                  title="Monthly Revenue (UZS Millions)"
+                  subtitle="Gross platform ticket volume in Bukhara"
                   points={[
-                    { label: 'Jul', value: 420 },
-                    { label: 'Aug', value: 510 },
-                    { label: 'Sep', value: 485 },
-                    { label: 'Oct', value: 640 },
-                    { label: 'Nov', value: 790 },
-                    { label: 'Dec', value: 865 },
+                    { label: 'Jul', value: 42 },
+                    { label: 'Aug', value: 51 },
+                    { label: 'Sep', value: 49 },
+                    { label: 'Oct', value: 64 },
+                    { label: 'Nov', value: 79 },
+                    { label: 'Dec', value: 87 },
                   ]}
                   accentHex="#E8D5A3"
                 />
@@ -571,29 +571,44 @@ export const AdminDashboardPage: React.FC = () => {
           {section === 'theatres' && (
             <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">Manage Theatres</h2>
-                <Button size="sm" onClick={() => setTheatreModalOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" /> Add Theatre
-                </Button>
+                <div>
+                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                    Bukhara Partner Theatres
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#A7A5A1]">
+                    Strictly configured for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
+                  </p>
+                </div>
+                <Badge variant="gold">2 Active Cinemas • Bukhara</Badge>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {theatres.map((t) => (
                   <div
                     key={t.id}
-                    className="rounded-2xl border border-[#343238] bg-[#202026] p-4"
+                    className={`rounded-2xl border p-5 ${
+                      t.isPremiumTier
+                        ? 'border-[#D6B46A]/55 bg-[#202026]'
+                        : 'border-[#343238] bg-[#202026]'
+                    }`}
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-heading text-base font-bold text-[#F5F1E8]">
                           {t.name}
                         </h3>
                         <p className="text-xs text-[#A7A5A1]">
-                          {t.area} • {cities.find((c) => c.id === t.cityId)?.name}
+                          {t.area} • Bukhara, Uzbekistan
                         </p>
                       </div>
-                      <Badge variant="gold">{t.screens.length} Screens</Badge>
+                      <Badge variant={t.isPremiumTier ? 'gold' : 'success'}>{t.status}</Badge>
                     </div>
-                    <p className="mt-2 text-xs text-[#A7A5A1]/80">{t.address}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      <Badge variant="gold">{t.projectionQuality} Projection</Badge>
+                      <Badge variant="burgundy">{t.audioSystem}</Badge>
+                      <Badge variant="outline">{t.category}</Badge>
+                      <Badge variant="outline">{t.screens.length} Screens</Badge>
+                    </div>
+                    <p className="mt-2.5 text-xs text-[#A7A5A1]/80">{t.address}</p>
                   </div>
                 ))}
               </div>
@@ -606,7 +621,7 @@ export const AdminDashboardPage: React.FC = () => {
                 Screen & Seating Tier Configuration
               </h2>
               <p className="mt-1 text-xs text-[#A7A5A1]">
-                Assign row categories (Silver, Gold, Premium, Recliner) per auditorium.
+                Assign row categories (Standard, Gold, Premium, VIP) per auditorium.
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -656,10 +671,10 @@ export const AdminDashboardPage: React.FC = () => {
                         }
                         className="rounded-lg border border-[#343238] bg-[#151519] px-2 py-1 text-xs text-[#D6B46A]"
                       >
-                        <option value="silver">Silver</option>
+                        <option value="standard">Standard</option>
                         <option value="gold">Gold</option>
                         <option value="premium">Premium</option>
-                        <option value="recliner">Recliner</option>
+                        <option value="vip">VIP</option>
                       </select>
                     </div>
                   ))}
@@ -686,8 +701,9 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 pr-4">Theatre</th>
                       <th className="py-3 pr-4">Date & Time</th>
                       <th className="py-3 pr-4">Format</th>
-                      <th className="py-3 pr-4">Silver / Gold / Prem</th>
-                      <th className="py-3 text-right">Status</th>
+                      <th className="py-3 pr-4">Std / Gold / Prem / VIP (UZS)</th>
+                      <th className="py-3 pr-4">Status</th>
+                      <th className="py-3 text-right">Pricing</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#343238]/60">
@@ -705,12 +721,18 @@ export const AdminDashboardPage: React.FC = () => {
                           </td>
                           <td className="py-3 pr-4 text-[#F5F1E8]">{s.format}</td>
                           <td className="py-3 pr-4 text-[#79A88A]">
-                            ₹{s.prices.silver} / ₹{s.prices.gold} / ₹{s.prices.premium}
+                            {formatCurrency(s.prices.standard)} / {formatCurrency(s.prices.gold)} /{' '}
+                            {formatCurrency(s.prices.premium)} / {formatCurrency(s.prices.vip)}
                           </td>
-                          <td className="py-3 text-right">
+                          <td className="py-3 pr-4">
                             <Badge variant={s.status === 'available' ? 'success' : 'gold'}>
                               {s.status}
                             </Badge>
+                          </td>
+                          <td className="py-3 text-right">
+                            <Button size="sm" variant="ghost" onClick={() => openPriceEditor(s)}>
+                              <Edit3 className="h-3.5 w-3.5 text-[#D6B46A]" />
+                            </Button>
                           </td>
                         </tr>
                       );
@@ -821,7 +843,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3 pr-4">
                           <Badge variant="gold">{u.role}</Badge>
                         </td>
-                        <td className="py-3 pr-4 capitalize text-[#E8D5A3]">{u.cityId}</td>
+                        <td className="py-3 pr-4 capitalize text-[#E8D5A3]">Bukhara, Uzbekistan</td>
                       </tr>
                     ))}
                   </tbody>
@@ -839,10 +861,10 @@ export const AdminDashboardPage: React.FC = () => {
                   if (!couponCode.trim()) return;
                   bookingService.saveCoupon({
                     code: couponCode.trim().toUpperCase(),
-                    description: `Flat ₹${couponValue} promotional privilege`,
+                    description: `Flat ${formatCurrency(couponValue)} privilege discount`,
                     discountType: 'flat',
                     value: couponValue,
-                    minOrder: 300,
+                    minOrder: 40000,
                     active: true,
                   });
                   refreshData();
@@ -861,9 +883,10 @@ export const AdminDashboardPage: React.FC = () => {
                   type="number"
                   value={couponValue}
                   onChange={(e) => setCouponValue(Number(e.target.value))}
-                  min={50}
-                  max={500}
-                  className="h-10 w-28 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                  min={5000}
+                  max={100000}
+                  step={5000}
+                  className="h-10 w-32 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                 />
                 <Button type="submit" size="sm">
                   Add Flat Coupon
@@ -905,8 +928,8 @@ export const AdminDashboardPage: React.FC = () => {
                 {section === 'reports'
                   ? `Platform summary: ${bookings.length} total transactions generating ${formatCurrency(
                       totalRevenue
-                    )} across ${theatres.length} partner multiplexes.`
-                  : 'Default convenience fee: ₹32/seat • GST: 18% on fee • Max seats per order: 6 • Backend adapter: Mock LocalStorage v1.'}
+                    )} across ${theatres.length} partner cinemas in Bukhara, Uzbekistan.`
+                  : 'Service fee: 3,500 UZS/seat • Tax: 12% on fee • Max seats per order: 6 • Region: Bukhara, Uzbekistan • Currency: UZS.'}
               </p>
             </div>
           )}
@@ -935,7 +958,7 @@ export const AdminDashboardPage: React.FC = () => {
               onChange={(e) => setMvLang(e.target.value)}
               className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
             >
-              {['Tamil', 'Telugu', 'Malayalam', 'Hindi', 'English', 'Kannada'].map((l) => (
+              {['Uzbek', 'English', 'Russian', 'Hindi', 'Tamil', 'Telugu', 'Malayalam', 'Korean'].map((l) => (
                 <option key={l} value={l}>
                   {l}
                 </option>
@@ -985,49 +1008,62 @@ export const AdminDashboardPage: React.FC = () => {
         </form>
       </Modal>
 
-      {/* Add Theatre Modal */}
+      {/* Edit Showtime Prices Modal */}
       <Modal
-        open={theatreModalOpen}
-        onClose={() => setTheatreModalOpen(false)}
-        title="Add Partner Theatre"
-        maxWidthClass="max-w-lg"
+        open={Boolean(editingShowPrices)}
+        onClose={() => setEditingShowPrices(null)}
+        title="Edit Ticket Pricing (UZS)"
+        maxWidthClass="max-w-md"
       >
-        <form onSubmit={handleSaveTheatre} className="space-y-4">
-          <input
-            type="text"
-            value={thName}
-            onChange={(e) => setThName(e.target.value)}
-            placeholder="Theatre Name"
-            required
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8]"
-          />
-          <select
-            value={thCity}
-            onChange={(e) => setThCity(e.target.value)}
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
-          >
-            {cities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            value={thArea}
-            onChange={(e) => setThArea(e.target.value)}
-            placeholder="Neighbourhood / Area"
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8]"
-          />
-          <input
-            type="text"
-            value={thAddress}
-            onChange={(e) => setThAddress(e.target.value)}
-            placeholder="Street Address"
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8]"
-          />
+        <form onSubmit={handleSaveShowPrices} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs text-[#A7A5A1]">Standard (UZS)</label>
+              <input
+                type="number"
+                min={10000}
+                step={5000}
+                value={priceStandard}
+                onChange={(e) => setPriceStandard(Number(e.target.value))}
+                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#A7A5A1]">Gold (UZS)</label>
+              <input
+                type="number"
+                min={10000}
+                step={5000}
+                value={priceGold}
+                onChange={(e) => setPriceGold(Number(e.target.value))}
+                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#A7A5A1]">Premium (UZS)</label>
+              <input
+                type="number"
+                min={10000}
+                step={5000}
+                value={pricePremium}
+                onChange={(e) => setPricePremium(Number(e.target.value))}
+                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#A7A5A1]">VIP (UZS)</label>
+              <input
+                type="number"
+                min={10000}
+                step={5000}
+                value={priceVip}
+                onChange={(e) => setPriceVip(Number(e.target.value))}
+                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              />
+            </div>
+          </div>
           <Button type="submit" className="w-full">
-            Create Theatre
+            Save UZS Pricing
           </Button>
         </form>
       </Modal>

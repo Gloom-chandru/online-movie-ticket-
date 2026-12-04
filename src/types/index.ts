@@ -1,6 +1,6 @@
 export type UserRole = 'USER' | 'ADMIN' | 'THEATRE_PARTNER';
 
-export type SeatCategory = 'silver' | 'gold' | 'premium' | 'recliner';
+export type SeatCategory = 'standard' | 'gold' | 'premium' | 'vip';
 
 export type SeatState = 'available' | 'selected' | 'occupied' | 'locked' | 'unavailable';
 
@@ -23,12 +23,11 @@ export type SeatPreference =
   | 'avoid_front';
 
 export type PaymentMethod =
-  | 'upi'
-  | 'gpay'
-  | 'phonepe'
-  | 'credit_card'
-  | 'debit_card'
-  | 'netbanking';
+  | 'uzcard'
+  | 'humo'
+  | 'payme'
+  | 'click'
+  | 'credit_card';
 
 export interface CastMember {
   name: string;
@@ -47,10 +46,10 @@ export interface MovieReview {
 
 export interface StreamingListing {
   provider: string;
-  region: 'IN';
+  region: 'UZ' | 'GLOBAL';
   availabilityType: StreamingAvailabilityType;
   officialUrl: string;
-  verifiedIN: boolean;
+  verifiedRegion: boolean;
   lastVerifiedAt: string;
 }
 
@@ -61,17 +60,15 @@ export interface Movie {
   originalTitle: string;
   tagline: string;
   synopsis: string;
-  industry: 'Indian' | 'International';
+  industry: 'Uzbek' | 'Indian' | 'International';
   genres: string[];
   language: string;
   availableLanguages: string[];
   dubbedLanguages: string[];
-  /** Verified rating when supplied by TMDB/IMDb; null when live API is unconfigured */
   rating: number | null;
   ratingSource?: 'TMDB' | 'IMDb';
   votesCount: string | null;
   durationMinutes: number | null;
-  /** ISO YYYY-MM-DD when officially confirmed; null means Release Date TBA */
   releaseDate: string | null;
   releaseDateConfirmed: boolean;
   releaseYear: number | null;
@@ -90,9 +87,8 @@ export interface Movie {
   backdropUrl: string | null;
   accentHex: string;
   popularityScore: number;
-  /** Cities where valid theatrical inventory exists */
   theatricalCities: string[];
-  streamingIN: StreamingListing[];
+  streamingUZ: StreamingListing[];
   similarMovieIds: string[];
   reviews: MovieReview[];
   lastUpdatedAt: string;
@@ -100,10 +96,12 @@ export interface Movie {
 }
 
 export interface City {
-  id: string;
-  name: string;
-  state: string;
-  popular: boolean;
+  id: 'bukhara';
+  name: 'Bukhara';
+  region: 'Bukhara';
+  country: 'Uzbekistan';
+  state: 'Bukhara, Uzbekistan';
+  popular: true;
 }
 
 export interface Screen {
@@ -114,6 +112,7 @@ export interface Screen {
   rows: string[];
   seatsPerRow: number;
   aisleAfterCols: number[];
+  aisleAfterRows: number[];
   rowCategories: Record<string, SeatCategory>;
   screenWidthMeters: number;
   frontRowDistanceMeters: number;
@@ -123,10 +122,15 @@ export interface Screen {
 export interface Theatre {
   id: string;
   name: string;
-  cityId: string;
+  cityId: 'bukhara';
   area: string;
   address: string;
   distanceKm: number;
+  audioSystem: string;
+  projectionQuality: string;
+  category: string;
+  status: 'ACTIVE';
+  isPremiumTier: boolean;
   formats: string[];
   facilities: string[];
   partnerId: string;
@@ -155,6 +159,7 @@ export interface Seat {
   rowIndex: number;
   col: number;
   colIndex: number;
+  block: 'left' | 'center' | 'right';
   category: SeatCategory;
   price: number;
   state: SeatState;
@@ -193,7 +198,7 @@ export interface User {
   email: string;
   phone: string;
   role: UserRole;
-  cityId: string;
+  cityId: 'bukhara';
   partnerTheatreId?: string;
   createdAt: string;
 }
@@ -236,6 +241,7 @@ export interface Booking {
   discount: number;
   couponCode?: string;
   totalAmount: number;
+  currency: 'UZS';
   paymentMethod: PaymentMethod;
   paymentStatus: 'PAID' | 'REFUNDED';
   bookingStatus: 'UPCOMING' | 'COMPLETED' | 'CANCELLED';

@@ -49,16 +49,16 @@ function formatAvailabilityType(type: string): string {
 }
 
 export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) => {
-  const { selectedCity, openTrailer, isMovieReminded, toggleMovieReminder } = useApp();
+  const { openTrailer, isMovieReminded, toggleMovieReminder } = useApp();
 
-  const isAvailableInSelectedCity =
-    movie.status === 'now_showing' && movie.theatricalCities.includes(selectedCity.id);
+  const isAvailableInBukhara =
+    movie.status === 'now_showing' && (movie.theatricalCities ?? []).includes('bukhara');
   const reminded = isMovieReminded(movie.id);
   const countdown =
     movie.status === 'upcoming'
       ? getCountdownLabel(movie.releaseDate, movie.releaseDateConfirmed)
       : null;
-  const primaryStream = movie.streamingIN.find((s) => s.verifiedIN);
+  const primaryStream = (movie.streamingUZ ?? []).find((s) => s.verifiedRegion);
 
   const badgeVariant =
     movie.status === 'now_showing'
@@ -104,7 +104,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) 
           )}
         </div>
 
-        {/* Countdown or Streaming chip */}
         {countdown && (
           <div className="absolute bottom-3 left-3 rounded-lg border border-[#D6B46A]/40 bg-[#0B0B0D]/85 px-2.5 py-1 text-[10px] font-semibold text-[#E8D5A3] backdrop-blur">
             {countdown}
@@ -138,7 +137,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) 
             </h3>
           </Link>
           <p className="mt-1 line-clamp-1 text-xs text-[#A7A5A1]">
-            {movie.genres.slice(0, 2).join(' • ')} • {movie.language}
+            {(movie.genres ?? []).slice(0, 2).join(' • ')} • {movie.language}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#A7A5A1]/85">
             <span className="inline-flex items-center gap-1">
@@ -156,10 +155,9 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) 
           </div>
         </div>
 
-        {/* Category-Accurate Actions */}
         <div className="mt-4 space-y-2">
           {movie.status === 'now_showing' &&
-            (isAvailableInSelectedCity ? (
+            (isAvailableInBukhara ? (
               <Link to={`/movies/${movie.id}/theatres`} className="block">
                 <Button className="w-full" size="sm">
                   <Ticket className="h-3.5 w-3.5" /> Book Tickets
@@ -168,7 +166,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) 
             ) : (
               <Link to={`/movies/${movie.id}`} className="block">
                 <Button variant="secondary" className="w-full text-[11px]" size="sm">
-                  <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" /> Not in {selectedCity.name} • View Cities
+                  <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" /> Check Bukhara Shows
                 </Button>
               </Link>
             ))}
@@ -208,13 +206,14 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, compact = false }) 
                 className="block"
               >
                 <Button variant="secondary" className="w-full border-[#79A88A]/45" size="sm">
-                  <ExternalLink className="h-3.5 w-3.5 text-[#79A88A]" /> Watch on {primaryStream.provider}
+                  <ExternalLink className="h-3.5 w-3.5 text-[#79A88A]" /> Watch on{' '}
+                  {primaryStream.provider}
                 </Button>
               </a>
             ) : (
               <Link to={`/movies/${movie.id}`} className="block">
                 <Button variant="secondary" className="w-full" size="sm">
-                  Check Availability
+                  View Film Details
                 </Button>
               </Link>
             ))}

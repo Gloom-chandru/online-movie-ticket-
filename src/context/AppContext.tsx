@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { BUKHARA_LOCATION } from '@/data/mockCities';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
@@ -51,17 +52,14 @@ interface AppContextValue {
   closeTrailer: () => void;
 }
 
-const CITY_STORAGE_KEY = 'cinebook_city_v2';
-const DRAFT_STORAGE_KEY = 'cinebook_booking_draft_v2';
+const DRAFT_STORAGE_KEY = 'cinebook_booking_draft_uz_v4';
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const cities = useMemo(() => cinemaService.getCities(), []);
+  const selectedCity = BUKHARA_LOCATION;
   const [user, setUser] = useState<User | null>(() => authService.getCurrentUser());
-  const [cityId, setCityId] = useState<string>(() =>
-    readStorage<string>(CITY_STORAGE_KEY, 'chennai')
-  );
   const [bookingDraft, setBookingDraftState] = useState<BookingDraft | null>(() =>
     readStorage<BookingDraft | null>(DRAFT_STORAGE_KEY, null)
   );
@@ -70,25 +68,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [liveMovies, setLiveMovies] = useState<Movie[]>([]);
   const [tmdbStatus, setTmdbStatus] = useState<TmdbSyncState>({
     tmdbConnected: false,
+    postgresConnected: false,
     loading: false,
     lastSyncedAt: null,
     error: null,
-    region: 'IN',
+    region: 'UZ',
   });
   const [reminders, setReminders] = useState<MovieReminder[]>(() =>
     movieDataService.getReminders()
   );
 
-  const selectedCity = useMemo(
-    () => cities.find((c) => c.id === cityId) ?? cities[0],
-    [cities, cityId]
-  );
-
   const movies = useMemo(() => {
     const base = cinemaService.getMovies();
     if (liveMovies.length === 0) return base;
-    const seen = new Set(base.map((m) => m.title.toLowerCase()));
-    const extras = liveMovies.filter((lm) => !seen.has(lm.title.toLowerCase()));
+    const seenTmdbIds = new Set(base.map((m) => m.tmdbId).filter(Boolean));
+    const seenTitles = new Set(base.map((m) => m.title.toLowerCase()));
+    const extras = liveMovies.filter(
+      (lm) =>
+        (!lm.tmdbId || !seenTmdbIds.has(lm.tmdbId)) &&
+        !seenTitles.has(lm.title.toLowerCase())
+    );
     return [...base, ...extras];
   }, [liveMovies, dataVersion]);
 
@@ -103,9 +102,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void refreshMoviesCatalog(false);
   }, [refreshMoviesCatalog]);
 
-  const setSelectedCityId = useCallback((id: string) => {
-    setCityId(id);
-    writeStorage(CITY_STORAGE_KEY, id);
+  // Location is strictly locked to Bukhara, Uzbekistan
+  const setSelectedCityId = useCallback((_id: string) => {
+    // Bukhara is the sole supported location
   }, []);
 
   const refreshData = useCallback(() => {
@@ -144,7 +143,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       password: string;
       cityId: string;
     }) => {
-      const res = authService.register(payload);
+      const res = authService.register({ ...payload, cityId: 'bukhara' });
       if (res.ok) setUser(res.user);
       return res;
     },
@@ -154,13 +153,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateUserProfile = useCallback(
     (updates: Partial<Pick<User, 'name' | 'phone' | 'cityId'>>) => {
       if (!user) return;
-      const updated = authService.updateProfile(user.id, updates);
+      const updated = authService.updateProfile(user.id, {
+        ...updates,
+        cityId: 'bukhara',
+      });
       if (updated) {
         setUser(updated);
-        if (updates.cityId) setSelectedCityId(updates.cityId);
       }
     },
-    [user, setSelectedCityId]
+    [user]
   );
 
   const logout = useCallback(() => {

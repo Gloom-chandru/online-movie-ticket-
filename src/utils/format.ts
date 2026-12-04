@@ -1,11 +1,9 @@
 import { SeatCategory } from '@/types';
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
+  return `${new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(amount)} UZS`;
 }
 
 export function formatDuration(minutes: number): string {
@@ -25,7 +23,7 @@ export function formatDateLabel(isoDate: string): string {
   if (isoDate === todayStr) return 'Today';
   if (isoDate === tomorrowStr) return 'Tomorrow';
 
-  return target.toLocaleDateString('en-IN', {
+  return target.toLocaleDateString('en-US', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -34,14 +32,14 @@ export function formatDateLabel(isoDate: string): string {
 
 export function formatSeatCategory(category: SeatCategory): string {
   switch (category) {
-    case 'silver':
-      return 'Silver';
+    case 'standard':
+      return 'Standard';
     case 'gold':
       return 'Gold';
     case 'premium':
       return 'Premium';
-    case 'recliner':
-      return 'Recliner';
+    case 'vip':
+      return 'VIP';
   }
 }
 

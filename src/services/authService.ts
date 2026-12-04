@@ -8,12 +8,18 @@ import { User } from '@/types';
  * Replace with JWT / Google OAuth endpoints in Node.js + Express backend.
  */
 
-const STORAGE_SESSION_KEY = 'cinebook_auth_user_v1';
-const STORAGE_USERS_KEY = 'cinebook_users_v1';
+const STORAGE_SESSION_KEY = 'cinebook_auth_user_uz_v5';
+const STORAGE_USERS_KEY = 'cinebook_users_uz_v5';
 
 function getRegisteredAccounts(): MockCredentialAccount[] {
   const cached = readStorage<MockCredentialAccount[] | null>(STORAGE_USERS_KEY, null);
-  if (cached && cached.length > 0) return cached;
+  if (cached && cached.length > 0) {
+    // Preserve existing user accounts while ensuring Bukhara partner/admin demo accounts exist
+    const existingEmails = new Set(cached.map((a) => a.email.toLowerCase()));
+    const missing = MOCK_ACCOUNTS.filter((m) => !existingEmails.has(m.email.toLowerCase()));
+    const merged = missing.length > 0 ? [...cached, ...missing] : cached;
+    return merged.map((a) => ({ ...a, cityId: 'bukhara' }));
+  }
   writeStorage(STORAGE_USERS_KEY, MOCK_ACCOUNTS);
   return MOCK_ACCOUNTS;
 }
@@ -25,7 +31,11 @@ function stripPassword(account: MockCredentialAccount): User {
 
 export const authService = {
   getCurrentUser(): User | null {
-    return readStorage<User | null>(STORAGE_SESSION_KEY, null);
+    const raw = readStorage<User | null>(STORAGE_SESSION_KEY, null);
+    if (!raw || typeof raw.id !== 'string' || typeof raw.name !== 'string' || !raw.name.trim()) {
+      return null;
+    }
+    return { ...raw, cityId: 'bukhara' };
   },
 
   getAllUsers(): User[] {
@@ -84,7 +94,7 @@ export const authService = {
       email: payload.email.trim().toLowerCase(),
       phone: payload.phone.trim(),
       role: 'USER',
-      cityId: payload.cityId,
+      cityId: 'bukhara',
       createdAt: new Date().toISOString(),
       password: payload.password,
       label: 'Moviegoer',

@@ -20,27 +20,17 @@ import { cinemaService } from '@/services/cinemaService';
 import { getInitials } from '@/utils/format';
 
 export const Navbar: React.FC = () => {
-  const { user, selectedCity, cities, setSelectedCityId, logout, dataVersion } = useApp();
+  const { user, logout, dataVersion } = useApp();
   const navigate = useNavigate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
-  const [cityFilter, setCityFilter] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const featuredShowId = useMemo(() => {
-    const shows = cinemaService.getShowtimes({ cityId: selectedCity.id });
-    return shows[0]?.id ?? cinemaService.getShowtimes()[0]?.id ?? '';
-  }, [selectedCity.id, dataVersion]);
-
-  const filteredCities = useMemo(() => {
-    const q = cityFilter.trim().toLowerCase();
-    if (!q) return cities;
-    return cities.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.state.toLowerCase().includes(q)
-    );
-  }, [cities, cityFilter]);
+    const shows = cinemaService.getShowtimes();
+    return shows[0]?.id ?? '';
+  }, [dataVersion]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +57,7 @@ export const Navbar: React.FC = () => {
               Cine<span className="text-[#D6B46A]">Book</span>
             </span>
             <span className="hidden text-[9px] font-medium uppercase tracking-[0.26em] text-[#A7A5A1] sm:block">
-              Private Cinema
+              Bukhara • Uzbekistan
             </span>
           </div>
         </Link>
@@ -98,7 +88,7 @@ export const Navbar: React.FC = () => {
           </NavLink>
         </nav>
 
-        {/* Search + City + Auth */}
+        {/* Search + Locked Location Badge + Auth */}
         <div className="hidden items-center gap-3 md:flex">
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A7A5A1]" />
@@ -106,64 +96,18 @@ export const Navbar: React.FC = () => {
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search titles, cast, OTT..."
-              className="h-9 w-48 rounded-xl border border-[#343238] bg-[#151519] pl-9 pr-3 text-xs text-[#F5F1E8] placeholder:text-[#A7A5A1]/70 focus:border-[#D6B46A] focus:outline-none xl:w-60"
+              placeholder="Search titles, cast..."
+              className="h-9 w-44 rounded-xl border border-[#343238] bg-[#151519] pl-9 pr-3 text-xs text-[#F5F1E8] placeholder:text-[#A7A5A1]/70 focus:border-[#D6B46A] focus:outline-none xl:w-56"
             />
           </form>
 
-          {/* Searchable 10-City Selector */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setCityOpen((o) => !o);
-                setProfileOpen(false);
-              }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#343238] bg-[#151519] px-3 text-xs font-medium text-[#F5F1E8] transition hover:border-[#D6B46A]/60"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
-              <span>{selectedCity.name}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-[#A7A5A1]" />
-            </button>
-
-            {cityOpen && (
-              <div
-                className="absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-[#343238] bg-[#202026] p-2 shadow-cinematic"
-                onMouseLeave={() => setCityOpen(false)}
-              >
-                <input
-                  type="search"
-                  value={cityFilter}
-                  onChange={(e) => setCityFilter(e.target.value)}
-                  placeholder="Search city..."
-                  className="mb-2 h-8 w-full rounded-lg border border-[#343238] bg-[#151519] px-2.5 text-xs text-[#F5F1E8] placeholder:text-[#A7A5A1]/60 focus:border-[#D6B46A] focus:outline-none"
-                />
-                <div className="max-h-60 overflow-y-auto space-y-0.5">
-                  {filteredCities.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCityId(c.id);
-                        setCityOpen(false);
-                        setCityFilter('');
-                      }}
-                      className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition ${
-                        c.id === selectedCity.id
-                          ? 'bg-[#D6B46A]/15 font-semibold text-[#E8D5A3]'
-                          : 'text-[#F5F1E8] hover:bg-[#29292F]'
-                      }`}
-                    >
-                      <span>{c.name}</span>
-                      <span className="text-[10px] text-[#A7A5A1]">{c.state}</span>
-                    </button>
-                  ))}
-                  {filteredCities.length === 0 && (
-                    <p className="px-2.5 py-2 text-xs text-[#A7A5A1]">No matching cities</p>
-                  )}
-                </div>
-              </div>
-            )}
+          {/* Exclusive Bukhara, Uzbekistan Location Indicator */}
+          <div
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D6B46A]/35 bg-[#151519] px-3 text-xs font-medium text-[#E8D5A3]"
+            title="Serving Bukhara, Uzbekistan exclusively"
+          >
+            <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+            <span>Bukhara, UZ</span>
           </div>
 
           {/* Auth / Profile */}
@@ -171,10 +115,7 @@ export const Navbar: React.FC = () => {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => {
-                  setProfileOpen((o) => !o);
-                  setCityOpen(false);
-                }}
+                onClick={() => setProfileOpen((o) => !o)}
                 className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#343238] bg-[#202026] pl-1.5 pr-3 text-xs font-medium text-[#F5F1E8] transition hover:border-[#D6B46A]/60"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#D6B46A] text-[11px] font-bold text-[#0B0B0D]">
@@ -203,7 +144,7 @@ export const Navbar: React.FC = () => {
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#F5F1E8] hover:bg-[#29292F]"
                     >
-                      <UserIcon className="h-3.5 w-3.5 text-[#D6B46A]" /> My Profile & Reminders
+                      <UserIcon className="h-3.5 w-3.5 text-[#D6B46A]" /> My Profile & Bookings
                     </Link>
                     {user.role === 'ADMIN' && (
                       <Link
@@ -263,7 +204,7 @@ export const Navbar: React.FC = () => {
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="border-t border-[#343238] bg-[#151519] px-4 py-4 md:hidden">
           <form onSubmit={handleSearchSubmit} className="relative mb-4">
@@ -272,26 +213,16 @@ export const Navbar: React.FC = () => {
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search movie, actor, OTT..."
+              placeholder="Search movie, actor, language..."
               className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] pl-9 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#A7A5A1] focus:border-[#D6B46A] focus:outline-none"
             />
           </form>
 
-          <div className="mb-4 flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 py-2">
-            <span className="flex items-center gap-2 text-xs text-[#A7A5A1]">
-              <MapPin className="h-4 w-4 text-[#D6B46A]" /> City
+          <div className="mb-4 flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 py-2 text-xs">
+            <span className="flex items-center gap-2 text-[#A7A5A1]">
+              <MapPin className="h-4 w-4 text-[#D6B46A]" /> Location
             </span>
-            <select
-              value={selectedCity.id}
-              onChange={(e) => setSelectedCityId(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-[#F5F1E8] focus:outline-none"
-            >
-              {cities.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#202026]">
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <span className="font-semibold text-[#E8D5A3]">Bukhara, Uzbekistan</span>
           </div>
 
           <nav className="grid grid-cols-2 gap-2">

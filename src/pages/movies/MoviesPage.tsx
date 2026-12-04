@@ -10,20 +10,15 @@ import { movieDataService, parseSmartSearchQuery } from '@/services/movieDataSer
 import { Movie, MovieStatus } from '@/types';
 
 const LANGUAGES = [
+  'Uzbek',
+  'English',
+  'Russian',
+  'Hindi',
   'Tamil',
   'Telugu',
-  'Hindi',
   'Malayalam',
-  'Kannada',
-  'English',
-  'Bengali',
-  'Marathi',
-  'Punjabi',
-  'Gujarati',
   'Korean',
   'Japanese',
-  'Spanish',
-  'French',
 ];
 
 const GENRES = [
@@ -37,35 +32,18 @@ const GENRES = [
   'Sci-Fi',
   'Fantasy',
   'Crime',
-  'Animation',
-  'Documentary',
-];
-
-const STREAMING_PROVIDERS = [
-  'Netflix',
-  'Amazon Prime Video',
-  'JioHotstar',
-  'ZEE5',
-  'Sony LIV',
-  'Aha',
-  'Sun NXT',
-  'manoramaMAX',
-  'Apple TV+',
-  'Lionsgate Play',
-  'Hoichoi',
 ];
 
 const EXAMPLE_SEARCHES = [
-  'Latest Tamil movies',
-  'English movies',
-  'Malayalam thriller movies',
-  'Movies streaming on Netflix India',
-  'Hollywood movies currently showing in Chennai',
-  'Upcoming Telugu movies in 2026',
+  'Uzbek movies',
+  'English movies in Bukhara',
+  'Hindi action movies',
+  'Upcoming sci-fi',
+  'Korean thriller',
 ];
 
 export const MoviesPage: React.FC = () => {
-  const { movies, selectedCity, tmdbStatus } = useApp();
+  const { movies, tmdbStatus } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
@@ -74,11 +52,9 @@ export const MoviesPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | MovieStatus>(
     (searchParams.get('status') as MovieStatus | null) ?? 'all'
   );
-  const [selectedProvider, setSelectedProvider] = useState<string>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
   const [selectedCert, setSelectedCert] = useState<string>('ALL');
-  const [minRating, setMinRating] = useState<number>(0);
-  const [cityOnlyTheatrical, setCityOnlyTheatrical] = useState<boolean>(false);
+  const [bukharaOnly, setBukharaOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<
     'popularity' | 'rating' | 'latest' | 'upcoming' | 'recent_updated'
   >('popularity');
@@ -95,7 +71,6 @@ export const MoviesPage: React.FC = () => {
     if (statusParam) setStatusFilter(statusParam);
   }, [searchParams]);
 
-  // Trigger optional online TMDB search when server proxy is configured
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -107,36 +82,27 @@ export const MoviesPage: React.FC = () => {
         setOnlineResults([]);
       }
       if (active) setLoading(false);
-    }, 260);
+    }, 240);
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [
-    query,
-    selectedLang,
-    selectedGenre,
-    statusFilter,
-    selectedProvider,
-    selectedYear,
-    selectedCert,
-    minRating,
-    sortBy,
-    tmdbStatus.tmdbConnected,
-  ]);
+  }, [query, selectedLang, selectedGenre, statusFilter, selectedYear, selectedCert, sortBy, tmdbStatus.tmdbConnected]);
 
   const parsedIntent = useMemo(() => parseSmartSearchQuery(query), [query]);
 
   const combinedCatalog = useMemo(() => {
     if (onlineResults.length === 0) return movies;
-    const seen = new Set(movies.map((m) => m.title.toLowerCase()));
-    const extras = onlineResults.filter((o) => !seen.has(o.title.toLowerCase()));
+    const seenIds = new Set(movies.map((m) => m.tmdbId).filter(Boolean));
+    const seenTitles = new Set(movies.map((m) => m.title.toLowerCase()));
+    const extras = onlineResults.filter(
+      (o) => (!o.tmdbId || !seenIds.has(o.tmdbId)) && !seenTitles.has(o.title.toLowerCase())
+    );
     return [...movies, ...extras];
   }, [movies, onlineResults]);
 
   const filteredMovies = useMemo(() => {
     const list = combinedCatalog.filter((m) => {
-      // Natural language intent matching
       if (parsedIntent.language && selectedLang === 'ALL') {
         const langMatch =
           m.language === parsedIntent.language ||
@@ -149,15 +115,6 @@ export const MoviesPage: React.FC = () => {
       if (parsedIntent.status && statusFilter === 'all') {
         if (m.status !== parsedIntent.status) return false;
       }
-      if (parsedIntent.provider && selectedProvider === 'ALL') {
-        const hasProv = m.streamingIN.some(
-          (s) => s.provider.toLowerCase() === parsedIntent.provider!.toLowerCase()
-        );
-        if (!hasProv) return false;
-      }
-      if (parsedIntent.cityId) {
-        if (!m.theatricalCities.includes(parsedIntent.cityId)) return false;
-      }
       if (parsedIntent.year && selectedYear === 'ALL') {
         if (m.releaseYear !== parsedIntent.year) return false;
       }
@@ -169,14 +126,12 @@ export const MoviesPage: React.FC = () => {
           m.language,
           ...m.genres,
           ...m.cast.map((c) => c.name),
-          ...m.streamingIN.map((s) => s.provider),
         ]
           .join(' ')
           .toLowerCase();
         if (!parsedIntent.textTokens.every((t) => haystack.includes(t))) return false;
       }
 
-      // Explicit UI filters
       if (
         selectedLang !== 'ALL' &&
         m.language !== selectedLang &&
@@ -186,18 +141,9 @@ export const MoviesPage: React.FC = () => {
       }
       if (selectedGenre !== 'ALL' && !m.genres.includes(selectedGenre)) return false;
       if (statusFilter !== 'all' && m.status !== statusFilter) return false;
-      if (
-        selectedProvider !== 'ALL' &&
-        !m.streamingIN.some((s) => s.provider === selectedProvider)
-      ) {
-        return false;
-      }
-      if (selectedYear !== 'ALL' && String(m.releaseYear ?? 'TBA') !== selectedYear) {
-        return false;
-      }
+      if (selectedYear !== 'ALL' && String(m.releaseYear ?? 'TBA') !== selectedYear) return false;
       if (selectedCert !== 'ALL' && m.certificate !== selectedCert) return false;
-      if (minRating > 0 && (m.rating === null || m.rating < minRating)) return false;
-      if (cityOnlyTheatrical && !m.theatricalCities.includes(selectedCity.id)) return false;
+      if (bukharaOnly && !m.theatricalCities.includes('bukhara')) return false;
 
       return true;
     });
@@ -224,12 +170,9 @@ export const MoviesPage: React.FC = () => {
     selectedLang,
     selectedGenre,
     statusFilter,
-    selectedProvider,
     selectedYear,
     selectedCert,
-    minRating,
-    cityOnlyTheatrical,
-    selectedCity.id,
+    bukharaOnly,
     sortBy,
   ]);
 
@@ -238,11 +181,9 @@ export const MoviesPage: React.FC = () => {
     setSelectedLang('ALL');
     setSelectedGenre('ALL');
     setStatusFilter('all');
-    setSelectedProvider('ALL');
     setSelectedYear('ALL');
     setSelectedCert('ALL');
-    setMinRating(0);
-    setCityOnlyTheatrical(false);
+    setBukharaOnly(false);
     setSortBy('popularity');
     setSearchParams({});
   };
@@ -253,23 +194,25 @@ export const MoviesPage: React.FC = () => {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
+          <Badge variant="gold" className="mb-2">
+            Bukhara, Uzbekistan
+          </Badge>
           <h1 className="font-heading text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
-            Discover Real Cinema
+            Discover Cinema
           </h1>
           <p className="mt-1.5 text-sm text-[#A7A5A1]">
-            Search Indian & International films by title, actor, director, language, or OTT
-            platform.
+            Explore Uzbek, English, Indian, and international films screening in Bukhara & upcoming.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder='Try "Malayalam thriller movies" or "Netflix"'
+              placeholder='Try "Uzbek movies" or "Action"'
               className="h-10 w-full rounded-xl border border-[#343238] bg-[#151519] pl-9 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#A7A5A1]/70 focus:border-[#D6B46A] focus:outline-none"
             />
           </div>
@@ -289,7 +232,6 @@ export const MoviesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Smart Search Chips */}
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1 text-[11px] text-[#D6B46A]">
           <Sparkles className="h-3 w-3" /> Try:
@@ -306,13 +248,13 @@ export const MoviesPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Status Category Tabs */}
+      {/* Category Tabs */}
       <div className="mb-6 flex flex-wrap gap-2">
         {[
           { id: 'all', label: 'All Releases' },
-          { id: 'now_showing', label: 'Now Showing (Theatres)' },
+          { id: 'now_showing', label: 'Now Showing (Bukhara)' },
           { id: 'upcoming', label: 'Upcoming Movies' },
-          { id: 'streaming', label: 'Now Streaming (India OTT)' },
+          { id: 'streaming', label: 'Streaming & Classics' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -329,12 +271,11 @@ export const MoviesPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Advanced Filters */}
+      {/* Filters */}
       <div className="mb-8 space-y-4 rounded-2xl border border-[#343238] bg-[#151519] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#A7A5A1]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#D6B46A]" /> Multi-Facet Discovery
-            Filters
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#D6B46A]" /> Filters
           </span>
           <button
             type="button"
@@ -345,7 +286,7 @@ export const MoviesPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label className="mb-1 block text-[11px] text-[#A7A5A1]">Language</label>
             <select
@@ -379,22 +320,6 @@ export const MoviesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-[#A7A5A1]">Streaming (India)</label>
-            <select
-              value={selectedProvider}
-              onChange={(e) => setSelectedProvider(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-xs text-[#F5F1E8]"
-            >
-              <option value="ALL">All Platforms</option>
-              {STREAMING_PROVIDERS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
             <label className="mb-1 block text-[11px] text-[#A7A5A1]">Release Year</label>
             <select
               value={selectedYear}
@@ -405,9 +330,9 @@ export const MoviesPage: React.FC = () => {
               <option value="2027">2027</option>
               <option value="2026">2026</option>
               <option value="2025">2025</option>
-              <option value="2024">2024</option>
               <option value="2023">2023</option>
-              <option value="2022">2022</option>
+              <option value="2020">2020</option>
+              <option value="2016">2016</option>
               <option value="TBA">Release Date TBA</option>
             </select>
           </div>
@@ -428,11 +353,11 @@ export const MoviesPage: React.FC = () => {
 
           <div className="flex items-end">
             <label className="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-[11px] text-[#F5F1E8]">
-              <span>In {selectedCity.name} Theatres</span>
+              <span>In Bukhara Theatres</span>
               <input
                 type="checkbox"
-                checked={cityOnlyTheatrical}
-                onChange={(e) => setCityOnlyTheatrical(e.target.checked)}
+                checked={bukharaOnly}
+                onChange={(e) => setBukharaOnly(e.target.checked)}
                 className="accent-[#D6B46A]"
               />
             </label>
@@ -440,7 +365,6 @@ export const MoviesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Results */}
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }, (_, idx) => (
@@ -451,7 +375,7 @@ export const MoviesPage: React.FC = () => {
         <EmptyState
           icon={<Film className="h-6 w-6" />}
           title="No matching movies found"
-          description="No verified theatrical, upcoming, or streaming titles matched all active filters. Try clearing filters or searching another language."
+          description="Try clearing a filter or searching another language."
           action={<Button onClick={clearFilters}>Clear All Filters</Button>}
         />
       ) : (
@@ -460,11 +384,11 @@ export const MoviesPage: React.FC = () => {
             <span>
               Showing <span className="font-semibold text-[#F5F1E8]">{visibleMovies.length}</span>{' '}
               of <span className="font-semibold text-[#F5F1E8]">{filteredMovies.length}</span>{' '}
-              verified titles
+              titles
             </span>
             {tmdbStatus.tmdbConnected && (
               <Badge variant="success">
-                <Globe className="h-3 w-3" /> TMDB Live Search Active (IN)
+                <Globe className="h-3 w-3" /> TMDB Region: UZ Active
               </Badge>
             )}
           </div>

@@ -4,14 +4,8 @@ import { cinemaService } from '@/services/cinemaService';
 import { readStorage, writeStorage } from '@/services/storage';
 import { BookedSeatSummary, Booking, Coupon, PaymentMethod } from '@/types';
 
-/**
- * Booking & Coupon Service Layer (Mock implementation)
- * ----------------------------------------------------
- * Replace with transactional PostgreSQL + Prisma booking endpoints.
- */
-
-const STORAGE_BOOKINGS_KEY = 'cinebook_bookings_v2';
-const STORAGE_COUPONS_KEY = 'cinebook_coupons_v1';
+const STORAGE_BOOKINGS_KEY = 'cinebook_bookings_uz_v4';
+const STORAGE_COUPONS_KEY = 'cinebook_coupons_uz_v4';
 
 function getInitializedBookings(): Booking[] {
   const cached = readStorage<Booking[] | null>(STORAGE_BOOKINGS_KEY, null);
@@ -73,7 +67,7 @@ export const bookingService = {
     if (subtotal < coupon.minOrder) {
       return {
         valid: false,
-        error: `Minimum ticket subtotal of ₹${coupon.minOrder} required for ${coupon.code}.`,
+        error: `Minimum ticket subtotal of ${coupon.minOrder.toLocaleString()} UZS required for ${coupon.code}.`,
       };
     }
 
@@ -89,7 +83,12 @@ export const bookingService = {
     return { valid: true, discount, coupon };
   },
 
-  createBooking(input: {
+  /**
+   * Double-booking-safe reservation:
+   * 1. Verifies seats are not already occupied locally.
+   * 2. Calls server POST /api/bookings (PostgreSQL transaction + BookingSeat unique constraint) when server is running.
+   */
+  async createBooking(input: {
     userId: string;
     showtimeId: string;
     movieId: string;
@@ -110,10 +109,25 @@ export const bookingService = {
     couponCode?: string;
     totalAmount: number;
     paymentMethod: PaymentMethod;
-  }): Booking {
+  }): Promise<{ ok: true; booking: Booking } | { ok: false; error: string }> {
+    const showCheck = cinemaService.getShowtimeById(input.showtimeId);
+    if (showCheck) {
+      const takenSet = new Set([
+        ...showCheck.showtime.occupiedSeatIds,
+        ...showCheck.showtime.lockedSeatIds,
+        ...showCheck.showtime.unavailableSeatIds,
+      ]);
+      const conflictSeats = input.seats.filter((s) => takenSet.has(s.id)).map((s) => s.id);
+      if (conflictSeats.length > 0) {
+        return {
+          ok: false,
+          error: `Selected seat(s) already occupied: ${conflictSeats.join(', ')}. Please pick other seats.`,
+        };
+      }
+    }
+
     const refRandom = Math.floor(1000 + Math.random() * 9000);
-    const formatSlug = input.format.split(' ')[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const bookingRef = `CB-${refRandom}-${formatSlug}`;
+    const bookingRef = `CB-BUK-${refRandom}`;
     const id = `bk-${Date.now()}`;
 
     const qrPayload = JSON.stringify({
@@ -121,21 +135,40 @@ export const bookingService = {
       movie: input.movieTitle,
       theatre: input.theatreName,
       screen: input.screenName,
+      city: 'Bukhara, Uzbekistan',
       date: input.date,
       time: input.time,
       seats: input.seats.map((s) => s.id),
-      verifiedBy: 'CineBook-QR-v1',
+      currency: 'UZS',
     });
 
     const newBooking: Booking = {
       id,
       bookingRef,
       ...input,
+      currency: 'UZS',
       paymentStatus: 'PAID',
       bookingStatus: 'UPCOMING',
       createdAt: new Date().toISOString(),
       qrPayload,
     };
+
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newBooking),
+      });
+      if (res.status === 409) {
+        const errJson = (await res.json()) as { error?: string };
+        return {
+          ok: false,
+          error: errJson.error ?? 'One or more seats were just reserved by another guest.',
+        };
+      }
+    } catch {
+      // Backend server offline; continue with verified local persistence
+    }
 
     const existing = getInitializedBookings();
     writeStorage(STORAGE_BOOKINGS_KEY, [newBooking, ...existing]);
@@ -144,7 +177,7 @@ export const bookingService = {
       input.seats.map((s) => s.id)
     );
 
-    return newBooking;
+    return { ok: true, booking: newBooking };
   },
 
   cancelBooking(bookingId: string): Booking[] {
@@ -165,6 +198,9 @@ export const bookingService = {
         target.seats.map((s) => s.id)
       );
     }
+    fetch(`/api/bookings/${encodeURIComponent(bookingId)}/cancel`, { method: 'POST' }).catch(
+      () => {}
+    );
     return updated;
   },
 };

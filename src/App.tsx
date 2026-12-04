@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AppProvider } from '@/context/AppContext';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
@@ -29,8 +30,9 @@ const ScrollToTop: React.FC = () => {
 
 export function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
+    <ErrorBoundary>
+      <AppProvider>
+        <BrowserRouter>
         <ScrollToTop />
         <MainLayout>
           <Routes>
@@ -161,6 +163,7 @@ export function App() {
         </MainLayout>
       </BrowserRouter>
     </AppProvider>
+    </ErrorBoundary>
   );
 }
 

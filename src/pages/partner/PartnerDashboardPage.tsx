@@ -13,7 +13,7 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { MetricBarChart, TrendSparkColumns } from '@/components/dashboard/DashboardCharts';
 import { useApp } from '@/context/AppContext';
-import { createBoutiqueScreen, getUpcomingDates } from '@/data/mockTheatres';
+import { createArkScreen, createKinoScreen, getUpcomingDates } from '@/data/mockTheatres';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
 import { SeatCategory, Showtime } from '@/types';
@@ -37,7 +37,7 @@ export const PartnerDashboardPage: React.FC = () => {
     setTab(deriveTab());
   }, [location.pathname]);
 
-  const partnerTheatreId = user?.partnerTheatreId ?? 'pvr-luxe-chennai';
+  const partnerTheatreId = user?.partnerTheatreId ?? 'ark-cinema-bukhara';
   const theatre = useMemo(
     () => cinemaService.getTheatreById(partnerTheatreId),
     [partnerTheatreId, dataVersion]
@@ -55,10 +55,10 @@ export const PartnerDashboardPage: React.FC = () => {
   const [selectedScreenId, setSelectedScreenId] = useState(theatre?.screens[0]?.id ?? '');
   const [newShowMovieId, setNewShowMovieId] = useState(movies[0]?.id ?? '');
   const [newShowTime, setNewShowTime] = useState('18:30');
-  const [silverPrice, setSilverPrice] = useState(200);
-  const [goldPrice, setGoldPrice] = useState(300);
-  const [premiumPrice, setPremiumPrice] = useState(420);
-  const [reclinerPrice, setReclinerPrice] = useState(600);
+  const [standardPrice, setStandardPrice] = useState(45000);
+  const [goldPrice, setGoldPrice] = useState(55000);
+  const [premiumPrice, setPremiumPrice] = useState(75000);
+  const [vipPrice, setVipPrice] = useState(95000);
 
   if (!theatre) return null;
 
@@ -77,12 +77,9 @@ export const PartnerDashboardPage: React.FC = () => {
 
   const handleAddScreen = () => {
     const idx = theatre.screens.length + 1;
-    const screen = createBoutiqueScreen(
-      `scr-${theatre.id}-${Date.now()}`,
-      theatre.id,
-      `Audi 0${idx} • Lounge`,
-      'Dolby Atmos'
-    );
+    const screen = theatre.isPremiumTier
+      ? createKinoScreen(`scr-${theatre.id}-${Date.now()}`, `Hall 0${idx} • 4K VIP`, true)
+      : createArkScreen(`scr-${theatre.id}-${Date.now()}`, `Hall 0${idx} • 2K Hall`, true);
     cinemaService.addScreenToTheatre(theatre.id, screen);
     refreshData();
   };
@@ -100,12 +97,12 @@ export const PartnerDashboardPage: React.FC = () => {
       format: activeScreen.format,
       language: 'English',
       prices: {
-        silver: silverPrice,
+        standard: standardPrice,
         gold: goldPrice,
         premium: premiumPrice,
-        recliner: reclinerPrice,
+        vip: vipPrice,
       },
-      occupiedSeatIds: ['F5', 'F6'],
+      occupiedSeatIds: ['R6-7', 'R6-8'],
       lockedSeatIds: [],
       unavailableSeatIds: [],
       status: 'available',
@@ -136,7 +133,13 @@ export const PartnerDashboardPage: React.FC = () => {
             <h1 className="font-heading mt-2 text-lg font-bold text-[#F5F1E8]">
               {theatre.name}
             </h1>
-            <p className="text-xs text-[#A7A5A1]">{theatre.area}</p>
+            <p className="text-xs text-[#A7A5A1]">
+              {theatre.area} • Bukhara, Uzbekistan
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <Badge variant="gold">{theatre.projectionQuality}</Badge>
+              <Badge variant="outline">{theatre.audioSystem}</Badge>
+            </div>
           </div>
 
           <nav className="mt-4 space-y-1">
@@ -255,10 +258,10 @@ export const PartnerDashboardPage: React.FC = () => {
                         }}
                         className="rounded-lg border border-[#343238] bg-[#151519] px-2 py-1 text-xs text-[#D6B46A]"
                       >
-                        <option value="silver">Silver</option>
+                        <option value="standard">Standard</option>
                         <option value="gold">Gold</option>
                         <option value="premium">Premium</option>
-                        <option value="recliner">Recliner</option>
+                        <option value="vip">VIP</option>
                       </select>
                     </div>
                   ))}
@@ -309,38 +312,42 @@ export const PartnerDashboardPage: React.FC = () => {
 
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Silver (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Standard (UZS)</label>
                     <input
                       type="number"
-                      value={silverPrice}
-                      onChange={(e) => setSilverPrice(Number(e.target.value))}
+                      step={5000}
+                      value={standardPrice}
+                      onChange={(e) => setStandardPrice(Number(e.target.value))}
                       className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Gold (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Gold (UZS)</label>
                     <input
                       type="number"
+                      step={5000}
                       value={goldPrice}
                       onChange={(e) => setGoldPrice(Number(e.target.value))}
                       className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Premium (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Premium (UZS)</label>
                     <input
                       type="number"
+                      step={5000}
                       value={premiumPrice}
                       onChange={(e) => setPremiumPrice(Number(e.target.value))}
                       className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Recliner (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">VIP (UZS)</label>
                     <input
                       type="number"
-                      value={reclinerPrice}
-                      onChange={(e) => setReclinerPrice(Number(e.target.value))}
+                      step={5000}
+                      value={vipPrice}
+                      onChange={(e) => setVipPrice(Number(e.target.value))}
                       className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
@@ -372,7 +379,7 @@ export const PartnerDashboardPage: React.FC = () => {
                           </span>
                         </div>
                         <span className="text-[#79A88A]">
-                          ₹{s.prices.silver} – ₹{s.prices.recliner}
+                          {formatCurrency(s.prices.standard)} – {formatCurrency(s.prices.vip)}
                         </span>
                       </div>
                     );

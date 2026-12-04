@@ -29,9 +29,10 @@ function getSeat3DPosition(seat: Seat, screen: Screen): [number, number, number]
   const totalAisleWidth = screen.aisleAfterCols.length * 0.55;
   const rawX = (seat.col - centerCol) * SEAT_PITCH_X;
   const passedAisles = screen.aisleAfterCols.filter((c) => seat.col > c).length;
+  const passedRowAisles = screen.aisleAfterRows.filter((r) => seat.rowIndex + 1 > r).length;
   const x = rawX + passedAisles * 0.55 - totalAisleWidth / 2;
   const y = seat.rowIndex * ROW_STEP_Y + 0.16;
-  const z = seat.rowIndex * ROW_STEP_Z + 1.2;
+  const z = seat.rowIndex * ROW_STEP_Z + passedRowAisles * 0.85 + 1.2;
   return [x, y, z];
 }
 
@@ -136,17 +137,16 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
   const [hovered, setHovered] = useState(false);
 
   const color = useMemo(() => {
-    if (isSelected) return '#D6B46A'; // Champagne Gold Selected
+    if (isSelected) return '#10B981'; // Bright Emerald Green Selected
     if (isFocused) return '#E8D5A3'; // Soft Champagne Focused
-    if (seat.state === 'occupied') return '#2F2F36'; // Gray Occupied
-    if (seat.state === 'locked' || seat.state === 'unavailable') return '#241B1E';
-    if (seat.category === 'recliner' || seat.category === 'premium') return '#701C35'; // Deep Burgundy Premium
-    if (isRecommended) return '#98BFA5';
-    return '#79A88A'; // Muted Green Available
-  }, [isSelected, isFocused, seat.state, seat.category, isRecommended]);
+    if (seat.state === 'occupied') return '#3A3A42'; // Muted Grey Occupied
+    if (seat.state === 'locked' || seat.state === 'unavailable') return '#6B1D26'; // Dark Red Unavailable
+    if (seat.category === 'vip' || seat.category === 'premium') return '#D6B46A'; // Gold Premium
+    return '#1B4D3E'; // Dark Green Available
+  }, [isSelected, isFocused, seat.state, seat.category]);
 
-  const isRecliner = seat.category === 'recliner';
-  const width = isRecliner ? 0.68 : 0.56;
+  const isVip = seat.category === 'vip';
+  const width = isVip ? 0.68 : 0.56;
   const emissiveIntensity = isSelected || isFocused || hovered ? 0.42 : isRecommended ? 0.14 : 0.04;
 
   return (
@@ -202,7 +202,7 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
       {(isFocused || (isRecommended && seat.state === 'available')) && (
         <mesh position={[0, isFocused ? 1.05 : 0.96, 0]}>
           <sphereGeometry args={[isFocused ? 0.09 : 0.045, 16, 16]} />
-          <meshBasicMaterial color={isFocused ? '#E8D5A3' : '#D6B46A'} />
+          <meshBasicMaterial color={isFocused ? '#10B981' : '#D6B46A'} />
         </mesh>
       )}
     </group>
@@ -458,10 +458,13 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
               </mesh>
 
               {/* Stepped Risers + Champagne Gold Step Lighting */}
-              {screen.rows.map((rowLabel, rowIndex) => (
+              {screen.rows.map((rowLabel, rowIndex) => {
+                const passedRowAisles = screen.aisleAfterRows.filter((r) => rowIndex + 1 > r).length;
+                const riserZ = rowIndex * ROW_STEP_Z + passedRowAisles * 0.85 + 1.2;
+                return (
                 <group
                   key={rowLabel}
-                  position={[0, (rowIndex * ROW_STEP_Y) / 2, rowIndex * ROW_STEP_Z + 1.2]}
+                  position={[0, (rowIndex * ROW_STEP_Y) / 2, riserZ]}
                 >
                   <mesh>
                     <boxGeometry
@@ -484,7 +487,8 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
                     <meshBasicMaterial color="#D6B46A" />
                   </mesh>
                 </group>
-              ))}
+                );
+              })}
 
               {/* Individual Seats */}
               {seats.map((seat) => (

@@ -1,30 +1,51 @@
-import { MOCK_CITIES } from '@/data/mockCities';
+import { BUKHARA_LOCATION, MOCK_CITIES } from '@/data/mockCities';
 import { generateCityScopedShowtimes, MOCK_THEATRES } from '@/data/mockTheatres';
 import { REAL_MOVIES_CATALOG } from '@/data/realMoviesCatalog';
 import { readStorage, writeStorage } from '@/services/storage';
 import { City, Movie, Screen, SeatCategory, Showtime, Theatre } from '@/types';
 
 /**
- * Cinema Service Layer
- * --------------------
- * Keeps real movie metadata cleanly separated from theatre/showtime inventory.
- * Uses v3 storage keys to reflect the verified real movie catalog & 10-city theatre map.
+ * Cinema Service Layer — Bukhara, Uzbekistan
+ * ------------------------------------------
+ * Strictly enforces Uzbekistan -> Bukhara -> Bukhara and the two authorized theatres:
+ * 1. Ark Cinema (2K Projection | Dolby 5.1)
+ * 2. Kino Theatre (4K Projection | Dolby 7.1)
  */
 
-const STORAGE_MOVIES_KEY = 'cinebook_movies_v3';
-const STORAGE_THEATRES_KEY = 'cinebook_theatres_v3';
-const STORAGE_SHOWTIMES_KEY = 'cinebook_showtimes_v3';
+const STORAGE_MOVIES_KEY = 'cinebook_movies_uz_v5';
+const STORAGE_THEATRES_KEY = 'cinebook_theatres_uz_v5';
+const STORAGE_SHOWTIMES_KEY = 'cinebook_showtimes_uz_v5';
+
+const ALLOWED_THEATRE_IDS = new Set(['ark-cinema-bukhara', 'kino-theatre-bukhara']);
+
+function sanitizeMovie(m: Movie): Movie {
+  return {
+    ...m,
+    genres: Array.isArray(m.genres) && m.genres.length > 0 ? m.genres : ['Drama'],
+    availableLanguages: Array.isArray(m.availableLanguages) ? m.availableLanguages : [m.language || 'English'],
+    dubbedLanguages: Array.isArray(m.dubbedLanguages) ? m.dubbedLanguages : [],
+    formats: Array.isArray(m.formats) ? m.formats : ['2K'],
+    theatricalCities: Array.isArray(m.theatricalCities) ? m.theatricalCities : [],
+    streamingUZ: Array.isArray(m.streamingUZ) ? m.streamingUZ : [],
+  };
+}
 
 function getInitializedMovies(): Movie[] {
   const cached = readStorage<Movie[] | null>(STORAGE_MOVIES_KEY, null);
-  if (cached && cached.length > 0) return cached;
+  if (Array.isArray(cached) && cached.length > 0) return cached.map(sanitizeMovie);
   writeStorage(STORAGE_MOVIES_KEY, REAL_MOVIES_CATALOG);
   return REAL_MOVIES_CATALOG;
 }
 
 function getInitializedTheatres(): Theatre[] {
   const cached = readStorage<Theatre[] | null>(STORAGE_THEATRES_KEY, null);
-  if (cached && cached.length > 0) return cached;
+  if (
+    cached &&
+    cached.length === 2 &&
+    cached.every((t) => ALLOWED_THEATRE_IDS.has(t.id))
+  ) {
+    return cached;
+  }
   writeStorage(STORAGE_THEATRES_KEY, MOCK_THEATRES);
   return MOCK_THEATRES;
 }
@@ -45,16 +66,12 @@ export const cinemaService = {
     return MOCK_CITIES;
   },
 
-  getMovies(): Movie[] {
-    return getInitializedMovies();
+  getDefaultLocation(): City {
+    return BUKHARA_LOCATION;
   },
 
-  mergeLiveMovies(liveMovies: Movie[]): Movie[] {
-    if (liveMovies.length === 0) return getInitializedMovies();
-    const base = getInitializedMovies();
-    const seenTitles = new Set(base.map((m) => m.title.toLowerCase()));
-    const extras = liveMovies.filter((lm) => !seenTitles.has(lm.title.toLowerCase()));
-    return [...base, ...extras];
+  getMovies(): Movie[] {
+    return getInitializedMovies();
   },
 
   getMovieById(id: string): Movie | undefined {
@@ -63,7 +80,9 @@ export const cinemaService = {
 
   saveMovie(movie: Movie): Movie[] {
     const movies = getInitializedMovies();
-    const idx = movies.findIndex((m) => m.id === movie.id);
+    const idx = movies.findIndex(
+      (m) => m.id === movie.id || (movie.tmdbId && m.tmdbId === movie.tmdbId)
+    );
     const updated =
       idx >= 0 ? movies.map((m, i) => (i === idx ? movie : m)) : [movie, ...movies];
     writeStorage(STORAGE_MOVIES_KEY, updated);
@@ -76,20 +95,23 @@ export const cinemaService = {
     return updated;
   },
 
-  getTheatres(cityId?: string): Theatre[] {
-    const all = getInitializedTheatres();
-    if (!cityId || cityId === 'all') return all;
-    return all.filter((t) => t.cityId === cityId);
+  getTheatres(): Theatre[] {
+    return getInitializedTheatres();
   },
 
   getTheatreById(id: string): Theatre | undefined {
     return getInitializedTheatres().find((t) => t.id === id);
   },
 
+  /**
+   * Prevents accidental duplicate theatre creation; only Ark Cinema & Kino Theatre are editable.
+   */
   saveTheatre(theatre: Theatre): Theatre[] {
     const list = getInitializedTheatres();
-    const idx = list.findIndex((t) => t.id === theatre.id);
-    const updated = idx >= 0 ? list.map((t, i) => (i === idx ? theatre : t)) : [theatre, ...list];
+    if (!ALLOWED_THEATRE_IDS.has(theatre.id)) {
+      return list;
+    }
+    const updated = list.map((t) => (t.id === theatre.id ? theatre : t));
     writeStorage(STORAGE_THEATRES_KEY, updated);
     return updated;
   },
@@ -115,29 +137,27 @@ export const cinemaService = {
 
   addScreenToTheatre(theatreId: string, screen: Screen): Theatre[] {
     const list = getInitializedTheatres();
-    const updated = list.map((t) =>
-      t.id === theatreId ? { ...t, screens: [...t.screens, screen] } : t
-    );
+    const updated = list.map((t) => {
+      if (t.id !== theatreId) return t;
+      if (t.screens.some((s) => s.name.toLowerCase() === screen.name.toLowerCase())) {
+        return t;
+      }
+      return { ...t, screens: [...t.screens, screen] };
+    });
     writeStorage(STORAGE_THEATRES_KEY, updated);
     return updated;
   },
 
   getShowtimes(filters?: {
     movieId?: string;
-    cityId?: string;
     date?: string;
     theatreId?: string;
   }): Showtime[] {
     const all = getInitializedShowtimes();
-    const theatres = getInitializedTheatres();
     return all.filter((s) => {
       if (filters?.movieId && s.movieId !== filters.movieId) return false;
       if (filters?.date && s.date !== filters.date) return false;
       if (filters?.theatreId && s.theatreId !== filters.theatreId) return false;
-      if (filters?.cityId) {
-        const th = theatres.find((t) => t.id === s.theatreId);
-        if (!th || th.cityId !== filters.cityId) return false;
-      }
       return true;
     });
   },
@@ -160,6 +180,16 @@ export const cinemaService = {
   createShowtime(showtime: Showtime): Showtime[] {
     const list = getInitializedShowtimes();
     const updated = [showtime, ...list];
+    writeStorage(STORAGE_SHOWTIMES_KEY, updated);
+    return updated;
+  },
+
+  updateShowtimePrices(
+    showtimeId: string,
+    prices: Record<SeatCategory, number>
+  ): Showtime[] {
+    const list = getInitializedShowtimes();
+    const updated = list.map((s) => (s.id === showtimeId ? { ...s, prices } : s));
     writeStorage(STORAGE_SHOWTIMES_KEY, updated);
     return updated;
   },

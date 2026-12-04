@@ -17,8 +17,8 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#A7A5A1]">
-              Don’t Just Book a Seat. Experience the Best View. CineBook pairs intelligent seat
-              sightline scoring with an interactive 3D auditorium preview across premier cinemas.
+              Don’t Just Book a Seat. Experience the Best View. Curated 3D auditorium seat
+              preview and online ticketing for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
             </p>
             <div className="mt-6 flex items-center gap-3">
               {[
@@ -98,8 +98,8 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#343238] pt-6 text-xs text-[#A7A5A1]/80 sm:flex-row">
-          <p>© {new Date().getFullYear()} CineBook Entertainment Platforms. All rights reserved.</p>
-          <p>Demo platform using simulated theatre schedules & test checkout flows.</p>
+          <p>© {new Date().getFullYear()} CineBook Uzbekistan • Bukhara Region (UZS). All rights reserved.</p>
+          <p>Ark Cinema (2K • Dolby 5.1) & Kino Theatre (4K • Dolby 7.1)</p>
         </div>
       </div>
     </footer>

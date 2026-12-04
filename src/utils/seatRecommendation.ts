@@ -8,6 +8,7 @@ import {
   SeatState,
   Showtime,
 } from '@/types';
+import { formatCurrency } from '@/utils/format';
 
 const SEAT_PITCH_METERS = 0.78;
 
@@ -20,11 +21,11 @@ export interface WeightProfile {
 }
 
 const DEFAULT_WEIGHTS: WeightProfile = {
-  centreAlignment: 0.30,
+  centreAlignment: 0.3,
   screenDistance: 0.25,
-  viewingAngle: 0.20,
+  viewingAngle: 0.2,
   groupSeating: 0.15,
-  pricePreference: 0.10,
+  pricePreference: 0.1,
 };
 
 export function getWeightsForPreference(preference: SeatPreference): WeightProfile {
@@ -32,31 +33,31 @@ export function getWeightsForPreference(preference: SeatPreference): WeightProfi
     case 'centre_seats':
       return {
         centreAlignment: 0.45,
-        screenDistance: 0.20,
-        viewingAngle: 0.20,
-        groupSeating: 0.10,
+        screenDistance: 0.2,
+        viewingAngle: 0.2,
+        groupSeating: 0.1,
         pricePreference: 0.05,
       };
     case 'budget_friendly':
       return {
-        centreAlignment: 0.20,
+        centreAlignment: 0.2,
         screenDistance: 0.18,
         viewingAngle: 0.12,
-        groupSeating: 0.10,
-        pricePreference: 0.40,
+        groupSeating: 0.1,
+        pricePreference: 0.4,
       };
     case 'premium_seats':
       return {
         centreAlignment: 0.28,
-        screenDistance: 0.30,
+        screenDistance: 0.3,
         viewingAngle: 0.17,
-        groupSeating: 0.10,
+        groupSeating: 0.1,
         pricePreference: 0.15,
       };
     case 'seats_together':
       return {
         centreAlignment: 0.25,
-        screenDistance: 0.20,
+        screenDistance: 0.2,
         viewingAngle: 0.15,
         groupSeating: 0.32,
         pricePreference: 0.08,
@@ -75,9 +76,6 @@ export function getWeightsForPreference(preference: SeatPreference): WeightProfi
   }
 }
 
-/**
- * Generates full Seat objects with spatial geometry and real showtime availability.
- */
 export function buildAuditoriumSeats(screen: Screen, showtime: Showtime): Seat[] {
   const occupied = new Set(showtime.occupiedSeatIds);
   const locked = new Set(showtime.lockedSeatIds);
@@ -85,9 +83,11 @@ export function buildAuditoriumSeats(screen: Screen, showtime: Showtime): Seat[]
 
   const seats: Seat[] = [];
   const totalRows = screen.rows.length;
+  const firstAisle = screen.aisleAfterCols[0] ?? 3;
+  const secondAisle = screen.aisleAfterCols[1] ?? screen.seatsPerRow - 3;
 
   screen.rows.forEach((rowLabel, rowIndex) => {
-    const category: SeatCategory = screen.rowCategories[rowLabel] ?? 'gold';
+    const category: SeatCategory = screen.rowCategories[rowLabel] ?? 'standard';
     const price = showtime.prices[category];
     const distanceMeters = Number(
       (screen.frontRowDistanceMeters + rowIndex * screen.rowSpacingMeters).toFixed(1)
@@ -95,11 +95,14 @@ export function buildAuditoriumSeats(screen: Screen, showtime: Showtime): Seat[]
     const normalizedZ = totalRows > 1 ? rowIndex / (totalRows - 1) : 0.5;
 
     for (let col = 1; col <= screen.seatsPerRow; col++) {
-      const id = `${rowLabel}${col}`;
+      const id = `R${rowLabel}-${col}`;
       let state: SeatState = 'available';
       if (occupied.has(id)) state = 'occupied';
       else if (locked.has(id)) state = 'locked';
       else if (unavailable.has(id)) state = 'unavailable';
+
+      const block: Seat['block'] =
+        col <= firstAisle ? 'left' : col <= secondAisle ? 'center' : 'right';
 
       const centerCol = (screen.seatsPerRow + 1) / 2;
       const offsetCols = col - centerCol;
@@ -114,6 +117,7 @@ export function buildAuditoriumSeats(screen: Screen, showtime: Showtime): Seat[]
         rowIndex,
         col,
         colIndex: col - 1,
+        block,
         category,
         price,
         state,
@@ -129,9 +133,6 @@ export function buildAuditoriumSeats(screen: Screen, showtime: Showtime): Seat[]
   return seats;
 }
 
-/**
- * Evaluates a single seat against the mathematical cinema acoustics & sightline model.
- */
 export function scoreSeat(
   seat: Seat,
   allSeats: Seat[],
@@ -142,11 +143,9 @@ export function scoreSeat(
 ): SeatScoreBreakdown {
   const weights = getWeightsForPreference(preference);
 
-  // 1. Centre Alignment (0-100): 100 at dead center, falls off quadratically toward wings
   const absX = Math.min(1, Math.abs(seat.normalizedX));
   const centreAlignmentScore = Math.round(Math.max(0, 100 * (1 - Math.pow(absX, 1.45))));
 
-  // 2. Ideal Screen Distance (0-100): Optimal around 62%-74% auditorium depth (SMPTE ~36 deg FOV)
   const idealDepth = preference === 'avoid_front' ? 0.72 : 0.65;
   const depthDiff = Math.abs(seat.normalizedZ - idealDepth);
   let screenDistanceScore = Math.round(Math.max(10, 100 * Math.exp(-Math.pow(depthDiff / 0.34, 2))));
@@ -154,11 +153,9 @@ export function scoreSeat(
     screenDistanceScore = Math.max(5, screenDistanceScore - 45);
   }
 
-  // 3. Horizontal Viewing Angle (0-100): <= 8 deg is ideal, > 32 deg drops sharply
   const anglePenalty = Math.max(0, seat.viewingAngleDeg - 4) / 36;
   const viewingAngleScore = Math.round(Math.max(10, 100 * (1 - Math.min(1, anglePenalty))));
 
-  // 4. Group / Adjacent Availability (0-100)
   const rowSeats = allSeats.filter((s) => s.row === seat.row);
   let leftFree = 0;
   for (let c = seat.col - 1; c >= 1; c--) {
@@ -184,7 +181,6 @@ export function scoreSeat(
       ? Math.min(100, 75 + (contiguousAvailable - groupSize) * 8)
       : Math.round((contiguousAvailable / groupSize) * 55);
 
-  // 5. Price Preference (0-100)
   const prices = Object.values(showtime.prices);
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
@@ -196,7 +192,6 @@ export function scoreSeat(
   } else if (preference === 'premium_seats') {
     pricePreferenceScore = Math.round(45 + 55 * priceNorm);
   } else {
-    // Sweet spot value: reward Gold & Premium over ultra-expensive or ultra-front
     pricePreferenceScore = Math.round(100 - Math.abs(priceNorm - 0.45) * 85);
   }
 
@@ -212,8 +207,8 @@ export function scoreSeat(
   if (centreAlignmentScore >= 85) reasons.push('Near-perfect center axis');
   if (screenDistanceScore >= 85) reasons.push('Optimal screen eye-level distance');
   if (seat.viewingAngleDeg <= 12) reasons.push(`Low ${seat.viewingAngleDeg}° viewing distortion`);
-  if (seat.category === 'recliner' || seat.category === 'premium') {
-    reasons.push(`${seat.category === 'recliner' ? 'Luxury recliner' : 'Premium'} comfort tier`);
+  if (seat.category === 'vip' || seat.category === 'premium') {
+    reasons.push(`${seat.category === 'vip' ? 'VIP Luxury' : 'Premium'} tier`);
   }
   if (contiguousAvailable >= groupSize && groupSize > 1) {
     reasons.push(`${groupSize}+ contiguous aisle-free seats`);
@@ -265,7 +260,6 @@ function findContiguousBlocks(
       );
       if (!allAvailable) continue;
 
-      // Avoid spanning across a physical aisle when seats together is preferred
       let crossesAisle = false;
       for (let k = 0; k < slice.length - 1; k++) {
         if (screen.aisleAfterCols.includes(slice[k].col)) {
@@ -299,9 +293,6 @@ function findContiguousBlocks(
   return candidates.sort((a, b) => b.avgScore - a.avgScore);
 }
 
-/**
- * Computes the three Smart Seat Finder recommendation cards using only AVAILABLE seats.
- */
 export function getSeatRecommendations(
   allSeats: Seat[],
   screen: Screen,
@@ -312,18 +303,15 @@ export function getSeatRecommendations(
   const safeGroup = Math.max(1, Math.min(6, groupSize));
   const recommendations: SeatRecommendation[] = [];
 
-  // 1. BEST OVERALL
   let overallPool = findContiguousBlocks(allSeats, screen, showtime, safeGroup, preference);
   if (overallPool.length === 0 && safeGroup > 1) {
-    // Fallback to single seats if no contiguous block exists
-    const singles = allSeats
+    overallPool = allSeats
       .filter((s) => s.state === 'available')
       .map((s) => {
         const b = scoreSeat(s, allSeats, screen, showtime, preference, 1);
         return { seats: [s], avgScore: b.totalScore, totalPrice: s.price, breakdown: b };
       })
       .sort((a, b) => b.avgScore - a.avgScore);
-    overallPool = singles;
   }
 
   if (overallPool.length > 0) {
@@ -338,14 +326,13 @@ export function getSeatRecommendations(
     });
   }
 
-  // 2. BEST VALUE
   const valuePool = findContiguousBlocks(
     allSeats,
     screen,
     showtime,
     safeGroup,
     'budget_friendly',
-    (s) => s.category === 'silver' || s.category === 'gold'
+    (s) => s.category === 'standard' || s.category === 'gold'
   );
   const chosenValue =
     valuePool.find(
@@ -361,19 +348,20 @@ export function getSeatRecommendations(
       seats: chosenValue.seats,
       averageScore: chosenValue.avgScore,
       totalPrice: chosenValue.totalPrice,
-      reason: `Lowest cost per sightline score • ${chosenValue.seats[0].category.toUpperCase()} tier at ₹${chosenValue.seats[0].price}/seat`,
+      reason: `Lowest cost per sightline score • ${chosenValue.seats[0].category.toUpperCase()} tier at ${formatCurrency(
+        chosenValue.seats[0].price
+      )}/seat`,
       breakdown: chosenValue.breakdown,
     });
   }
 
-  // 3. PREMIUM EXPERIENCE
   const premiumPool = findContiguousBlocks(
     allSeats,
     screen,
     showtime,
     safeGroup,
     'premium_seats',
-    (s) => s.category === 'recliner' || s.category === 'premium'
+    (s) => s.category === 'vip' || s.category === 'premium'
   );
   const chosenPremium =
     premiumPool.find(
@@ -389,7 +377,7 @@ export function getSeatRecommendations(
       seats: chosenPremium.seats,
       averageScore: chosenPremium.avgScore,
       totalPrice: chosenPremium.totalPrice,
-      reason: `Elevated ${chosenPremium.seats[0].category === 'recliner' ? 'Recliner lounge' : 'Premium acoustic'} zone with ${chosenPremium.breakdown.viewingAngleDeg}° axis angle`,
+      reason: `${chosenPremium.seats[0].category === 'vip' ? 'VIP Luxury' : 'Premium Gold'} zone with ${chosenPremium.breakdown.viewingAngleDeg}° axis angle`,
       breakdown: chosenPremium.breakdown,
     });
   }

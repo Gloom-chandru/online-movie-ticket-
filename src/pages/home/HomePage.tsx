@@ -1,11 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  Building2,
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Crown,
   Database,
   Eye,
   Film,
+  MapPin,
   Play,
   RefreshCw,
   Sparkles,
@@ -93,87 +96,40 @@ const MovieHorizontalRow: React.FC<MovieRowProps> = ({
 export const HomePage: React.FC = () => {
   const {
     movies,
-    selectedCity,
     openTrailer,
     dataVersion,
     tmdbStatus,
     refreshMoviesCatalog,
   } = useApp();
 
-  const showtimes = useMemo(
-    () => cinemaService.getShowtimes({ cityId: selectedCity.id }),
-    [selectedCity.id, dataVersion]
-  );
+  const theatres = useMemo(() => cinemaService.getTheatres(), [dataVersion]);
+  const showtimes = useMemo(() => cinemaService.getShowtimes(), [dataVersion]);
 
-  // Hero highlights: prioritize real theatrical titles in selected city + flagship upcoming
   const featuredCandidates = useMemo(() => {
-    const cityPlaying = movies.filter(
-      (m) => m.status === 'now_showing' && m.theatricalCities.includes(selectedCity.id)
+    const bukharaPlaying = movies.filter(
+      (m) => m.status === 'now_showing' && (m.theatricalCities ?? []).includes('bukhara')
     );
-    const others = movies.filter((m) => m.trending && !cityPlaying.some((c) => c.id === m.id));
-    return [...cityPlaying, ...others].slice(0, 4);
-  }, [movies, selectedCity.id]);
-
-  const [heroIdx, setHeroIdx] = useState(0);
-  const featured = featuredCandidates[heroIdx % Math.max(1, featuredCandidates.length)] ?? movies[0];
-  const featuredShowtimeId = showtimes[0]?.id ?? cinemaService.getShowtimes()[0]?.id ?? '';
-
-  // 14 Curated Homepage Carousels
-  const trendingIndia = useMemo(() => movies.filter((m) => m.trending), [movies]);
-
-  const nowShowingInCity = useMemo(
-    () =>
-      movies.filter(
-        (m) => m.status === 'now_showing' && m.theatricalCities.includes(selectedCity.id)
-      ),
-    [movies, selectedCity.id]
-  );
-
-  const upcomingIndian = useMemo(
-    () => movies.filter((m) => m.status === 'upcoming' && m.industry === 'Indian'),
-    [movies]
-  );
-
-  const hollywoodMovies = useMemo(
-    () => movies.filter((m) => m.language === 'English'),
-    [movies]
-  );
-
-  const nowStreamingOtt = useMemo(
-    () => movies.filter((m) => m.status === 'streaming' && m.streamingIN.length > 0),
-    [movies]
-  );
-
-  const tamilCinema = useMemo(
-    () => movies.filter((m) => m.language === 'Tamil' || m.dubbedLanguages.includes('Tamil')),
-    [movies]
-  );
-  const teluguCinema = useMemo(
-    () => movies.filter((m) => m.language === 'Telugu' || m.dubbedLanguages.includes('Telugu')),
-    [movies]
-  );
-  const hindiCinema = useMemo(
-    () => movies.filter((m) => m.language === 'Hindi' || m.dubbedLanguages.includes('Hindi')),
-    [movies]
-  );
-  const malayalamCinema = useMemo(
-    () =>
-      movies.filter((m) => m.language === 'Malayalam' || m.dubbedLanguages.includes('Malayalam')),
-    [movies]
-  );
-  const kannadaCinema = useMemo(
-    () => movies.filter((m) => m.language === 'Kannada' || m.dubbedLanguages.includes('Kannada')),
-    [movies]
-  );
-
-  const topRated = useMemo(() => {
-    const rated = movies.filter((m) => m.rating !== null);
-    if (rated.length >= 4) {
-      return [...rated].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    }
-    return [...movies].sort((a, b) => b.popularityScore - a.popularityScore);
+    const others = movies.filter((m) => m.trending && !bukharaPlaying.some((c) => c.id === m.id));
+    return [...bukharaPlaying, ...others].slice(0, 4);
   }, [movies]);
 
+  const [heroIdx, setHeroIdx] = useState(0);
+  const featured =
+    featuredCandidates[heroIdx % Math.max(1, featuredCandidates.length)] ?? movies[0];
+  const featuredShowtimeId = showtimes[0]?.id ?? '';
+
+  const trendingMovies = useMemo(() => movies.filter((m) => m.trending), [movies]);
+  const nowShowingBukhara = useMemo(
+    () => movies.filter((m) => m.status === 'now_showing' && (m.theatricalCities ?? []).includes('bukhara')),
+    [movies]
+  );
+  const uzbekCinema = useMemo(
+    () => movies.filter((m) => m.language === 'Uzbek' || m.industry === 'Uzbek'),
+    [movies]
+  );
+  const englishMovies = useMemo(() => movies.filter((m) => m.language === 'English'), [movies]);
+  const indianCinema = useMemo(() => movies.filter((m) => m.industry === 'Indian'), [movies]);
+  const upcomingReleases = useMemo(() => movies.filter((m) => m.status === 'upcoming'), [movies]);
   const internationalCinema = useMemo(
     () =>
       movies.filter(
@@ -184,38 +140,26 @@ export const HomePage: React.FC = () => {
     [movies]
   );
 
-  const comingSoonAll = useMemo(
-    () => movies.filter((m) => m.status === 'upcoming'),
-    [movies]
-  );
-
-  const canBookFeaturedInCity =
+  const canBookFeatured =
     featured &&
     featured.status === 'now_showing' &&
-    featured.theatricalCities.includes(selectedCity.id);
+    (featured.theatricalCities ?? []).includes('bukhara');
 
   return (
     <div>
-      {/* Data Source & Freshness Status Strip */}
+      {/* Data & Location Status Strip */}
       <div className="border-b border-[#343238] bg-[#151519]/90 px-4 py-2 text-[11px] text-[#A7A5A1]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 sm:px-2">
           <div className="flex flex-wrap items-center gap-2">
             <Database className="h-3.5 w-3.5 text-[#D6B46A]" />
-            {tmdbStatus.tmdbConnected ? (
-              <span>
-                Connected to <strong className="text-[#79A88A]">Live TMDB API</strong> (Region:{' '}
-                {tmdbStatus.region}) • Last synced{' '}
-                {tmdbStatus.lastSyncedAt
-                  ? new Date(tmdbStatus.lastSyncedAt).toLocaleTimeString()
-                  : 'just now'}
-              </span>
-            ) : (
-              <span>
-                Showing <strong className="text-[#E8D5A3]">Verified Real Film Catalog</strong>{' '}
-                (Region: IN) • Set <code className="text-[#F5F1E8]">TMDB_API_KEY</code> in{' '}
-                <code className="text-[#F5F1E8]">.env</code> for live TMDB posters & ratings
-              </span>
-            )}
+            <span>
+              <strong className="text-[#E8D5A3]">Bukhara, Uzbekistan</strong> (UZS) •{' '}
+              {tmdbStatus.tmdbConnected ? (
+                <span className="text-[#79A88A]">Live TMDB API (Region: {tmdbStatus.region})</span>
+              ) : (
+                <span>Verified Reference Catalog (Region: UZ)</span>
+              )}
+            </span>
           </div>
           <button
             type="button"
@@ -229,7 +173,7 @@ export const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 1. Premium Hero Banner */}
+      {/* Hero Section */}
       {featured && (
         <section className="relative overflow-hidden border-b border-[#343238]">
           <div className="absolute inset-0">
@@ -242,8 +186,8 @@ export const HomePage: React.FC = () => {
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D6B46A]/40 bg-[#151519]/90 px-4 py-1.5 text-xs font-medium tracking-wide text-[#E8D5A3]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#D6B46A]" />
-                  Don’t Just Book a Seat. Experience the Best View.
+                  <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+                  Bukhara, Uzbekistan • Ark Cinema & Kino Theatre
                 </div>
 
                 <h1 className="font-heading text-4xl font-bold tracking-tight text-[#F5F1E8] sm:text-5xl lg:text-6xl">
@@ -254,13 +198,11 @@ export const HomePage: React.FC = () => {
                 </h1>
 
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#A7A5A1] sm:text-base">
-                  Explore real Indian & Hollywood theatrical releases in{' '}
-                  <span className="font-medium text-[#F5F1E8]">{selectedCity.name}</span>,
-                  upcoming premieres, and verified India OTT titles — paired with our 3D Smart Seat
-                  Finder.
+                  Book cinema tickets across <strong className="text-[#F5F1E8]">Ark Cinema</strong>{' '}
+                  and <strong className="text-[#E8D5A3]">Kino Theatre</strong> in Bukhara — with
+                  real-time seat availability in UZS and interactive 3D auditorium previews.
                 </p>
 
-                {/* Featured Real Film Card */}
                 <div className="mt-8 rounded-2xl border border-[#343238] bg-[#151519]/90 p-6 shadow-cinematic backdrop-blur-md">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Badge
@@ -273,7 +215,7 @@ export const HomePage: React.FC = () => {
                       }
                     >
                       {featured.status === 'now_showing'
-                        ? 'NOW SHOWING'
+                        ? 'NOW SHOWING IN BUKHARA'
                         : featured.status === 'upcoming'
                         ? 'UPCOMING'
                         : 'STREAMING'}
@@ -304,15 +246,15 @@ export const HomePage: React.FC = () => {
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
-                    {canBookFeaturedInCity ? (
+                    {canBookFeatured ? (
                       <Link to={`/movies/${featured.id}/theatres`}>
                         <Button size="lg">
-                          <Ticket className="h-4 w-4" /> Book Tickets in {selectedCity.name}
+                          <Ticket className="h-4 w-4" /> Book Tickets in Bukhara
                         </Button>
                       </Link>
                     ) : (
                       <Link to={`/movies/${featured.id}`}>
-                        <Button size="lg">Explore Film & Availability</Button>
+                        <Button size="lg">View Film Details</Button>
                       </Link>
                     )}
                     <Button variant="outline" size="lg" onClick={() => openTrailer(featured)}>
@@ -325,14 +267,13 @@ export const HomePage: React.FC = () => {
                           size="lg"
                           className="text-[#E8D5A3] hover:text-[#D6B46A]"
                         >
-                          <Eye className="h-4 w-4" /> Try 3D Seat Preview
+                          <Eye className="h-4 w-4" /> 3D Seat Preview
                         </Button>
                       </Link>
                     )}
                   </div>
                 </div>
 
-                {/* Switcher */}
                 <div className="mt-6 flex items-center gap-2">
                   {featuredCandidates.map((item, idx) => (
                     <button
@@ -350,7 +291,6 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Poster Card */}
               <div className="hidden justify-end lg:col-span-5 lg:flex">
                 <Link
                   to={`/movies/${featured.id}`}
@@ -364,199 +304,220 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 2. Trending Movies in India */}
-      <MovieHorizontalRow
-        title="Trending Movies in India"
-        subtitle="Most searched theatrical, upcoming, and streaming titles across India"
-        movies={trendingIndia}
-        viewAllTo="/movies"
-      />
+      {/* Bukhara Two-Theatre Showcase */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+              Bukhara Cinema Network
+            </h2>
+            <p className="mt-1 text-xs text-[#A7A5A1] sm:text-sm">
+              Two premier venues in Bukhara, Uzbekistan with tailored auditorium seating layouts
+            </p>
+          </div>
+          <Link to="/cinemas" className="text-xs font-semibold uppercase tracking-wider text-[#D6B46A] hover:underline">
+            Explore Halls & Showtimes →
+          </Link>
+        </div>
 
-      {/* 3. Now Showing in Theatres (City-Aware) */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {theatres.map((theatre) => {
+            const firstShow = showtimes.find((s) => s.theatreId === theatre.id);
+            return (
+              <div
+                key={theatre.id}
+                className={`relative flex flex-col justify-between rounded-2xl border p-6 transition ${
+                  theatre.isPremiumTier
+                    ? 'border-[#D6B46A]/65 bg-gradient-to-br from-[#202026] via-[#1B191E] to-[#261E16] shadow-goldGlow'
+                    : 'border-[#343238] bg-[#202026] hover:border-[#D6B46A]/45'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant={theatre.isPremiumTier ? 'gold' : 'default'}>
+                      {theatre.isPremiumTier ? (
+                        <>
+                          <Crown className="h-3 w-3" /> {theatre.category}
+                        </>
+                      ) : (
+                        <>
+                          <Building2 className="h-3 w-3" /> {theatre.category}
+                        </>
+                      )}
+                    </Badge>
+                    <Badge variant="success">{theatre.status}</Badge>
+                  </div>
+
+                  <h3 className="font-heading mt-3 text-2xl font-bold uppercase tracking-wide text-[#F5F1E8]">
+                    {theatre.name}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#A7A5A1]">
+                    <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+                    Bukhara, Uzbekistan • {theatre.address}
+                  </p>
+
+                  {/* Projection & Audio Specification Badges */}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="rounded-lg border border-[#D6B46A]/45 bg-[#151519] px-3 py-1 text-xs font-semibold text-[#E8D5A3]">
+                      {theatre.projectionQuality} Projection
+                    </span>
+                    <span className="rounded-lg border border-[#79A88A]/45 bg-[#151519] px-3 py-1 text-xs font-semibold text-[#79A88A]">
+                      {theatre.audioSystem.replace('Dolby ', '')} Surround Sound
+                    </span>
+                    <span className="rounded-lg border border-[#343238] bg-[#151519] px-3 py-1 text-xs text-[#A7A5A1]">
+                      {theatre.screens.length} Screens
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#343238] pt-4">
+                  <span className="text-xs text-[#A7A5A1]">
+                    {theatre.screens.map((s) => `${s.rows.length}×${s.seatsPerRow}`).join(' • ')} seats
+                  </span>
+                  {firstShow && (
+                    <Link to={`/shows/${firstShow.id}/seats`}>
+                      <Button size="sm" variant={theatre.isPremiumTier ? 'primary' : 'secondary'}>
+                        <Sparkles className="h-3.5 w-3.5" /> Inspect Seat Map
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Movie Carousels */}
       <MovieHorizontalRow
-        title={`Now Showing in ${selectedCity.name} Theatres`}
-        subtitle={`Verified theatrical showtime inventory currently active in ${selectedCity.name}`}
-        movies={nowShowingInCity}
+        title="Now Showing in Bukhara"
+        subtitle="Currently screening across Ark Cinema and Kino Theatre"
+        movies={nowShowingBukhara}
         viewAllTo="/movies?status=now_showing"
       />
 
-      {/* 4. Upcoming Indian Releases */}
       <MovieHorizontalRow
-        title="Upcoming Indian Releases"
-        subtitle="Announced Tamil, Telugu, Hindi, Malayalam & Kannada cinema"
-        movies={upcomingIndian}
+        title="Trending in Uzbekistan"
+        subtitle="Most anticipated English, Uzbek, and Indian theatrical & digital titles"
+        movies={trendingMovies}
+        viewAllTo="/movies"
+      />
+
+      <MovieHorizontalRow
+        title="Uzbek Cinema"
+        subtitle="Acclaimed Uzbek-language cinema and cultural classics"
+        movies={uzbekCinema}
+        viewAllTo="/movies?lang=Uzbek"
+      />
+
+      <MovieHorizontalRow
+        title="English & Hollywood"
+        subtitle="Major international theatrical releases and upcoming global spectacles"
+        movies={englishMovies}
+        viewAllTo="/movies?lang=English"
+      />
+
+      <MovieHorizontalRow
+        title="Indian Cinema (Hindi • Tamil • Telugu • Malayalam)"
+        subtitle="Cross-industry Indian blockbusters screening in Bukhara & upcoming"
+        movies={indianCinema}
+        viewAllTo="/movies?lang=Hindi"
+      />
+
+      <MovieHorizontalRow
+        title="Upcoming Releases"
+        subtitle="Announced theatrical calendar — tap Notify Me to save reminders"
+        movies={upcomingReleases}
         viewAllTo="/movies?status=upcoming"
       />
 
-      {/* 5. Hollywood Movies */}
       <MovieHorizontalRow
-        title="Hollywood Movies"
-        subtitle="English theatrical blockbusters, upcoming global events & OTT premieres"
-        movies={hollywoodMovies}
-        viewAllTo="/movies?lang=English"
+        title="International & World Cinema"
+        subtitle="Korean, Japanese, and global critically acclaimed films"
+        movies={internationalCinema}
+        viewAllTo="/movies?lang=Korean"
       />
 
       {/* Smart Seat Finder Spotlight */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-[#343238] bg-gradient-to-br from-[#151519] via-[#151519] to-[#231419] p-7 sm:p-11">
+        <div className="rounded-3xl border border-[#343238] bg-gradient-to-br from-[#151519] via-[#151519] to-[#1D2421] p-7 sm:p-11">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <Badge variant="burgundy">
-                <Sparkles className="h-3.5 w-3.5 text-[#D6B46A]" /> Signature Precision
+              <Badge variant="gold">
+                <Sparkles className="h-3.5 w-3.5" /> Smart Seat Finder
               </Badge>
               <h2 className="font-heading mt-4 text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
-                Stop Guessing Your Seat. Find the Best View.
+                Stop Guessing Your Seat. Preview Every Row in 3D.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#A7A5A1] sm:text-base">
-                CineBook’s optical sightline engine evaluates every available seat on center
-                alignment, viewing angle, screen distance, and suite comfort — then places your
-                camera directly inside a 3D auditorium before reservation.
+              <p className="mt-3 text-sm leading-relaxed text-[#A7A5A1]">
+                Compare Ark Cinema’s classic 2K hall against Kino Theatre’s grand 4K Dolby 7.1
+                auditorium with color-coded availability, aisle spacing, and interactive 3D sightlines.
               </p>
-
-              <div className="mt-7 grid grid-cols-3 gap-3 text-center sm:max-w-md">
-                <div className="rounded-xl border border-[#343238] bg-[#0B0B0D]/70 p-3.5">
-                  <p className="font-movie text-lg font-bold text-[#D6B46A]">30%</p>
-                  <p className="text-[11px] text-[#A7A5A1]">Centre Axis</p>
-                </div>
-                <div className="rounded-xl border border-[#343238] bg-[#0B0B0D]/70 p-3.5">
-                  <p className="font-movie text-lg font-bold text-[#79A88A]">25%</p>
-                  <p className="text-[11px] text-[#A7A5A1]">Screen Distance</p>
-                </div>
-                <div className="rounded-xl border border-[#343238] bg-[#0B0B0D]/70 p-3.5">
-                  <p className="font-movie text-lg font-bold text-[#E8D5A3]">3D</p>
-                  <p className="text-[11px] text-[#A7A5A1]">Live Sightline</p>
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <Link to={featuredShowtimeId ? `/shows/${featuredShowtimeId}/seats` : '/movies'}>
+              <div className="mt-7">
+                <Link to={featuredShowtimeId ? `/shows/${featuredShowtimeId}/seats` : '/cinemas'}>
                   <Button size="lg">
-                    <Sparkles className="h-4 w-4" /> Explore Smart Seat Finder
+                    <Film className="h-4 w-4" /> Launch Smart Seat Finder
                   </Button>
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-[#343238] bg-[#0B0B0D]/95 p-6 shadow-cinematic">
-                <div className="mb-4 flex items-center justify-between text-xs text-[#A7A5A1]">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#F5F1E8]">
-                    <Film className="h-3.5 w-3.5 text-[#D6B46A]" /> Representative Auditorium Model
+              <div className="rounded-2xl border border-[#343238] bg-[#0B0B0D] p-5">
+                <div className="mx-auto mb-5 w-4/5 text-center">
+                  <div className="h-2 rounded-full bg-gradient-to-r from-transparent via-[#E8D5A3]/90 to-transparent" />
+                  <span className="mt-1.5 block text-[10px] uppercase tracking-[0.3em] text-[#A7A5A1]">
+                    4K Screen • Kino Theatre
                   </span>
-                  <span className="font-semibold text-[#D6B46A]">Sweet Spot: Row H</span>
-                </div>
-                <div className="mx-auto mb-6 w-4/5">
-                  <div className="h-2 rounded-full bg-gradient-to-r from-transparent via-[#E8D5A3]/90 to-transparent shadow-[0_6px_24px_rgba(214,180,106,0.35)]" />
-                  <p className="mt-2 text-center text-[10px] uppercase tracking-[0.32em] text-[#A7A5A1]">
-                    IMAX Laser Screen
-                  </p>
                 </div>
                 <div className="space-y-1.5">
-                  {['C', 'D', 'E', 'F', 'G', 'H', 'I'].map((row) => {
-                    const isBurgundyRow = row === 'H' || row === 'I';
-                    return (
-                      <div key={row} className="flex items-center justify-center gap-1.5">
-                        <span className="w-4 text-[10px] font-semibold text-[#A7A5A1]">{row}</span>
-                        {Array.from({ length: 12 }, (_, idx) => {
-                          const col = idx + 1;
-                          const isBest = (row === 'H' || row === 'G') && col >= 5 && col <= 8;
-                          const isTaken =
-                            (row === 'F' && col >= 4 && col <= 7) ||
-                            (row === 'E' && (col === 3 || col === 9));
-                          return (
-                            <div
-                              key={col}
-                              className={`h-3.5 w-4 rounded-t-md ${
-                                col === 4 || col === 9 ? 'mr-2' : ''
-                              } ${
-                                isBest
-                                  ? 'bg-[#D6B46A]'
-                                  : isTaken
-                                  ? 'bg-[#29292F]'
-                                  : isBurgundyRow
-                                  ? 'bg-[#701C35]/75'
-                                  : 'bg-[#79A88A]/45'
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
+                  {[1, 2, 3, 4, 5, 6, 7].map((r) => (
+                    <div key={r} className="flex items-center justify-center gap-1.5">
+                      <span className="w-5 text-[10px] text-[#A7A5A1]">R{r}</span>
+                      {Array.from({ length: 12 }, (_, idx) => {
+                        const c = idx + 1;
+                        const isSelected = r === 5 && (c === 6 || c === 7);
+                        const isPremium = r >= 6;
+                        const isOccupied = r === 4 && c >= 5 && c <= 8;
+                        return (
+                          <div
+                            key={c}
+                            className={`h-3.5 w-4 rounded-t-md ${
+                              c === 3 || c === 9 ? 'mr-2.5' : ''
+                            } ${
+                              isSelected
+                                ? 'bg-[#10B981]'
+                                : isOccupied
+                                ? 'bg-[#3A3A42]'
+                                : isPremium
+                                ? 'bg-[#D6B46A]'
+                                : 'bg-[#1B4D3E]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap justify-center gap-3 text-[10px] text-[#A7A5A1]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#1B4D3E]" /> Available
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#10B981]" /> Selected
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#D6B46A]" /> Premium
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#3A3A42]" /> Occupied
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* 6. Now Streaming on OTT */}
-      <MovieHorizontalRow
-        title="Now Streaming on OTT (India)"
-        subtitle="Verified availability across Netflix, Prime Video, JioHotstar, ZEE5, Sony LIV, Aha, Sun NXT & Apple TV+"
-        movies={nowStreamingOtt}
-        viewAllTo="/movies?status=streaming"
-      />
-
-      {/* 7-11 Regional Indian Industries */}
-      <MovieHorizontalRow
-        title="Tamil Cinema"
-        subtitle="Kollywood theatrical releases, upcoming projects & Sun NXT / Prime hits"
-        movies={tamilCinema}
-        viewAllTo="/movies?lang=Tamil"
-      />
-
-      <MovieHorizontalRow
-        title="Telugu Cinema"
-        subtitle="Tollywood releases, Aha originals & pan-India spectacles"
-        movies={teluguCinema}
-        viewAllTo="/movies?lang=Telugu"
-      />
-
-      <MovieHorizontalRow
-        title="Hindi Cinema"
-        subtitle="Bollywood theatrical features, classics & streaming exclusives"
-        movies={hindiCinema}
-        viewAllTo="/movies?lang=Hindi"
-      />
-
-      <MovieHorizontalRow
-        title="Malayalam Cinema"
-        subtitle="Mollywood storytelling across theatres, JioHotstar & manoramaMAX"
-        movies={malayalamCinema}
-        viewAllTo="/movies?lang=Malayalam"
-      />
-
-      <MovieHorizontalRow
-        title="Kannada Cinema"
-        subtitle="Sandalwood epics and upcoming pan-Indian ventures"
-        movies={kannadaCinema}
-        viewAllTo="/movies?lang=Kannada"
-      />
-
-      {/* 12. Top Rated Movies */}
-      <MovieHorizontalRow
-        title="Top Rated & Acclaimed Movies"
-        subtitle="Ranked by verified TMDB/audience acclaim across Indian & global cinema"
-        movies={topRated}
-        viewAllTo="/movies"
-      />
-
-      {/* 13. International Cinema */}
-      <MovieHorizontalRow
-        title="International Cinema"
-        subtitle="Critically acclaimed Korean, Japanese, Spanish & French cinema streaming in India"
-        movies={internationalCinema}
-        viewAllTo="/movies?lang=Korean"
-      />
-
-      {/* 14. Coming Soon */}
-      <MovieHorizontalRow
-        title="Coming Soon"
-        subtitle="Official 2026–2027 theatrical calendar & TBA announcements — tap Notify Me for reminders"
-        movies={comingSoonAll}
-        viewAllTo="/movies?status=upcoming"
-      />
     </div>
   );
 };

@@ -10,6 +10,8 @@ import {
   MapPin,
   Sparkles,
   Ticket,
+  Tv,
+  Volume2,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CinemaAuditorium3D } from '@/components/3d/CinemaAuditorium3D';
@@ -79,10 +81,10 @@ export const SmartSeatFinderPage: React.FC = () => {
         <EmptyState
           icon={<Film className="h-6 w-6" />}
           title="Showtime unavailable"
-          description="This screening could not be found. Please choose another theatre or date."
+          description="This screening could not be found. Please choose another showtime in Bukhara."
           action={
-            <Link to="/movies">
-              <Button>Browse Movies</Button>
+            <Link to="/cinemas">
+              <Button>View Bukhara Cinemas</Button>
             </Link>
           }
         />
@@ -142,7 +144,7 @@ export const SmartSeatFinderPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 pb-28 sm:px-6 lg:px-8">
-      {/* Top Show Context Bar */}
+      {/* Top Show & Theatre Specifications Bar */}
       <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#343238] bg-[#151519] p-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
           <Link
@@ -157,13 +159,18 @@ export const SmartSeatFinderPage: React.FC = () => {
               <h1 className="font-movie text-lg font-bold text-[#F5F1E8] sm:text-xl">
                 {movie.title}
               </h1>
-              <Badge variant="burgundy">{showtime.format}</Badge>
-              <Badge variant="outline">{showtime.language}</Badge>
+              <Badge variant={theatre.isPremiumTier ? 'gold' : 'default'}>
+                <Tv className="h-3 w-3" /> {theatre.projectionQuality} Projection
+              </Badge>
+              <Badge variant="success">
+                <Volume2 className="h-3 w-3" /> {theatre.audioSystem.replace('Dolby ', '')}{' '}
+                Surround Sound
+              </Badge>
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A7A5A1]">
-              <span className="inline-flex items-center gap-1 text-[#F5F1E8]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#F5F1E8]">
                 <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
-                {theatre.name}
+                {theatre.name} (Bukhara, Uzbekistan)
               </span>
               <span>•</span>
               <span>{screen.name}</span>
@@ -296,7 +303,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#343238] bg-[#151519]/95 px-4 py-3.5 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 sm:px-2">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D6B46A]/40 bg-[#202026] text-[#D6B46A]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#10B981]/40 bg-[#1B4D3E]/40 text-[#10B981]">
               <Ticket className="h-5 w-5" />
             </div>
             <div>
@@ -304,20 +311,20 @@ export const SmartSeatFinderPage: React.FC = () => {
                 <>
                   <p className="text-sm font-semibold text-[#F5F1E8]">No seats selected yet</p>
                   <p className="text-xs text-[#A7A5A1]">
-                    Select seats on the 2D/3D map or apply a Smart Recommendation above
+                    Select seats in {theatre.name} or apply a Smart Recommendation above
                   </p>
                 </>
               ) : (
                 <>
                   <p className="text-sm font-semibold text-[#F5F1E8]">
                     {selectedSeats.length} {selectedSeats.length === 1 ? 'Seat' : 'Seats'}:{' '}
-                    <span className="text-[#D6B46A]">
+                    <span className="text-[#10B981]">
                       {selectedSeats.map((s) => s.id).join(', ')}
                     </span>
                   </p>
                   <p className="text-xs text-[#A7A5A1]">
-                    Ticket Subtotal:{' '}
-                    <span className="font-semibold text-[#79A88A]">
+                    Ticket Total:{' '}
+                    <span className="font-semibold text-[#D6B46A]">
                       {formatCurrency(subtotal)}
                     </span>
                   </p>

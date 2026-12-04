@@ -1,5 +1,6 @@
-// CineBook Scalable Movie Discovery & Booking Schema (PostgreSQL + Prisma)
-// Keeps real movie metadata cleanly separated from city-based theatrical inventory.
+// CineBook Uzbekistan Cinema Platform — PostgreSQL + Prisma Schema
+// Hierarchy: Country -> Region -> City -> Theatre -> Screen -> Seat
+//            Theatre -> Show -> Movie / Booking / BookingSeat (double-booking safe)
 
 generator client {
   provider = "prisma-client-js"
@@ -8,6 +9,12 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  THEATRE_PARTNER
 }
 
 enum MovieStatus {
@@ -30,28 +37,155 @@ enum StreamingAvailabilityType {
   FREE_WITH_ADS
 }
 
+enum SeatCategoryEnum {
+  STANDARD
+  GOLD
+  PREMIUM
+  VIP
+}
+
+enum SeatStatusEnum {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum BookingStatusEnum {
+  UPCOMING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatusEnum {
+  PAID
+  REFUNDED
+}
+
+// ==========================================
+// LOCATION HIERARCHY (Uzbekistan -> Bukhara)
+// ==========================================
+
+model Country {
+  id      String   @id
+  name    String   @unique
+  code    String   @unique
+  regions Region[]
+
+  @@map("countries")
+}
+
+model Region {
+  id        String  @id
+  name      String
+  countryId String  @map("country_id")
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  cities    City[]
+
+  @@unique([countryId, name])
+  @@map("regions")
+}
+
+model City {
+  id       String    @id
+  name     String
+  regionId String    @map("region_id")
+  region   Region    @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  theatres Theatre[]
+
+  @@unique([regionId, name])
+  @@map("cities")
+}
+
+// ==========================================
+// THEATRES, SCREENS & SEATS (Ark & Kino)
+// ==========================================
+
+model Theatre {
+  id                String   @id
+  name              String
+  cityId            String   @map("city_id")
+  address           String
+  audioSystem       String   @map("audio_system")
+  projectionQuality String   @map("projection_quality")
+  category          String
+  status            String   @default("ACTIVE")
+  partnerId         String   @map("partner_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  city     City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  screens  Screen[]
+  seats    Seat[]
+  shows    Show[]
+  bookings Booking[]
+
+  @@unique([cityId, name])
+  @@map("theatres")
+}
+
+model Screen {
+  id                 String   @id
+  theatreId          String   @map("theatre_id")
+  name               String
+  format             String
+  rowsCount          Int      @map("rows_count")
+  seatsPerRow        Int      @map("seats_per_row")
+  aisleAfterCols     Int[]    @map("aisle_after_cols")
+  aisleAfterRows     Int[]    @default([]) @map("aisle_after_rows")
+  screenWidthMeters  Float    @default(16) @map("screen_width_meters")
+
+  theatre Theatre @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  seats   Seat[]
+  shows   Show[]
+
+  @@unique([theatreId, name])
+  @@map("screens")
+}
+
+model Seat {
+  id         String           @id
+  theatreId  String           @map("theatre_id")
+  screenId   String           @map("screen_id")
+  rowNumber  Int              @map("row_number")
+  seatNumber Int              @map("seat_number")
+  label      String
+  block      String           @default("center")
+  category   SeatCategoryEnum @default(STANDARD)
+  status     SeatStatusEnum   @default(AVAILABLE)
+
+  theatre      Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  screen       Screen        @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  bookingSeats BookingSeat[]
+
+  @@unique([screenId, rowNumber, seatNumber])
+  @@map("seats")
+}
+
+// ==========================================
+// MOVIES & STREAMING METADATA
+// ==========================================
+
 model Movie {
-  id                   String              @id @default(cuid())
-  tmdbId               Int                 @unique @map("tmdb_id")
+  id                   String      @id @default(cuid())
+  tmdbId               Int?        @unique @map("tmdb_id")
   title                String
-  originalTitle        String              @map("original_title")
+  originalTitle        String      @map("original_title")
   overview             String
-  posterPath           String?             @map("poster_path")
-  backdropPath         String?             @map("backdrop_path")
-  originalLanguage     String              @map("original_language")
-  releaseDate          DateTime?           @map("release_date")
-  releaseDateConfirmed Boolean             @default(false) @map("release_date_confirmed")
+  posterPath           String?     @map("poster_path")
+  backdropPath         String?     @map("backdrop_path")
+  originalLanguage     String      @map("original_language")
+  releaseDate          DateTime?   @map("release_date")
+  releaseDateConfirmed Boolean     @default(false) @map("release_date_confirmed")
   runtime              Int?
   rating               Float?
   certification        String?
-  movieStatus          MovieStatus         @default(NOW_SHOWING) @map("movie_status")
-  lastUpdatedAt        DateTime            @updatedAt @map("last_updated_at")
+  movieStatus          MovieStatus @default(NOW_SHOWING) @map("movie_status")
+  lastUpdatedAt        DateTime    @updatedAt @map("last_updated_at")
 
-  genres               MovieGenre[]
-  languages            MovieLanguage[]
-  cast                 MovieCast[]
-  streaming            MovieStreaming[]
-  theatricalReleases   TheatricalRelease[]
+  genres             MovieGenre[]
+  languages          MovieLanguage[]
+  cast               MovieCast[]
+  streaming          MovieStreaming[]
+  theatricalReleases TheatricalRelease[]
+  shows              Show[]
 
   @@map("movies")
 }
@@ -125,7 +259,7 @@ model MovieStreaming {
   id               String                    @id @default(cuid())
   movieId          String                    @map("movie_id")
   providerId       Int                       @map("provider_id")
-  region           String                    @default("IN")
+  region           String                    @default("UZ")
   availabilityType StreamingAvailabilityType @map("availability_type")
   officialUrl      String?                   @map("official_url")
   lastVerifiedAt   DateTime                  @default(now()) @map("last_verified_at")
@@ -148,4 +282,91 @@ model TheatricalRelease {
 
   @@unique([movieId, city])
   @@map("theatrical_releases")
+}
+
+// ==========================================
+// SHOWS, USERS & TRANSACTIONAL BOOKINGS
+// ==========================================
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  phone            String?
+  passwordHash     String?   @map("password_hash")
+  role             UserRole  @default(USER)
+  cityId           String    @default("bukhara") @map("city_id")
+  partnerTheatreId String?   @map("partner_theatre_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  bookings         Booking[]
+
+  @@map("users")
+}
+
+model Show {
+  id            String   @id
+  theatreId     String   @map("theatre_id")
+  screenId      String   @map("screen_id")
+  movieId       String   @map("movie_id")
+  showDate      String   @map("show_date")
+  showTime      String   @map("show_time")
+  format        String
+  language      String
+  standardPrice Int      @map("standard_price")
+  goldPrice     Int      @map("gold_price")
+  premiumPrice  Int      @map("premium_price")
+  vipPrice      Int      @map("vip_price")
+  status        String   @default("available")
+
+  theatre      Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  screen       Screen        @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+  bookingSeats BookingSeat[]
+
+  @@unique([screenId, showDate, showTime])
+  @@map("shows")
+}
+
+model Booking {
+  id             String            @id @default(cuid())
+  bookingRef     String            @unique @map("booking_ref")
+  userId         String            @map("user_id")
+  showId         String            @map("show_id")
+  theatreId      String            @map("theatre_id")
+  subtotal       Int
+  convenienceFee Int               @map("convenience_fee")
+  taxes          Int
+  discount       Int               @default(0)
+  couponCode     String?           @map("coupon_code")
+  totalAmount    Int               @map("total_amount")
+  currency       String            @default("UZS")
+  paymentMethod  String            @map("payment_method")
+  paymentStatus  PaymentStatusEnum @default(PAID) @map("payment_status")
+  bookingStatus  BookingStatusEnum @default(UPCOMING) @map("booking_status")
+  qrPayload      String            @map("qr_payload")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  show    Show          @relation(fields: [showId], references: [id], onDelete: Cascade)
+  theatre Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  seats   BookingSeat[]
+
+  @@map("bookings")
+}
+
+model BookingSeat {
+  id        String @id @default(cuid())
+  bookingId String @map("booking_id")
+  showId    String @map("show_id")
+  seatId    String @map("seat_id")
+  price     Int
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  show    Show    @relation(fields: [showId], references: [id], onDelete: Cascade)
+  seat    Seat    @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  // Prevents double booking the same seat for the same show at the DB level
+  @@unique([showId, seatId])
+  @@map("booking_seats")
 }

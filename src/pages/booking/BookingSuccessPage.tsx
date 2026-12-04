@@ -43,7 +43,7 @@ export function downloadDigitalTicket(booking: Booking): void {
       <div><div class="label">Booking Ref</div><div class="val">${booking.bookingRef}</div></div>
       <div><div class="label">Showtime</div><div class="val">${booking.date} at ${booking.time}</div></div>
       <div><div class="label">Curated Seats</div><div class="val">${booking.seats.map((s) => s.id).join(', ')}</div></div>
-      <div><div class="label">Total Paid</div><div class="val">₹${booking.totalAmount} (${booking.paymentStatus})</div></div>
+      <div><div class="label">Total Paid</div><div class="val">${booking.totalAmount.toLocaleString()} UZS (${booking.paymentStatus})</div></div>
     </div>
   </div>
 </body>
@@ -129,7 +129,7 @@ export const BookingSuccessPage: React.FC = () => {
                 </h2>
                 <p className="mt-1 flex items-center gap-1 text-xs text-[#E8D5A3]">
                   <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
-                  {booking.theatreName}
+                  {booking.theatreName} • Bukhara, Uzbekistan
                 </p>
                 <p className="text-xs text-[#A7A5A1]">{booking.screenName}</p>
               </div>

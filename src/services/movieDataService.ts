@@ -8,21 +8,19 @@ import {
   StreamingListing,
 } from '@/types';
 
-const REMINDERS_KEY = 'cinebook_movie_reminders_v1';
-const TMDB_CACHE_KEY = 'cinebook_tmdb_cache_v1';
+const REMINDERS_KEY = 'cinebook_movie_reminders_uz_v5';
+const TMDB_CACHE_KEY = 'cinebook_tmdb_cache_uz_v5';
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 export const TMDB_LANGUAGE_MAP: Record<string, string> = {
+  uz: 'Uzbek',
+  ru: 'Russian',
+  en: 'English',
   ta: 'Tamil',
   te: 'Telugu',
   hi: 'Hindi',
   ml: 'Malayalam',
   kn: 'Kannada',
-  en: 'English',
-  bn: 'Bengali',
-  mr: 'Marathi',
-  pa: 'Punjabi',
-  gu: 'Gujarati',
   ko: 'Korean',
   ja: 'Japanese',
   zh: 'Chinese',
@@ -50,26 +48,9 @@ export const TMDB_GENRE_MAP: Record<number, string> = {
   10752: 'War',
 };
 
-const PROVIDER_URL_MAP: Record<string, string> = {
-  Netflix: 'https://www.netflix.com/in/',
-  'Amazon Prime Video': 'https://www.primevideo.com/',
-  JioHotstar: 'https://www.hotstar.com/in',
-  Hotstar: 'https://www.hotstar.com/in',
-  DisneyPlus: 'https://www.hotstar.com/in',
-  ZEE5: 'https://www.zee5.com/',
-  'Sony LIV': 'https://www.sonyliv.com/',
-  SonyLIV: 'https://www.sonyliv.com/',
-  Aha: 'https://www.aha.video/',
-  'Sun NXT': 'https://www.sunnxt.com/',
-  manoramaMAX: 'https://www.manoramamax.com/',
-  'Apple TV+': 'https://tv.apple.com/in',
-  'Apple TV': 'https://tv.apple.com/in',
-  'Lionsgate Play': 'https://lionsgateplay.com/',
-  Hoichoi: 'https://www.hoichoi.tv/',
-};
-
 export interface TmdbSyncState {
   tmdbConnected: boolean;
+  postgresConnected: boolean;
   loading: boolean;
   lastSyncedAt: string | null;
   error: string | null;
@@ -103,6 +84,13 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
   const relDate = item.release_date && item.release_date.trim() ? item.release_date : null;
   const releaseYear = relDate ? Number(relDate.slice(0, 4)) : null;
 
+  const industry: Movie['industry'] =
+    item.original_language === 'uz'
+      ? 'Uzbek'
+      : ['ta', 'te', 'hi', 'ml', 'kn'].includes(item.original_language)
+      ? 'Indian'
+      : 'International';
+
   return {
     id: `tmdb-${item.id}`,
     tmdbId: item.id,
@@ -110,14 +98,15 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
     originalTitle: item.original_title || item.title,
     tagline: '',
     synopsis: item.overview || 'Official synopsis pending from distributor.',
-    industry: ['ta', 'te', 'hi', 'ml', 'kn', 'bn', 'mr', 'pa', 'gu'].includes(item.original_language)
-      ? 'Indian'
-      : 'International',
+    industry,
     genres: genres.length > 0 ? genres : ['Drama'],
     language: langName,
     availableLanguages: [langName],
     dubbedLanguages: [],
-    rating: typeof item.vote_average === 'number' && item.vote_average > 0 ? Number(item.vote_average.toFixed(1)) : null,
+    rating:
+      typeof item.vote_average === 'number' && item.vote_average > 0
+        ? Number(item.vote_average.toFixed(1))
+        : null,
     ratingSource: 'TMDB',
     votesCount: item.vote_count ? item.vote_count.toLocaleString() : null,
     durationMinutes: null,
@@ -126,9 +115,9 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
     releaseYear,
     certificate: null,
     status,
-    trending: (item.popularity ?? 0) > 60,
-    recommended: (item.vote_average ?? 0) >= 7.2,
-    formats: ['2D'],
+    trending: (item.popularity ?? 0) > 50,
+    recommended: (item.vote_average ?? 0) >= 7.0,
+    formats: ['4K • Dolby 7.1', '2K • Dolby 5.1'],
     director: null,
     productionCompanies: [],
     cast: [],
@@ -138,12 +127,8 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
     backdropUrl: item.backdrop_path ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}` : null,
     accentHex: '#D6B46A',
     popularityScore: Math.min(99, Math.round(item.popularity ?? 75)),
-    // Live TMDB now-playing titles appear across major metros unless scoped by theatre inventory
-    theatricalCities:
-      status === 'now_showing'
-        ? ['mumbai', 'delhi', 'bengaluru', 'chennai', 'hyderabad', 'pune', 'kolkata']
-        : [],
-    streamingIN: [],
+    theatricalCities: status === 'now_showing' ? ['bukhara'] : [],
+    streamingUZ: [],
     similarMovieIds: [],
     reviews: [],
     lastUpdatedAt: new Date().toISOString().slice(0, 10),
@@ -151,18 +136,11 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
   };
 }
 
-function normalizeProviderName(raw: string): string {
-  if (raw === 'Amazon Video' || raw === 'Amazon Prime Video with Ads') return 'Amazon Prime Video';
-  if (raw === 'Hotstar' || raw === 'Disney Plus Hotstar') return 'JioHotstar';
-  if (raw === 'Apple TV') return 'Apple TV+';
-  return raw;
-}
-
-export function mapTmdbWatchProvidersIN(
-  inData: Record<string, Array<{ provider_name: string }>> | null | undefined,
+export function mapTmdbWatchProvidersUZ(
+  uzData: Record<string, Array<{ provider_name: string }>> | null | undefined,
   tmdbId: number
 ): StreamingListing[] {
-  if (!inData) return [];
+  if (!uzData) return [];
   const types: { key: string; mapped: StreamingAvailabilityType }[] = [
     { key: 'flatrate', mapped: 'subscription' },
     { key: 'rent', mapped: 'rental' },
@@ -175,19 +153,18 @@ export function mapTmdbWatchProvidersIN(
   const seen = new Set<string>();
 
   for (const t of types) {
-    const entries = inData[t.key] ?? [];
+    const entries = uzData[t.key] ?? [];
     for (const entry of entries) {
-      const provider = normalizeProviderName(entry.provider_name);
+      const provider = entry.provider_name;
       const dedupeKey = `${provider}:${t.mapped}`;
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
       listings.push({
         provider,
-        region: 'IN',
+        region: 'UZ',
         availabilityType: t.mapped,
-        officialUrl:
-          PROVIDER_URL_MAP[provider] ?? `https://www.themoviedb.org/movie/${tmdbId}/watch?locale=IN`,
-        verifiedIN: true,
+        officialUrl: `https://www.themoviedb.org/movie/${tmdbId}/watch?locale=UZ`,
+        verifiedRegion: true,
         lastVerifiedAt: today,
       });
     }
@@ -201,27 +178,22 @@ export interface ParsedSearchIntent {
   genre?: string;
   status?: MovieStatus;
   provider?: string;
-  cityId?: string;
   year?: number;
-  industry?: 'Indian' | 'International';
+  industry?: 'Uzbek' | 'Indian' | 'International';
 }
 
 const KNOWN_LANGUAGES = [
+  'Uzbek',
+  'English',
+  'Russian',
   'Tamil',
   'Telugu',
   'Hindi',
   'Malayalam',
-  'Kannada',
-  'English',
-  'Bengali',
-  'Marathi',
-  'Punjabi',
-  'Gujarati',
   'Korean',
   'Japanese',
   'Spanish',
   'French',
-  'Chinese',
 ];
 
 const KNOWN_GENRES = [
@@ -239,41 +211,8 @@ const KNOWN_GENRES = [
   'Documentary',
 ];
 
-const KNOWN_PROVIDERS = [
-  'Netflix',
-  'Amazon Prime Video',
-  'Prime Video',
-  'JioHotstar',
-  'Hotstar',
-  'ZEE5',
-  'Sony LIV',
-  'SonyLIV',
-  'Aha',
-  'Sun NXT',
-  'manoramaMAX',
-  'Apple TV+',
-  'Lionsgate Play',
-  'Hoichoi',
-];
+const KNOWN_PROVIDERS = ['Netflix', 'Apple TV+', 'Klassiki', 'Amazon Prime Video'];
 
-const KNOWN_CITIES = [
-  'chennai',
-  'bengaluru',
-  'hyderabad',
-  'mumbai',
-  'delhi',
-  'pune',
-  'kochi',
-  'coimbatore',
-  'kolkata',
-  'ahmedabad',
-];
-
-/**
- * Parses natural-language movie discovery queries such as:
- * "Malayalam thriller movies", "Movies streaming on Netflix India",
- * "Hollywood movies currently showing in Chennai", "Upcoming Telugu movies in 2027"
- */
 export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
   const q = raw.trim().toLowerCase();
   if (!q) return { textTokens: [] };
@@ -301,15 +240,8 @@ export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
 
   for (const prov of KNOWN_PROVIDERS) {
     if (q.includes(prov.toLowerCase())) {
-      intent.provider = prov === 'Prime Video' ? 'Amazon Prime Video' : prov === 'SonyLIV' ? 'Sony LIV' : prov === 'Hotstar' ? 'JioHotstar' : prov;
+      intent.provider = prov;
       intent.status = 'streaming';
-      break;
-    }
-  }
-
-  for (const city of KNOWN_CITIES) {
-    if (q.includes(city)) {
-      intent.cityId = city;
       break;
     }
   }
@@ -318,7 +250,7 @@ export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
     intent.status = 'upcoming';
   } else if (q.includes('streaming') || q.includes('ott')) {
     intent.status = 'streaming';
-  } else if (q.includes('now showing') || q.includes('currently showing') || q.includes('theatres')) {
+  } else if (q.includes('now showing') || q.includes('currently showing') || q.includes('bukhara')) {
     intent.status = 'now_showing';
   }
 
@@ -334,7 +266,8 @@ export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
     'new',
     'in',
     'on',
-    'india',
+    'uzbekistan',
+    'bukhara',
     'currently',
     'showing',
     'releasing',
@@ -346,7 +279,6 @@ export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
     'theaters',
     ...(intent.language ? [intent.language.toLowerCase()] : []),
     ...(intent.genre ? [intent.genre.toLowerCase()] : []),
-    ...(intent.cityId ? [intent.cityId] : []),
     ...(intent.year ? [String(intent.year)] : []),
   ]);
 
@@ -355,7 +287,6 @@ export function parseSmartSearchQuery(raw: string): ParsedSearchIntent {
     .map((t) => t.replace(/[^a-z0-9]/g, ''))
     .filter((t) => t.length >= 2 && !stopWords.has(t));
 
-  // Filter out provider words if provider was already extracted
   intent.textTokens = intent.provider
     ? tokens.filter((t) => !intent.provider!.toLowerCase().includes(t))
     : tokens;
@@ -374,15 +305,23 @@ export const movieDataService = {
   }> {
     if (!forceRefresh) {
       const cached = readStorage<CachedTmdbPayload | null>(TMDB_CACHE_KEY, null);
-      if (cached && cached.expiresAt > Date.now() && cached.movies.length > 0) {
+      if (cached && cached.expiresAt > Date.now() && Array.isArray(cached.movies) && cached.movies.length > 0) {
+        const sanitized = cached.movies.map((m) => ({
+          ...m,
+          genres: Array.isArray(m.genres) && m.genres.length > 0 ? m.genres : ['Drama'],
+          theatricalCities: Array.isArray(m.theatricalCities) ? m.theatricalCities : [],
+          streamingUZ: Array.isArray(m.streamingUZ) ? m.streamingUZ : [],
+          formats: Array.isArray(m.formats) ? m.formats : ['2K'],
+        }));
         return {
-          movies: cached.movies,
+          movies: sanitized,
           state: {
             tmdbConnected: true,
+            postgresConnected: false,
             loading: false,
             lastSyncedAt: cached.syncedAt,
             error: null,
-            region: 'IN',
+            region: 'UZ',
           },
         };
       }
@@ -391,40 +330,46 @@ export const movieDataService = {
     try {
       const healthRes = await fetch('/api/movies/health');
       if (!healthRes.ok) {
-        throw new Error('TMDB server proxy not running');
+        throw new Error('Backend server not running');
       }
-      const health = (await healthRes.json()) as { tmdbConfigured?: boolean; region?: string };
+      const health = (await healthRes.json()) as {
+        tmdbConfigured?: boolean;
+        postgresConnected?: boolean;
+        region?: string;
+      };
       if (!health.tmdbConfigured) {
         return {
           movies: [],
           state: {
             tmdbConnected: false,
+            postgresConnected: Boolean(health.postgresConnected),
             loading: false,
             lastSyncedAt: null,
             error: null,
-            region: health.region ?? 'IN',
+            region: health.region ?? 'UZ',
           },
         };
       }
 
-      const [nowRes, upRes, ottRes] = await Promise.all([
+      const [nowRes, upRes, uzRes, ottRes] = await Promise.all([
         fetch('/api/movies/now-playing?page=1'),
         fetch('/api/movies/upcoming?page=1'),
-        fetch(
-          '/api/movies/discover?with_watch_monetization_types=flatrate|rent|buy|ads&sort_by=popularity.desc'
-        ),
+        fetch('/api/movies/discover?with_original_language=uz&sort_by=popularity.desc'),
+        fetch('/api/movies/popular?page=1'),
       ]);
 
-      if (!nowRes.ok || !upRes.ok || !ottRes.ok) {
+      if (!nowRes.ok || !upRes.ok) {
         throw new Error('TMDB API request failed or rate-limited');
       }
 
-      const [nowJson, upJson, ottJson] = await Promise.all([
+      const [nowJson, upJson, uzJson, ottJson] = await Promise.all([
         nowRes.json() as Promise<{ results?: TmdbListItem[] }>,
         upRes.json() as Promise<{ results?: TmdbListItem[] }>,
-        ottRes.json() as Promise<{ results?: TmdbListItem[] }>,
+        uzRes.ok ? (uzRes.json() as Promise<{ results?: TmdbListItem[] }>) : Promise.resolve({ results: [] }),
+        ottRes.ok ? (ottRes.json() as Promise<{ results?: TmdbListItem[] }>) : Promise.resolve({ results: [] }),
       ]);
 
+      // Deduplicate by TMDB movie ID
       const mergedMap = new Map<number, Movie>();
       (nowJson.results ?? []).slice(0, 14).forEach((it) => {
         mergedMap.set(it.id, mapTmdbItem(it, 'now_showing'));
@@ -432,7 +377,10 @@ export const movieDataService = {
       (upJson.results ?? []).slice(0, 14).forEach((it) => {
         if (!mergedMap.has(it.id)) mergedMap.set(it.id, mapTmdbItem(it, 'upcoming'));
       });
-      (ottJson.results ?? []).slice(0, 14).forEach((it) => {
+      (uzJson.results ?? []).slice(0, 8).forEach((it) => {
+        if (!mergedMap.has(it.id)) mergedMap.set(it.id, mapTmdbItem(it, 'streaming'));
+      });
+      (ottJson.results ?? []).slice(0, 10).forEach((it) => {
         if (!mergedMap.has(it.id)) mergedMap.set(it.id, mapTmdbItem(it, 'streaming'));
       });
 
@@ -448,10 +396,11 @@ export const movieDataService = {
         movies: liveMovies,
         state: {
           tmdbConnected: true,
+          postgresConnected: Boolean(health.postgresConnected),
           loading: false,
           lastSyncedAt: syncedAt,
           error: null,
-          region: 'IN',
+          region: 'UZ',
         },
       };
     } catch (err) {
@@ -459,10 +408,11 @@ export const movieDataService = {
         movies: [],
         state: {
           tmdbConnected: false,
+          postgresConnected: false,
           loading: false,
           lastSyncedAt: null,
-          error: err instanceof Error ? err.message : 'Unable to reach TMDB proxy',
-          region: 'IN',
+          error: err instanceof Error ? err.message : 'Unable to reach CineBook API server',
+          region: 'UZ',
         },
       };
     }
@@ -486,15 +436,14 @@ export const movieDataService = {
       const trailer = (data.videos?.results ?? []).find(
         (v: { site: string; type: string }) => v.site === 'YouTube' && v.type === 'Trailer'
       );
-      const streamingIN = mapTmdbWatchProvidersIN(data.watchProvidersIN, tmdbId);
+      const streamingUZ = mapTmdbWatchProvidersUZ(data.watchProvidersUZ, tmdbId);
       const productionCompanies = (data.production_companies ?? []).map(
         (p: { name: string }) => p.name
       );
 
-      // Extract India certification if available
-      const inCert =
+      const uzCert =
         data.release_dates?.results
-          ?.find((r: { iso_3166_1: string }) => r.iso_3166_1 === 'IN')
+          ?.find((r: { iso_3166_1: string }) => r.iso_3166_1 === 'UZ')
           ?.release_dates?.find((d: { certification: string }) => d.certification)?.certification ??
         null;
 
@@ -503,12 +452,12 @@ export const movieDataService = {
         director,
         cast,
         productionCompanies,
-        certificate: inCert,
+        certificate: uzCert,
         trailerYoutubeKey: trailer?.key ?? null,
         trailerOfficialUrl: trailer?.key
           ? `https://www.youtube.com/watch?v=${trailer.key}`
           : `https://www.themoviedb.org/movie/${tmdbId}`,
-        streamingIN,
+        streamingUZ,
       };
     } catch {
       return null;
@@ -520,12 +469,20 @@ export const movieDataService = {
       const res = await fetch(`/api/movies/search?query=${encodeURIComponent(query)}`);
       if (!res.ok) return [];
       const data = (await res.json()) as { results?: TmdbListItem[] };
-      return (data.results ?? []).slice(0, 12).map((item) => {
-        const today = new Date().toISOString().slice(0, 10);
-        const status: MovieStatus =
-          item.release_date && item.release_date > today ? 'upcoming' : 'streaming';
-        return mapTmdbItem(item, status);
-      });
+      const seen = new Set<number>();
+      return (data.results ?? [])
+        .filter((it) => {
+          if (seen.has(it.id)) return false;
+          seen.add(it.id);
+          return true;
+        })
+        .slice(0, 12)
+        .map((item) => {
+          const today = new Date().toISOString().slice(0, 10);
+          const status: MovieStatus =
+            item.release_date && item.release_date > today ? 'upcoming' : 'streaming';
+          return mapTmdbItem(item, status);
+        });
     } catch {
       return [];
     }

@@ -30,7 +30,6 @@ type ProfileTab = 'overview' | 'bookings' | 'upcoming_movies' | 'history' | 'set
 export const ProfileDashboardPage: React.FC = () => {
   const {
     user,
-    cities,
     movies,
     reminders,
     toggleMovieReminder,
@@ -56,7 +55,7 @@ export const ProfileDashboardPage: React.FC = () => {
 
   const [name, setName] = useState(user?.name ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
-  const [cityId, setCityId] = useState(user?.cityId ?? 'chennai');
+  const cityId = 'bukhara';
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
@@ -67,7 +66,6 @@ export const ProfileDashboardPage: React.FC = () => {
     if (user) {
       setName(user.name);
       setPhone(user.phone);
-      setCityId(user.cityId);
     }
   }, [user]);
 
@@ -425,7 +423,7 @@ export const ProfileDashboardPage: React.FC = () => {
             <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
               <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">Profile Settings</h2>
               <p className="mt-1 text-xs text-[#A7A5A1]">
-                Manage your personal details and default cinema city.
+                Manage your personal details for Bukhara, Uzbekistan bookings.
               </p>
 
               {savedNotice && (
@@ -460,19 +458,14 @@ export const ProfileDashboardPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
-                    Default City
+                    Region & City
                   </label>
-                  <select
-                    value={cityId}
-                    onChange={(e) => setCityId(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
-                  >
-                    {cities.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[#343238] bg-[#202026]/80 px-3 text-sm text-[#F5F1E8]">
+                    <span>Bukhara, Uzbekistan</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D6B46A]">
+                      UZS
+                    </span>
+                  </div>
                 </div>
                 <Button type="submit">Save Changes</Button>
               </form>

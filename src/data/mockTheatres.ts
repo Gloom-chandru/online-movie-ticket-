@@ -1,234 +1,141 @@
 import { Movie, Screen, SeatCategory, Showtime, Theatre } from '@/types';
 
-const STANDARD_ROW_CATEGORIES: Record<string, SeatCategory> = {
-  A: 'silver',
-  B: 'silver',
-  C: 'silver',
-  D: 'gold',
-  E: 'gold',
-  F: 'gold',
-  G: 'gold',
-  H: 'premium',
-  I: 'premium',
-  J: 'premium',
-  K: 'recliner',
+/**
+ * Ark Cinema (2K | Dolby 5.1) vs Kino Theatre (4K | Dolby 7.1)
+ * Distinct theatre-specific layouts with numeric rows (1..10 / 1..12),
+ * traditional left / center / right seat blocks, and aisle gaps.
+ */
+
+const ARK_HALL1_ROW_CATEGORIES: Record<string, SeatCategory> = {
+  '1': 'standard',
+  '2': 'standard',
+  '3': 'standard',
+  '4': 'standard',
+  '5': 'gold',
+  '6': 'gold',
+  '7': 'gold',
+  '8': 'gold',
+  '9': 'premium',
+  '10': 'premium',
 };
 
-const COMPACT_ROW_CATEGORIES: Record<string, SeatCategory> = {
-  A: 'silver',
-  B: 'silver',
-  C: 'gold',
-  D: 'gold',
-  E: 'gold',
-  F: 'premium',
-  G: 'premium',
-  H: 'recliner',
+const ARK_HALL2_ROW_CATEGORIES: Record<string, SeatCategory> = {
+  '1': 'standard',
+  '2': 'standard',
+  '3': 'standard',
+  '4': 'gold',
+  '5': 'gold',
+  '6': 'gold',
+  '7': 'premium',
+  '8': 'premium',
 };
 
-export function createStandardScreen(
-  id: string,
-  theatreId: string,
-  name: string,
-  format: string
-): Screen {
+const KINO_GRAND_ROW_CATEGORIES: Record<string, SeatCategory> = {
+  '1': 'standard',
+  '2': 'standard',
+  '3': 'standard',
+  '4': 'standard',
+  '5': 'gold',
+  '6': 'gold',
+  '7': 'gold',
+  '8': 'gold',
+  '9': 'premium',
+  '10': 'premium',
+  '11': 'vip',
+  '12': 'vip',
+};
+
+const KINO_VIP_ROW_CATEGORIES: Record<string, SeatCategory> = {
+  '1': 'gold',
+  '2': 'gold',
+  '3': 'gold',
+  '4': 'gold',
+  '5': 'premium',
+  '6': 'premium',
+  '7': 'vip',
+  '8': 'vip',
+};
+
+export function createArkScreen(id: string, name: string, compact = false): Screen {
   return {
     id,
-    theatreId,
+    theatreId: 'ark-cinema-bukhara',
     name,
-    format,
-    rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'],
-    seatsPerRow: 14,
-    aisleAfterCols: [4, 10],
-    rowCategories: STANDARD_ROW_CATEGORIES,
-    screenWidthMeters: format.includes('IMAX') ? 22 : 16,
-    frontRowDistanceMeters: 5.2,
-    rowSpacingMeters: 1.25,
+    format: '2K • Dolby 5.1',
+    rows: compact
+      ? ['1', '2', '3', '4', '5', '6', '7', '8']
+      : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+    seatsPerRow: compact ? 12 : 14,
+    aisleAfterCols: compact ? [3, 9] : [3, 11],
+    aisleAfterRows: [],
+    rowCategories: compact ? ARK_HALL2_ROW_CATEGORIES : ARK_HALL1_ROW_CATEGORIES,
+    screenWidthMeters: compact ? 13 : 15.5,
+    frontRowDistanceMeters: 5.0,
+    rowSpacingMeters: 1.2,
   };
 }
 
-export function createBoutiqueScreen(
-  id: string,
-  theatreId: string,
-  name: string,
-  format: string
-): Screen {
+export function createKinoScreen(id: string, name: string, vipLounge = false): Screen {
   return {
     id,
-    theatreId,
+    theatreId: 'kino-theatre-bukhara',
     name,
-    format,
-    rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
-    seatsPerRow: 12,
-    aisleAfterCols: [3, 9],
-    rowCategories: COMPACT_ROW_CATEGORIES,
-    screenWidthMeters: 14,
-    frontRowDistanceMeters: 4.8,
-    rowSpacingMeters: 1.3,
+    format: '4K • Dolby 7.1',
+    rows: vipLounge
+      ? ['1', '2', '3', '4', '5', '6', '7', '8']
+      : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+    seatsPerRow: vipLounge ? 12 : 16,
+    aisleAfterCols: vipLounge ? [2, 10] : [4, 12],
+    aisleAfterRows: vipLounge ? [4] : [5],
+    rowCategories: vipLounge ? KINO_VIP_ROW_CATEGORIES : KINO_GRAND_ROW_CATEGORIES,
+    screenWidthMeters: vipLounge ? 16 : 21.5,
+    frontRowDistanceMeters: 5.6,
+    rowSpacingMeters: 1.32,
   };
 }
 
+/**
+ * Strictly TWO registered theatres in Bukhara, Uzbekistan.
+ */
 export const MOCK_THEATRES: Theatre[] = [
   {
-    id: 'pvr-luxe-chennai',
-    name: 'PVR Luxe Phoenix Marketcity',
-    cityId: 'chennai',
-    area: 'Velachery',
-    address: 'Velachery Main Rd, Indira Gandhi Nagar, Chennai',
-    distanceKm: 3.4,
-    formats: ['IMAX 2D', 'Dolby Atmos', '4DX', '2D'],
-    facilities: ['4K Laser', 'Dolby Atmos', 'Recliners', 'Valet Parking'],
-    partnerId: 'partner-chennai-1',
+    id: 'ark-cinema-bukhara',
+    name: 'Ark Cinema',
+    cityId: 'bukhara',
+    area: 'Historic Centre',
+    address: 'Bahouddin Naqshband St, Bukhara, Uzbekistan',
+    distanceKm: 1.8,
+    audioSystem: 'Dolby 5.1',
+    projectionQuality: '2K',
+    category: 'Standard / Premium',
+    status: 'ACTIVE',
+    isPremiumTier: false,
+    formats: ['2K • Dolby 5.1', '2D'],
+    facilities: ['2K Projection', '5.1 Surround Sound', 'Lounge Cafe', 'Parking'],
+    partnerId: 'partner-ark-1',
     screens: [
-      createStandardScreen('scr-chn-1', 'pvr-luxe-chennai', 'Audi 01 • IMAX Laser', 'IMAX 2D'),
-      createStandardScreen('scr-chn-2', 'pvr-luxe-chennai', 'Audi 02 • Atmos Gold', 'Dolby Atmos'),
+      createArkScreen('ark-hall-1', 'Hall 1 • 2K Digital', false),
+      createArkScreen('ark-hall-2', 'Hall 2 • 2K Cozy', true),
     ],
   },
   {
-    id: 'sathyam-royapettah',
-    name: 'SPI Sathyam Cinemas',
-    cityId: 'chennai',
-    area: 'Royapettah',
-    address: '8, Thiru-Vi-Ka Rd, Royapettah, Chennai',
-    distanceKm: 5.1,
-    formats: ['Dolby Atmos', '2D'],
-    facilities: ['Dolby Atmos', 'Wheelchair Access', 'EV Charging'],
-    partnerId: 'partner-chennai-2',
+    id: 'kino-theatre-bukhara',
+    name: 'Kino Theatre',
+    cityId: 'bukhara',
+    area: 'Central Bukhara',
+    address: 'Ibn Sino Ave, Central Bukhara, Uzbekistan',
+    distanceKm: 2.6,
+    audioSystem: 'Dolby 7.1',
+    projectionQuality: '4K',
+    category: 'Premium',
+    status: 'ACTIVE',
+    isPremiumTier: true,
+    formats: ['4K • Dolby 7.1', '4K Laser'],
+    facilities: ['4K Projection', '7.1 Surround Sound', 'VIP Balcony', 'Valet Parking'],
+    partnerId: 'partner-kino-1',
     screens: [
-      createStandardScreen('scr-chn-3', 'sathyam-royapettah', 'Sathyam Main Screen', 'Dolby Atmos'),
-      createBoutiqueScreen('scr-chn-4', 'sathyam-royapettah', 'Studio 5', '2D'),
-    ],
-  },
-  {
-    id: 'pvr-orion-bengaluru',
-    name: 'PVR Director’s Cut Orion Mall',
-    cityId: 'bengaluru',
-    area: 'Rajajinagar',
-    address: 'Brigade Gateway, Dr Rajkumar Rd, Bengaluru',
-    distanceKm: 4.2,
-    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-    facilities: ['IMAX Laser', 'Recliners', 'In-Seat Dining', 'Valet Parking'],
-    partnerId: 'partner-blr-1',
-    screens: [
-      createStandardScreen('scr-blr-1', 'pvr-orion-bengaluru', 'Audi 01 • IMAX', 'IMAX 2D'),
-      createBoutiqueScreen('scr-blr-2', 'pvr-orion-bengaluru', 'Luxe Lounge 02', 'Dolby Atmos'),
-    ],
-  },
-  {
-    id: 'amb-cinemas-hyd',
-    name: 'AMB Cinemas Gachibowli',
-    cityId: 'hyderabad',
-    area: 'Gachibowli',
-    address: 'Sarath City Capital Mall, Kondapur, Hyderabad',
-    distanceKm: 4.7,
-    formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
-    facilities: ['Laser 4K', 'Dolby Atmos', 'VIP Lounges', 'Parking'],
-    partnerId: 'partner-hyd-1',
-    screens: [
-      createStandardScreen('scr-hyd-1', 'amb-cinemas-hyd', 'Screen 01 • Laser Atmos', 'Dolby Atmos'),
-      createBoutiqueScreen('scr-hyd-2', 'amb-cinemas-hyd', 'Screen 02 • Classic', '2D'),
-    ],
-  },
-  {
-    id: 'pvr-icon-mumbai',
-    name: 'PVR ICON Maison Jio World',
-    cityId: 'mumbai',
-    area: 'Bandra Kurla Complex',
-    address: 'Jio World Drive, BKC, Mumbai',
-    distanceKm: 3.9,
-    formats: ['IMAX 2D', 'Dolby Atmos', '4DX', '2D'],
-    facilities: ['IMAX with Laser', 'Artisan Cafe', 'Recliners', 'Valet Parking'],
-    partnerId: 'partner-mum-1',
-    screens: [
-      createStandardScreen('scr-mum-1', 'pvr-icon-mumbai', 'IMAX Auditorium', 'IMAX 2D'),
-      createStandardScreen('scr-mum-2', 'pvr-icon-mumbai', 'Atmos Premier', 'Dolby Atmos'),
-    ],
-  },
-  {
-    id: 'pvr-select-delhi',
-    name: 'PVR Director’s Cut Select Citywalk',
-    cityId: 'delhi',
-    area: 'Saket',
-    address: 'Select Citywalk Mall, Saket District Centre, New Delhi',
-    distanceKm: 4.5,
-    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-    facilities: ['IMAX Laser', 'Dolby Atmos', 'Butler Service', 'Valet'],
-    partnerId: 'partner-del-1',
-    screens: [
-      createStandardScreen('scr-del-1', 'pvr-select-delhi', 'Audi 01 • IMAX', 'IMAX 2D'),
-      createBoutiqueScreen('scr-del-2', 'pvr-select-delhi', 'Audi 02 • 2D', '2D'),
-    ],
-  },
-  {
-    id: 'inox-bund-pune',
-    name: 'INOX Insignia Bund Garden',
-    cityId: 'pune',
-    area: 'Bund Garden',
-    address: 'Bund Garden Rd, Sangamvadi, Pune',
-    distanceKm: 3.8,
-    formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
-    facilities: ['4K Laser', 'Recliners', 'Valet Parking'],
-    partnerId: 'partner-pun-1',
-    screens: [
-      createStandardScreen('scr-pun-1', 'inox-bund-pune', 'Insignia Screen 01', 'Dolby Atmos'),
-      createBoutiqueScreen('scr-pun-2', 'inox-bund-pune', 'Screen 02 • 2D', '2D'),
-    ],
-  },
-  {
-    id: 'pvr-lulu-kochi',
-    name: 'PVR Luxe P[XL] Lulu Mall',
-    cityId: 'kochi',
-    area: 'Edappally',
-    address: 'Lulu International Shopping Mall, Edappally, Kochi',
-    distanceKm: 3.1,
-    formats: ['Dolby Atmos', '4DX', '2D'],
-    facilities: ['P[XL] Screen', 'Dolby Atmos', 'Recliners', 'Metro Access'],
-    partnerId: 'partner-koc-1',
-    screens: [
-      createStandardScreen('scr-koc-1', 'pvr-lulu-kochi', 'P[XL] Atmos Hall', 'Dolby Atmos'),
-    ],
-  },
-  {
-    id: 'broadway-coimbatore',
-    name: 'Broadway Cinemas IMAX',
-    cityId: 'coimbatore',
-    area: 'Avinashi Road',
-    address: 'Off Avinashi Rd, Goldwins, Coimbatore',
-    distanceKm: 5.4,
-    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-    facilities: ['IMAX Laser', 'Dolby Atmos', 'Parking'],
-    partnerId: 'partner-cbe-1',
-    screens: [
-      createStandardScreen('scr-cbe-1', 'broadway-coimbatore', 'Audi 01 • Atmos', 'Dolby Atmos'),
-      createBoutiqueScreen('scr-cbe-2', 'broadway-coimbatore', 'Audi 02 • 2D', '2D'),
-    ],
-  },
-  {
-    id: 'inox-southcity-kolkata',
-    name: 'INOX South City Mall',
-    cityId: 'kolkata',
-    area: 'Prince Anwar Shah Rd',
-    address: '375, Prince Anwar Shah Rd, Jadavpur, Kolkata',
-    distanceKm: 4.3,
-    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-    facilities: ['IMAX', '4K Projection', 'Parking'],
-    partnerId: 'partner-kol-1',
-    screens: [
-      createStandardScreen('scr-kol-1', 'inox-southcity-kolkata', 'IMAX Laser', 'IMAX 2D'),
-      createBoutiqueScreen('scr-kol-2', 'inox-southcity-kolkata', 'Audi 02 • 2D', '2D'),
-    ],
-  },
-  {
-    id: 'pvr-acropolis-ahmedabad',
-    name: 'PVR Acropolis Mall',
-    cityId: 'ahmedabad',
-    area: 'Thaltej',
-    address: 'Sarkhej - Gandhinagar Hwy, Thaltej, Ahmedabad',
-    distanceKm: 4.9,
-    formats: ['Dolby Atmos', '4DX', '2D'],
-    facilities: ['Dolby Atmos', '4K Projection', 'Parking'],
-    partnerId: 'partner-amd-1',
-    screens: [
-      createStandardScreen('scr-amd-1', 'pvr-acropolis-ahmedabad', 'Audi 01 • Atmos', 'Dolby Atmos'),
+      createKinoScreen('kino-hall-1', 'Grand Hall • 4K Laser', false),
+      createKinoScreen('kino-hall-2', 'VIP Lounge • 4K', true),
     ],
   },
 ];
@@ -268,18 +175,19 @@ function generateShowSeatsState(
   };
 
   for (const row of screen.rows) {
+    const rowNum = Number(row);
     for (let col = 1; col <= screen.seatsPerRow; col++) {
-      const seatId = `${row}${col}`;
+      const seatId = `R${row}-${col}`;
       const r = nextRand();
-      const isSweetSpot = ['F', 'G', 'H', 'I'].includes(row) && col >= 5 && col <= 10;
-      const effectiveThreshold = isSweetSpot ? occupancyRatio * 0.58 : occupancyRatio;
+      const isSweetSpot = rowNum >= 5 && rowNum <= 9 && col >= 5 && col <= screen.seatsPerRow - 4;
+      const effectiveThreshold = isSweetSpot ? occupancyRatio * 0.55 : occupancyRatio;
 
-      if (r < effectiveThreshold) {
-        occupiedSeatIds.push(seatId);
-      } else if (r < effectiveThreshold + 0.03) {
-        lockedSeatIds.push(seatId);
-      } else if (row === 'A' && (col === 1 || col === screen.seatsPerRow) && nextRand() < 0.4) {
+      if (rowNum === 1 && (col === 1 || col === screen.seatsPerRow)) {
         unavailableSeatIds.push(seatId);
+      } else if (r < effectiveThreshold) {
+        occupiedSeatIds.push(seatId);
+      } else if (r < effectiveThreshold + 0.025) {
+        lockedSeatIds.push(seatId);
       }
     }
   }
@@ -288,43 +196,37 @@ function generateShowSeatsState(
 }
 
 const SHOW_SLOTS = [
-  { time: '10:30', factor: 0.85, occ: 0.25 },
-  { time: '14:00', factor: 0.95, occ: 0.36 },
-  { time: '17:30', factor: 1.0, occ: 0.52 },
-  { time: '20:45', factor: 1.15, occ: 0.64 },
-  { time: '22:45', factor: 1.0, occ: 0.3 },
+  { time: '11:00', factor: 0.9, occ: 0.22 },
+  { time: '14:30', factor: 1.0, occ: 0.34 },
+  { time: '18:00', factor: 1.05, occ: 0.48 },
+  { time: '20:45', factor: 1.15, occ: 0.58 },
+  { time: '23:00', factor: 1.0, occ: 0.28 },
 ];
 
-/**
- * Generates showtime inventory ONLY for movies currently showing in that city.
- * Never invents theatrical tickets for upcoming/streaming-only movies or unsupported cities.
- */
 export function generateCityScopedShowtimes(movies: Movie[]): Showtime[] {
   const dates = getUpcomingDates(4);
   const showtimes: Showtime[] = [];
-  const nowShowing = movies.filter((m) => m.status === 'now_showing');
+  const nowShowing = movies.filter(
+    (m) => m.status === 'now_showing' && m.theatricalCities.includes('bukhara')
+  );
+
+  if (nowShowing.length === 0) return showtimes;
 
   MOCK_THEATRES.forEach((theatre) => {
-    const cityMovies = nowShowing.filter((m) => m.theatricalCities.includes(theatre.cityId));
-    if (cityMovies.length === 0) return;
+    const isKino = theatre.id === 'kino-theatre-bukhara';
 
     theatre.screens.forEach((screen, sIdx) => {
       dates.forEach((date, dIdx) => {
         SHOW_SLOTS.forEach((slot, slotIdx) => {
-          const movie = cityMovies[(sIdx + slotIdx + dIdx) % cityMovies.length];
+          const movie = nowShowing[(sIdx + slotIdx + dIdx + (isKino ? 1 : 0)) % nowShowing.length];
           const id = `show-${theatre.id}-${screen.id}-${date}-${slot.time.replace(':', '')}`;
-          const formatPremium = screen.format.includes('IMAX')
-            ? 140
-            : screen.format.includes('4DX')
-            ? 180
-            : screen.format.includes('Dolby')
-            ? 60
-            : 0;
 
-          const baseSilver = Math.round((160 + formatPremium * 0.4) * slot.factor / 10) * 10;
-          const baseGold = Math.round((240 + formatPremium * 0.6) * slot.factor / 10) * 10;
-          const basePremium = Math.round((340 + formatPremium * 0.85) * slot.factor / 10) * 10;
-          const baseRecliner = Math.round((520 + formatPremium) * slot.factor / 10) * 10;
+          const baseStandard = isKino ? 55000 : 45000;
+          const baseGold = isKino ? 75000 : 55000;
+          const basePremium = isKino ? 95000 : 75000;
+          const baseVip = isKino ? 120000 : 90000;
+
+          const roundUzs = (val: number) => Math.round((val * slot.factor) / 5000) * 5000;
 
           const seatStates = generateShowSeatsState(screen, id, slot.occ);
           const totalSeats = screen.rows.length * screen.seatsPerRow;
@@ -347,10 +249,10 @@ export function generateCityScopedShowtimes(movies: Movie[]): Showtime[] {
             format: screen.format,
             language: movie.language,
             prices: {
-              silver: baseSilver,
-              gold: baseGold,
-              premium: basePremium,
-              recliner: baseRecliner,
+              standard: roundUzs(baseStandard),
+              gold: roundUzs(baseGold),
+              premium: roundUzs(basePremium),
+              vip: roundUzs(baseVip),
             },
             ...seatStates,
             status,

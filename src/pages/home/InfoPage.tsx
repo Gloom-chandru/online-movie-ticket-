@@ -16,8 +16,8 @@ const INFO_CONTENT: Record<
         body: 'CineBook combines a mathematical sightline scoring engine with an interactive 3D cinema auditorium so moviegoers can evaluate screen angle, distance, and comfort before booking.',
       },
       {
-        heading: 'Built for Modern Cinemas',
-        body: 'Our platform bridges curated cinema discovery, theatre partner inventory, and digital QR ticketing in a refined, distraction-free dark interface.',
+        heading: 'Built for Bukhara Cinemas',
+        body: 'CineBook powers premier theatre discovery and digital QR ticketing exclusively for Ark Cinema (2K, Dolby 5.1) and Kino Theatre (4K, Dolby 7.1) in Bukhara, Uzbekistan.',
       },
     ],
   },
@@ -26,12 +26,12 @@ const INFO_CONTENT: Record<
     subtitle: '24/7 Concierge & Partner Onboarding',
     sections: [
       {
-        heading: 'Customer Concierge',
-        body: 'Email concierge@cinebook.demo or call +91 44 4000 8899 for assistance with bookings, refunds, or digital passes.',
+        heading: 'Customer Concierge (Bukhara)',
+        body: 'Email concierge@cinebook.uz or call +998 65 224 00 88 for assistance with Ark Cinema and Kino Theatre bookings, refunds, or digital passes.',
       },
       {
-        heading: 'Theatre Partnerships',
-        body: 'Interested in onboarding your multiplex screens to Smart Seat Finder & 3D Preview? Reach out to partners@cinebook.demo.',
+        heading: 'Venue Operations',
+        body: 'Bukhara Theatre Operations Team: partners@cinebook.uz • Bukhara Region, Uzbekistan.',
       },
     ],
   },
@@ -69,11 +69,11 @@ const INFO_CONTENT: Record<
     sections: [
       {
         heading: 'Payment Safety',
-        body: 'CineBook never stores raw credit or debit card numbers on client devices. Production deployments integrate tokenized Razorpay checkout.',
+        body: 'CineBook never stores raw card numbers on client devices. Checkout supports Uzcard, Humo, Payme, Click, and international Visa/Mastercard in Uzbekistani Som (UZS).',
       },
       {
-        heading: 'Local Persistence',
-        body: 'In this preview environment, city preferences, active seat drafts, and demo booking history are stored locally in your browser.',
+        heading: 'Booking Persistence',
+        body: 'Reservation seats are validated transactionally against Ark Cinema and Kino Theatre auditoriums to prevent double booking.',
       },
     ],
   },

@@ -213,13 +213,13 @@ export const LoginPage: React.FC = () => {
 };
 
 export const RegisterPage: React.FC = () => {
-  const { register, cities } = useApp();
+  const { register } = useApp();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [cityId, setCityId] = useState('chennai');
+  const cityId = 'bukhara';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -238,8 +238,8 @@ export const RegisterPage: React.FC = () => {
       setError('Please enter a valid email address.');
       return;
     }
-    if (phone.replace(/\D/g, '').length < 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+    if (phone.replace(/\D/g, '').length < 9) {
+      setError('Please enter a valid mobile number (e.g. +998 90 123 45 67).');
       return;
     }
     if (password.length < 8) {
@@ -292,7 +292,7 @@ export const RegisterPage: React.FC = () => {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Aarav Sundar"
+                placeholder="Timur Karimov"
                 required
                 className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
               />
@@ -325,7 +325,7 @@ export const RegisterPage: React.FC = () => {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98400 12345"
+                  placeholder="+998 90 123 45 67"
                   required
                   className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
                 />
@@ -335,19 +335,14 @@ export const RegisterPage: React.FC = () => {
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
-              Preferred City
+              Location
             </label>
-            <select
-              value={cityId}
-              onChange={(e) => setCityId(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
-            >
-              {cities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[#343238] bg-[#202026]/80 px-3 text-sm text-[#F5F1E8]">
+              <span>Bukhara, Uzbekistan</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D6B46A]">
+                UZS
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -31,9 +31,6 @@ export const MovieDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const {
     movies,
-    cities,
-    selectedCity,
-    setSelectedCityId,
     openTrailer,
     dataVersion,
     isMovieReminded,
@@ -63,10 +60,10 @@ export const MovieDetailsPage: React.FC = () => {
       ...baseMovie,
       ...enriched,
       cast: enriched.cast && enriched.cast.length > 0 ? enriched.cast : baseMovie.cast,
-      streamingIN:
-        enriched.streamingIN && enriched.streamingIN.length > 0
-          ? enriched.streamingIN
-          : baseMovie.streamingIN,
+      streamingUZ:
+        enriched.streamingUZ && enriched.streamingUZ.length > 0
+          ? enriched.streamingUZ
+          : baseMovie.streamingUZ,
       productionCompanies:
         enriched.productionCompanies && enriched.productionCompanies.length > 0
           ? enriched.productionCompanies
@@ -74,15 +71,14 @@ export const MovieDetailsPage: React.FC = () => {
     };
   }, [baseMovie, enriched]);
 
-  const cityTheatres = useMemo(() => {
+  const bukharaTheatres = useMemo(() => {
     if (!movie || movie.status !== 'now_showing') return [];
-    if (!movie.theatricalCities.includes(selectedCity.id)) return [];
+    if (!movie.theatricalCities.includes('bukhara')) return [];
 
-    const theatres = cinemaService.getTheatres(selectedCity.id);
+    const theatres = cinemaService.getTheatres();
     const today = new Date().toISOString().slice(0, 10);
     const shows = cinemaService.getShowtimes({
       movieId: movie.id,
-      cityId: selectedCity.id,
       date: today,
     });
 
@@ -91,12 +87,12 @@ export const MovieDetailsPage: React.FC = () => {
         const theatreShows = shows.filter((s) => s.theatreId === theatre.id);
         const minPrice =
           theatreShows.length > 0
-            ? Math.min(...theatreShows.map((s) => s.prices.silver))
+            ? Math.min(...theatreShows.map((s) => s.prices.standard))
             : null;
         return { theatre, shows: theatreShows.slice(0, 4), minPrice };
       })
       .filter((entry) => entry.shows.length > 0);
-  }, [movie, selectedCity.id, dataVersion]);
+  }, [movie, dataVersion]);
 
   const similarMovies = useMemo(() => {
     if (!movie) return [];
@@ -117,7 +113,7 @@ export const MovieDetailsPage: React.FC = () => {
         <EmptyState
           icon={<Film className="h-6 w-6" />}
           title="Movie not found"
-          description="The film you requested could not be found in our catalog."
+          description="The film you requested could not be found."
           action={
             <Link to="/movies">
               <Button>Browse Movies</Button>
@@ -129,7 +125,6 @@ export const MovieDetailsPage: React.FC = () => {
   }
 
   const reminded = isMovieReminded(movie.id);
-  const availableCityObjects = cities.filter((c) => movie.theatricalCities.includes(c.id));
 
   return (
     <div>
@@ -160,10 +155,10 @@ export const MovieDetailsPage: React.FC = () => {
                   }
                 >
                   {movie.status === 'now_showing'
-                    ? 'NOW SHOWING'
+                    ? 'NOW SHOWING IN BUKHARA'
                     : movie.status === 'upcoming'
                     ? 'UPCOMING'
-                    : 'STREAMING IN INDIA'}
+                    : 'STREAMING'}
                 </Badge>
                 {movie.rating !== null ? (
                   <Badge variant="gold">
@@ -172,14 +167,9 @@ export const MovieDetailsPage: React.FC = () => {
                     {movie.votesCount ? ` • ${movie.votesCount}` : ''})
                   </Badge>
                 ) : (
-                  <Badge variant="outline">Rating Unavailable (Live TMDB Pending)</Badge>
+                  <Badge variant="outline">Rating via Live TMDB API</Badge>
                 )}
                 {movie.certificate && <Badge variant="outline">{movie.certificate}</Badge>}
-                {movie.formats.map((fmt) => (
-                  <Badge key={fmt} variant="default">
-                    {fmt}
-                  </Badge>
-                ))}
               </div>
 
               <h1 className="font-movie mt-4 text-3xl font-bold text-[#F5F1E8] sm:text-5xl">
@@ -243,14 +233,13 @@ export const MovieDetailsPage: React.FC = () => {
               </div>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                {movie.status === 'now_showing' &&
-                  movie.theatricalCities.includes(selectedCity.id) && (
-                    <Link to={`/movies/${movie.id}/theatres`}>
-                      <Button size="lg">
-                        <Ticket className="h-4 w-4" /> Book Tickets in {selectedCity.name}
-                      </Button>
-                    </Link>
-                  )}
+                {movie.status === 'now_showing' && bukharaTheatres.length > 0 && (
+                  <Link to={`/movies/${movie.id}/theatres`}>
+                    <Button size="lg">
+                      <Ticket className="h-4 w-4" /> Book Tickets in Bukhara
+                    </Button>
+                  </Link>
+                )}
                 {movie.status === 'upcoming' && (
                   <Button
                     size="lg"
@@ -277,10 +266,9 @@ export const MovieDetailsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Cast + Availability Section */}
+      {/* Cast + Bukhara Theatrical & Streaming Availability */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Left: Cast & Crew */}
           <div className="space-y-8 lg:col-span-7">
             <div>
               <h2 className="font-heading text-2xl font-bold text-[#F5F1E8]">Cast & Crew</h2>
@@ -317,19 +305,18 @@ export const MovieDetailsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Theatrical vs OTT Streaming Availability */}
           <div className="space-y-6 lg:col-span-5">
-            {/* OTT Streaming Availability (India) */}
+            {/* Streaming */}
             <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6">
               <div className="flex items-center gap-2">
                 <Tv className="h-5 w-5 text-[#79A88A]" />
                 <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
-                  Streaming Availability (India)
+                  Streaming Availability
                 </h2>
               </div>
-              {movie.streamingIN.length > 0 ? (
+              {movie.streamingUZ.length > 0 ? (
                 <div className="mt-4 space-y-3">
-                  {movie.streamingIN.map((st, idx) => (
+                  {movie.streamingUZ.map((st, idx) => (
                     <div
                       key={`${st.provider}-${idx}`}
                       className="flex items-center justify-between gap-3 rounded-2xl border border-[#343238] bg-[#202026] p-4"
@@ -339,8 +326,7 @@ export const MovieDetailsPage: React.FC = () => {
                           {st.provider}
                         </p>
                         <p className="mt-0.5 text-xs capitalize text-[#79A88A]">
-                          {st.availabilityType.replace(/_/g, ' ')} • Region: {st.region} (Verified{' '}
-                          {st.lastVerifiedAt})
+                          {st.availabilityType.replace(/_/g, ' ')} • Region: {st.region}
                         </p>
                       </div>
                       <a href={st.officialUrl} target="_blank" rel="noopener noreferrer">
@@ -353,23 +339,21 @@ export const MovieDetailsPage: React.FC = () => {
                 </div>
               ) : (
                 <p className="mt-3 text-xs text-[#A7A5A1]">
-                  {movie.status === 'now_showing' || movie.status === 'upcoming'
-                    ? 'Theatrical release — India OTT streaming availability has not been announced yet.'
-                    : 'Streaming availability information unavailable for India.'}
+                  Digital streaming availability for Uzbekistan has not been verified yet.
                 </p>
               )}
             </div>
 
-            {/* Theatrical Availability & Showtimes */}
+            {/* Bukhara Theatrical Availability */}
             <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Building2 className="h-5 w-5 text-[#D6B46A]" />
                   <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
-                    Theatrical Availability
+                    Bukhara Theatres
                   </h2>
                 </div>
-                {movie.status === 'now_showing' && cityTheatres.length > 0 && (
+                {bukharaTheatres.length > 0 && (
                   <Link
                     to={`/movies/${movie.id}/theatres`}
                     className="text-xs font-semibold text-[#D6B46A] hover:underline"
@@ -381,19 +365,15 @@ export const MovieDetailsPage: React.FC = () => {
 
               {movie.status === 'upcoming' ? (
                 <p className="mt-3 text-xs text-[#A7A5A1]">
-                  Upcoming theatrical release (
+                  Upcoming release (
                   {movie.releaseDateConfirmed && movie.releaseDate
                     ? movie.releaseDate
                     : 'Release Date TBA'}
-                  ). Ticket inventory opens closer to premiere.
+                  ). Ticket sales at Ark Cinema & Kino Theatre open near premiere.
                 </p>
-              ) : movie.status === 'streaming' ? (
-                <p className="mt-3 text-xs text-[#A7A5A1]">
-                  Currently in digital/OTT release in India. No active theatrical showtimes.
-                </p>
-              ) : cityTheatres.length > 0 ? (
+              ) : bukharaTheatres.length > 0 ? (
                 <div className="mt-4 space-y-3">
-                  {cityTheatres.map(({ theatre, shows, minPrice }) => (
+                  {bukharaTheatres.map(({ theatre, shows, minPrice }) => (
                     <div
                       key={theatre.id}
                       className="rounded-2xl border border-[#343238] bg-[#202026] p-4"
@@ -404,7 +384,8 @@ export const MovieDetailsPage: React.FC = () => {
                             {theatre.name}
                           </h3>
                           <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#A7A5A1]">
-                            <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" /> {theatre.area}
+                            <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />{' '}
+                            {theatre.projectionQuality} • {theatre.audioSystem}
                           </p>
                         </div>
                         {minPrice !== null && (
@@ -418,9 +399,9 @@ export const MovieDetailsPage: React.FC = () => {
                           <Link
                             key={show.id}
                             to={`/shows/${show.id}/seats`}
-                            className="rounded-xl border border-[#79A88A]/40 bg-[#79A88A]/10 px-3 py-1.5 text-xs font-semibold text-[#79A88A] transition hover:border-[#D6B46A] hover:text-[#E8D5A3]"
+                            className="rounded-xl border border-[#2E7D63] bg-[#1B4D3E]/50 px-3 py-1.5 text-xs font-semibold text-[#D1FAE5] transition hover:border-[#10B981]"
                           >
-                            {show.time} • {show.format}
+                            {show.time}
                           </Link>
                         ))}
                       </div>
@@ -429,7 +410,7 @@ export const MovieDetailsPage: React.FC = () => {
                           to={`/shows/${shows[0].id}/seats`}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[#D6B46A] hover:underline"
                         >
-                          <Sparkles className="h-3.5 w-3.5" /> Find Best Seats{' '}
+                          <Sparkles className="h-3.5 w-3.5" /> Select Seats{' '}
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -437,36 +418,14 @@ export const MovieDetailsPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="mt-3 space-y-3">
-                  <p className="text-xs text-[#A7A5A1]">
-                    No active theatre showtimes in <strong className="text-[#F5F1E8]">{selectedCity.name}</strong>.
-                  </p>
-                  {availableCityObjects.length > 0 && (
-                    <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#D6B46A]">
-                        Available in these cities:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {availableCityObjects.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => setSelectedCityId(c.id)}
-                            className="rounded-lg border border-[#343238] bg-[#202026] px-2.5 py-1 text-xs text-[#E8D5A3] hover:border-[#D6B46A]"
-                          >
-                            Switch to {c.name}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <p className="mt-3 text-xs text-[#A7A5A1]">
+                  No active theatrical showtimes scheduled in Bukhara right now.
+                </p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Similar Movies */}
         {similarMovies.length > 0 && (
           <div className="mt-14 border-t border-[#343238] pt-10">
             <h2 className="font-heading mb-6 text-2xl font-bold text-[#F5F1E8]">
