@@ -3,24 +3,24 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B46A] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F84464] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
   {
     variants: {
       variant: {
         primary:
-          'bg-[#D6B46A] text-[#0B0B0D] font-semibold hover:bg-[#E8D5A3] shadow-goldGlow',
+          'bg-[#F84464] text-white font-semibold hover:bg-[#E03453] shadow-goldGlow',
         secondary:
-          'bg-[#202026] text-[#F5F1E8] border border-[#343238] hover:bg-[#29292F] hover:border-[#D6B46A]/50',
+          'bg-[#242838] text-[#FFFFFF] border border-[#363B4E] hover:bg-[#2E3346] hover:border-[#F84464]/50',
         gold:
-          'bg-gradient-to-r from-[#D6B46A] to-[#E8D5A3] text-[#0B0B0D] font-semibold hover:opacity-95 shadow-goldGlow',
+          'bg-gradient-to-r from-[#F84464] to-[#E03453] text-white font-semibold hover:opacity-95 shadow-goldGlow',
         burgundy:
-          'bg-[#701C35] text-[#F5F1E8] border border-[#8D2645]/60 hover:bg-[#84223F] shadow-burgundyGlow',
+          'bg-[#B81D3A] text-white border border-[#D92B4B]/60 hover:bg-[#9E1630] shadow-burgundyGlow',
         ghost:
-          'bg-transparent text-[#A7A5A1] hover:text-[#F5F1E8] hover:bg-[#202026]',
+          'bg-transparent text-[#B2B8C8] hover:text-[#FFFFFF] hover:bg-[#242838]',
         outline:
-          'border border-[#343238] bg-[#151519]/80 text-[#F5F1E8] hover:border-[#D6B46A]/60 hover:bg-[#202026]',
+          'border border-[#363B4E] bg-[#1B1E2B]/80 text-[#FFFFFF] hover:border-[#F84464]/60 hover:bg-[#242838]',
         danger:
-          'bg-[#701C35]/25 text-[#E8A5B5] border border-[#701C35]/60 hover:bg-[#701C35]/40',
+          'bg-[#B81D3A]/25 text-[#FCA5A5] border border-[#B81D3A]/60 hover:bg-[#B81D3A]/40',
       },
       size: {
         sm: 'h-9 px-3.5 text-xs',

@@ -12,14 +12,14 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const styles: Record<NonNullable<BadgeProps['variant']>, string> = {
-    default: 'bg-[#202026] text-[#E8D5A3] border border-[#343238]',
-    primary: 'bg-[#D6B46A]/15 text-[#E8D5A3] border border-[#D6B46A]/40',
-    gold: 'bg-[#D6B46A]/20 text-[#D6B46A] border border-[#D6B46A]/45',
-    burgundy: 'bg-[#701C35]/35 text-[#F5F1E8] border border-[#701C35]/80',
-    success: 'bg-[#79A88A]/15 text-[#79A88A] border border-[#79A88A]/35',
-    warning: 'bg-[#D6B46A]/15 text-[#E8D5A3] border border-[#D6B46A]/35',
-    danger: 'bg-[#701C35]/30 text-[#E5A3B3] border border-[#701C35]/60',
-    outline: 'bg-transparent text-[#A7A5A1] border border-[#343238]',
+    default: 'bg-[#242838] text-[#FF8A9D] border border-[#363B4E]',
+    primary: 'bg-[#F84464]/15 text-[#FF8A9D] border border-[#F84464]/45',
+    gold: 'bg-[#F84464]/20 text-[#FF8A9D] border border-[#F84464]/45',
+    burgundy: 'bg-[#B81D3A]/35 text-white border border-[#B81D3A]/80',
+    success: 'bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/35',
+    warning: 'bg-[#F59E0B]/15 text-[#FCD34D] border border-[#F59E0B]/35',
+    danger: 'bg-[#B81D3A]/30 text-[#FCA5A5] border border-[#B81D3A]/60',
+    outline: 'bg-transparent text-[#B2B8C8] border border-[#363B4E]',
   };
 
   return (

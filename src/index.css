@@ -9,44 +9,44 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #0B0B0D;
-    color: #F5F1E8;
+    background-color: #12141D;
+    color: #FFFFFF;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #0B0B0D;
-    color: #F5F1E8;
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+    background-color: #12141D;
+    color: #FFFFFF;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-heading {
-    font-family: 'Playfair Display', Georgia, serif;
-    letter-spacing: -0.01em;
+    font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   .font-movie {
-    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    font-family: 'Roboto', 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 }
 
-/* Luxury Obsidian Scrollbar */
+/* BookMyShow Dark Slate Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0B0D;
+  background: #12141D;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #343238;
+  background: #363B4E;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D6B46A;
+  background: #F84464;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -59,12 +59,12 @@
 }
 
 .glass-panel {
-  background: rgba(21, 21, 25, 0.82);
+  background: rgba(27, 30, 43, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid #343238;
+  border: 1px solid #363B4E;
 }
 
 .cinema-screen-glow {
-  box-shadow: 0 12px 35px -6px rgba(232, 213, 163, 0.25);
+  box-shadow: 0 12px 35px -6px rgba(248, 68, 100, 0.28);
 }
