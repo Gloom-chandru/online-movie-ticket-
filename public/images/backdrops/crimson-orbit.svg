@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#11060B"/>
-      <stop offset="50%" stop-color="#280A16"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#201118"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
     <radialGradient id="glow1" cx="65%" cy="42%" r="50%">
-      <stop offset="0%" stop-color="#E11D48"/>
-      <stop offset="45%" stop-color="#FB7185"/>
+      <stop offset="0%" stop-color="#701C35"/>
+      <stop offset="45%" stop-color="#E8D5A3"/>
       <stop offset="100%" stop-color="transparent"/>
     </radialGradient>
     <linearGradient id="leftVignette" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#09090B" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#09090B" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#09090B" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0.94"/>
+      <stop offset="55%" stop-color="#0B0B0D" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.72"/>
     </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
-  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.3"/>
+  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.26"/>
   <g transform="translate(300, 0)">
     
-        <polygon points="650,257 770,467 530,467" fill="none" stroke="#FAFAFA" stroke-width="2" opacity="0.7"/>
-        <line x1="0" y1="377" x2="605" y2="377" stroke="#FAFAFA" stroke-width="3" opacity="0.8"/>
-        <line x1="695" y1="377" x2="1300" y2="349" stroke="#FB7185" stroke-width="4" opacity="0.85"/>
-        <line x1="700" y1="392" x2="1300" y2="415" stroke="#E11D48" stroke-width="4" opacity="0.85"/>
+        <polygon points="650,248 770,458 530,458" fill="none" stroke="#E8D5A3" stroke-width="1.8" opacity="0.7"/>
+        <line x1="0" y1="368" x2="605" y2="368" stroke="#F5F1E8" stroke-width="2.5" opacity="0.75"/>
+        <line x1="695" y1="368" x2="1300" y2="340" stroke="#701C35" stroke-width="3.5" opacity="0.85"/>
+        <line x1="700" y1="383" x2="1300" y2="406" stroke="#E8D5A3" stroke-width="3.5" opacity="0.85"/>
       
   </g>
   <rect width="1600" height="900" fill="url(#leftVignette)"/>

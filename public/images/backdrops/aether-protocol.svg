@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070A14"/>
-      <stop offset="50%" stop-color="#121B33"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#16171E"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
     <radialGradient id="glow1" cx="65%" cy="42%" r="50%">
-      <stop offset="0%" stop-color="#F59E0B"/>
-      <stop offset="45%" stop-color="#60A5FA"/>
+      <stop offset="0%" stop-color="#D6B46A"/>
+      <stop offset="45%" stop-color="#79A88A"/>
       <stop offset="100%" stop-color="transparent"/>
     </radialGradient>
     <linearGradient id="leftVignette" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#09090B" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#09090B" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#09090B" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0.94"/>
+      <stop offset="55%" stop-color="#0B0B0D" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.72"/>
     </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
-  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.3"/>
+  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.26"/>
   <g transform="translate(300, 0)">
     
-        <rect x="612" y="257" width="76" height="240" fill="url(#glow1)" opacity="0.9"/>
-        <line x1="650" y1="0" x2="650" y2="900" stroke="#F59E0B" stroke-width="1" opacity="0.25"/>
+        <rect x="612" y="248" width="76" height="240" fill="url(#glow1)" opacity="0.85"/>
+        <line x1="650" y1="0" x2="650" y2="900" stroke="#D6B46A" stroke-width="1" opacity="0.28"/>
       
   </g>
   <rect width="1600" height="900" fill="url(#leftVignette)"/>

@@ -11,7 +11,7 @@ import { City, Movie, Screen, SeatCategory, Showtime, Theatre } from '@/types';
  * and Socket.IO subscriptions for live seat occupancy updates.
  */
 
-const STORAGE_MOVIES_KEY = 'cinebook_movies_v1';
+const STORAGE_MOVIES_KEY = 'cinebook_movies_v2';
 const STORAGE_THEATRES_KEY = 'cinebook_theatres_v1';
 const STORAGE_SHOWTIMES_KEY = 'cinebook_showtimes_v1';
 

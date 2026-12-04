@@ -21,10 +21,10 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['IMAX 2D', 'Dolby Atmos', '4DX', '2D'],
     director: 'Aravindh Natarajan',
     cast: [
-      { name: 'Vikramaditya Sen', role: 'Cmdr. Aarav Menon', accentColor: '#E11D48' },
-      { name: 'Clara Lindqvist', role: 'Dr. Elena Rostova', accentColor: '#F59E0B' },
-      { name: 'Rohan Kulkarni', role: 'Systems Chief Dev', accentColor: '#38BDF8' },
-      { name: 'Meera Krishnan', role: 'Orbital Director', accentColor: '#22C55E' },
+      { name: 'Vikramaditya Sen', role: 'Cmdr. Aarav Menon', accentColor: '#D6B46A' },
+      { name: 'Clara Lindqvist', role: 'Dr. Elena Rostova', accentColor: '#E8D5A3' },
+      { name: 'Rohan Kulkarni', role: 'Systems Chief Dev', accentColor: '#79A88A' },
+      { name: 'Meera Krishnan', role: 'Orbital Director', accentColor: '#701C35' },
     ],
     trailerDuration: '2:34',
     trailerHighlights: [
@@ -34,7 +34,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/solaris-horizon.svg',
     backdropUrl: '/images/backdrops/solaris-horizon.svg',
-    accentHex: '#E11D48',
+    accentHex: '#D6B46A',
     popularityScore: 99,
     reviews: [
       {
@@ -75,9 +75,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
     director: 'Lokesh Varma',
     cast: [
-      { name: 'Surya Karthikeyan', role: 'Agent Raghav', accentColor: '#F59E0B' },
-      { name: 'Nithya Prabhakar', role: 'DCP Kavya', accentColor: '#E11D48' },
-      { name: 'Prakash Nair', role: 'The Architect', accentColor: '#A855F7' },
+      { name: 'Surya Karthikeyan', role: 'Agent Raghav', accentColor: '#D6B46A' },
+      { name: 'Nithya Prabhakar', role: 'DCP Kavya', accentColor: '#701C35' },
+      { name: 'Prakash Nair', role: 'The Architect', accentColor: '#E8D5A3' },
     ],
     trailerDuration: '2:18',
     trailerHighlights: [
@@ -87,7 +87,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/vikramaditya-protocols.svg',
     backdropUrl: '/images/backdrops/vikramaditya-protocols.svg',
-    accentHex: '#F59E0B',
+    accentHex: '#E8D5A3',
     popularityScore: 97,
     reviews: [
       {
@@ -120,9 +120,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['Dolby Atmos', '2D'],
     director: 'Anjali Menon-Rao',
     cast: [
-      { name: 'Dulquer Krishnan', role: 'Siddharth', accentColor: '#38BDF8' },
-      { name: 'Parvathy Nambiar', role: 'Tara', accentColor: '#E11D48' },
-      { name: 'Nedumudi Varghese', role: 'Maestro Menon', accentColor: '#F59E0B' },
+      { name: 'Dulquer Krishnan', role: 'Siddharth', accentColor: '#79A88A' },
+      { name: 'Parvathy Nambiar', role: 'Tara', accentColor: '#D6B46A' },
+      { name: 'Nedumudi Varghese', role: 'Maestro Menon', accentColor: '#701C35' },
     ],
     trailerDuration: '2:05',
     trailerHighlights: [
@@ -132,7 +132,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/monsoon-rhapsody.svg',
     backdropUrl: '/images/backdrops/monsoon-rhapsody.svg',
-    accentHex: '#38BDF8',
+    accentHex: '#79A88A',
     popularityScore: 86,
     reviews: [
       {
@@ -165,9 +165,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['Dolby Atmos', '2D'],
     director: 'Vikram Kapoor',
     cast: [
-      { name: 'Ranveer Deshmukh', role: 'Kabir Ali', accentColor: '#E11D48' },
-      { name: 'Tripti Malhotra', role: 'Nadia Shah', accentColor: '#A855F7' },
-      { name: 'Manoj Sengupta', role: 'Inspector Gokhale', accentColor: '#F59E0B' },
+      { name: 'Ranveer Deshmukh', role: 'Kabir Ali', accentColor: '#701C35' },
+      { name: 'Tripti Malhotra', role: 'Nadia Shah', accentColor: '#D6B46A' },
+      { name: 'Manoj Sengupta', role: 'Inspector Gokhale', accentColor: '#E8D5A3' },
     ],
     trailerDuration: '2:12',
     trailerHighlights: [
@@ -177,7 +177,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/velvet-noir.svg',
     backdropUrl: '/images/backdrops/velvet-noir.svg',
-    accentHex: '#A855F7',
+    accentHex: '#701C35',
     popularityScore: 91,
     reviews: [
       {
@@ -210,9 +210,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['IMAX 2D', '4DX', '3D', '2D'],
     director: 'Elena Vance',
     cast: [
-      { name: 'Gemma Park', role: 'Maya Lin', accentColor: '#22D3EE' },
-      { name: 'Idris Vance', role: 'Director Cole', accentColor: '#3B82F6' },
-      { name: 'Dev Patel-K', role: 'Arjun', accentColor: '#F59E0B' },
+      { name: 'Gemma Park', role: 'Maya Lin', accentColor: '#D6B46A' },
+      { name: 'Idris Vance', role: 'Director Cole', accentColor: '#79A88A' },
+      { name: 'Dev Patel-K', role: 'Arjun', accentColor: '#E8D5A3' },
     ],
     trailerDuration: '2:24',
     trailerHighlights: [
@@ -222,7 +222,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/chronos-drift.svg',
     backdropUrl: '/images/backdrops/chronos-drift.svg',
-    accentHex: '#22D3EE',
+    accentHex: '#D6B46A',
     popularityScore: 90,
     reviews: [],
   },
@@ -246,9 +246,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
     director: 'Mani Sundaram',
     cast: [
-      { name: 'Charan Teja', role: 'Commander Aditya', accentColor: '#F59E0B' },
-      { name: 'Rashmika Rao', role: 'Princess Vedavati', accentColor: '#E11D48' },
-      { name: 'Jagapathi Varma', role: 'Admiral Rudra', accentColor: '#D97706' },
+      { name: 'Charan Teja', role: 'Commander Aditya', accentColor: '#D6B46A' },
+      { name: 'Rashmika Rao', role: 'Princess Vedavati', accentColor: '#701C35' },
+      { name: 'Jagapathi Varma', role: 'Admiral Rudra', accentColor: '#E8D5A3' },
     ],
     trailerDuration: '2:48',
     trailerHighlights: [
@@ -258,7 +258,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/kaveri-chronicles.svg',
     backdropUrl: '/images/backdrops/kaveri-chronicles.svg',
-    accentHex: '#F59E0B',
+    accentHex: '#D6B46A',
     popularityScore: 98,
     reviews: [
       {
@@ -291,8 +291,8 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['Dolby Atmos', '2D'],
     director: 'Fahadh George',
     cast: [
-      { name: 'Tovino Mathew', role: 'Julian', accentColor: '#10B981' },
-      { name: 'Aishwarya Lekshmi', role: 'Dr. Clara', accentColor: '#34D399' },
+      { name: 'Tovino Mathew', role: 'Julian', accentColor: '#79A88A' },
+      { name: 'Aishwarya Lekshmi', role: 'Dr. Clara', accentColor: '#D6B46A' },
     ],
     trailerDuration: '1:58',
     trailerHighlights: [
@@ -302,7 +302,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/echoes-of-wayanad.svg',
     backdropUrl: '/images/backdrops/echoes-of-wayanad.svg',
-    accentHex: '#10B981',
+    accentHex: '#79A88A',
     popularityScore: 81,
     reviews: [],
   },
@@ -326,9 +326,9 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['2D', 'Dolby Atmos'],
     director: 'Rakshit Shetty-R',
     cast: [
-      { name: 'Rishab Gowda', role: 'Karthik', accentColor: '#C084FC' },
-      { name: 'Saptami Rao', role: 'Diya', accentColor: '#F472B6' },
-      { name: 'Achyuth Kumar', role: 'Chef Subbu', accentColor: '#F59E0B' },
+      { name: 'Rishab Gowda', role: 'Karthik', accentColor: '#E8D5A3' },
+      { name: 'Saptami Rao', role: 'Diya', accentColor: '#701C35' },
+      { name: 'Achyuth Kumar', role: 'Chef Subbu', accentColor: '#D6B46A' },
     ],
     trailerDuration: '2:09',
     trailerHighlights: [
@@ -338,7 +338,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/bangalore-nights.svg',
     backdropUrl: '/images/backdrops/bangalore-nights.svg',
-    accentHex: '#C084FC',
+    accentHex: '#E8D5A3',
     popularityScore: 85,
     reviews: [],
   },
@@ -362,8 +362,8 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['IMAX 2D', '4DX', '3D'],
     director: 'Marcus Chen',
     cast: [
-      { name: 'Julian Mercer', role: 'Cmdr. Lucas', accentColor: '#FB7185' },
-      { name: 'Zoya Khan', role: 'Lt. Aria', accentColor: '#E11D48' },
+      { name: 'Julian Mercer', role: 'Cmdr. Lucas', accentColor: '#701C35' },
+      { name: 'Zoya Khan', role: 'Lt. Aria', accentColor: '#D6B46A' },
     ],
     trailerDuration: '2:15',
     trailerHighlights: [
@@ -372,7 +372,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/crimson-orbit.svg',
     backdropUrl: '/images/backdrops/crimson-orbit.svg',
-    accentHex: '#FB7185',
+    accentHex: '#701C35',
     popularityScore: 88,
     reviews: [],
   },
@@ -396,8 +396,8 @@ export const MOCK_MOVIES: Movie[] = [
     formats: ['IMAX 2D', 'Dolby Atmos'],
     director: 'Christopher Sharma',
     cast: [
-      { name: 'Hrithik Sen', role: 'Arjun Dev', accentColor: '#60A5FA' },
-      { name: 'Alia Rao', role: 'Mira', accentColor: '#F59E0B' },
+      { name: 'Hrithik Sen', role: 'Arjun Dev', accentColor: '#D6B46A' },
+      { name: 'Alia Rao', role: 'Mira', accentColor: '#79A88A' },
     ],
     trailerDuration: '2:22',
     trailerHighlights: [
@@ -406,7 +406,7 @@ export const MOCK_MOVIES: Movie[] = [
     ],
     posterUrl: '/images/posters/aether-protocol.svg',
     backdropUrl: '/images/backdrops/aether-protocol.svg',
-    accentHex: '#60A5FA',
+    accentHex: '#D6B46A',
     popularityScore: 87,
     reviews: [],
   },
