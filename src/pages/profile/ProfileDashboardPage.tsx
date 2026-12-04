@@ -121,50 +121,50 @@ export const ProfileDashboardPage: React.FC = () => {
     return (
       <div
         key={b.id}
-        className="flex flex-col justify-between gap-4 rounded-2xl border border-[#343238] bg-[#202026] p-4 sm:flex-row sm:items-center"
+        className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center"
       >
         <div className="flex gap-4">
           {b.moviePoster ? (
             <img
               src={b.moviePoster}
               alt={b.movieTitle}
-              className="h-24 w-16 shrink-0 rounded-xl border border-[#343238] object-cover"
+              className="h-24 w-16 shrink-0 rounded-xl border border-[var(--border)] object-cover"
             />
           ) : (
-            <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-xl border border-[#D6B46A]/40 bg-[#151519] p-1.5 text-center font-movie text-[9px] font-bold text-[#E8D5A3]">
+            <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-xl border border-[var(--primary)]/40 bg-[var(--surface)] p-1.5 text-center font-movie text-[9px] font-bold text-[var(--primary)]">
               {b.movieTitle}
             </div>
           )}
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={statusBadge}>{b.bookingStatus}</Badge>
-              <span className="font-mono text-[11px] text-[#A7A5A1]">{b.bookingRef}</span>
+              <span className="font-mono text-[13px] text-[var(--text-muted)]">{b.bookingRef}</span>
             </div>
-            <h3 className="font-movie mt-1.5 text-base font-bold text-[#F5F1E8]">
+            <h3 className="font-movie mt-1.5 text-base font-bold text-[var(--text-heading)]">
               {b.movieTitle}
             </h3>
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-[#E8D5A3]">
-              <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+            <p className="mt-0.5 flex items-center gap-1 text-[13px] text-[var(--primary)]">
+              <MapPin className="h-3.5 w-3.5 text-[var(--primary)]" />
               {b.theatreName} • {b.screenName}
             </p>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A7A5A1]">
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-[#D6B46A]" />
+                <Calendar className="h-3.5 w-3.5 text-[var(--primary)]" />
                 {formatDateLabel(b.date)} • {b.time}
               </span>
               <span>•</span>
-              <span className="font-semibold text-[#D6B46A]">
+              <span className="font-semibold text-[var(--primary)]">
                 Seats: {b.seats.map((s) => s.id).join(', ')}
               </span>
               <span>•</span>
-              <span className="font-semibold text-[#79A88A]">{formatCurrency(b.totalAmount)}</span>
+              <span className="font-semibold text-[var(--text-heading)] font-bold">{formatCurrency(b.totalAmount)}</span>
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <Button size="sm" variant="secondary" onClick={() => setTicketModalBooking(b)}>
-            <QrCode className="h-3.5 w-3.5 text-[#D6B46A]" /> View Ticket
+            <QrCode className="h-3.5 w-3.5 text-[var(--primary)]" /> View Ticket
           </Button>
           <Button size="sm" variant="outline" onClick={() => downloadDigitalTicket(b)}>
             <Download className="h-3.5 w-3.5" /> Download
@@ -183,14 +183,14 @@ export const ProfileDashboardPage: React.FC = () => {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Sidebar */}
-        <aside className="rounded-2xl border border-[#343238] bg-[#151519] p-4 lg:col-span-3 lg:self-start">
-          <div className="flex items-center gap-3 border-b border-[#343238] pb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D6B46A] font-movie text-base font-bold text-[#0B0B0D]">
+        <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-3 lg:self-start">
+          <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary)] font-movie text-base font-bold text-white">
               {getInitials(user.name)}
             </div>
             <div className="min-w-0">
-              <p className="truncate font-heading text-sm font-bold text-[#F5F1E8]">{user.name}</p>
-              <p className="truncate text-xs text-[#A7A5A1]">{user.email}</p>
+              <p className="truncate font-heading text-sm font-bold text-[var(--text-heading)]">{user.name}</p>
+              <p className="truncate text-[13px] text-[var(--text-muted)]">{user.email}</p>
             </div>
           </div>
 
@@ -203,13 +203,13 @@ export const ProfileDashboardPage: React.FC = () => {
                   setActiveTab(item.id);
                   if (item.path) navigate(item.path);
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition ${
                   activeTab === item.id
-                    ? 'border border-[#D6B46A]/35 bg-[#D6B46A]/15 font-semibold text-[#E8D5A3]'
-                    : 'text-[#A7A5A1] hover:bg-[#202026] hover:text-[#F5F1E8]'
+                    ? 'border border-[var(--primary)]/35 bg-[var(--primary)]/15 font-semibold text-[var(--primary)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text-heading)]'
                 }`}
               >
-                <item.icon className="h-4 w-4 text-[#D6B46A]" />
+                <item.icon className="h-4 w-4 text-[var(--primary)]" />
                 {item.label}
               </button>
             ))}
@@ -220,7 +220,7 @@ export const ProfileDashboardPage: React.FC = () => {
                 logout();
                 navigate('/');
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#E5A3B3] hover:bg-[#701C35]/25"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-[var(--primary-hover)] hover:bg-[var(--primary-hover)]/25"
             >
               <LogOut className="h-4 w-4" /> Logout
             </button>
@@ -232,35 +232,35 @@ export const ProfileDashboardPage: React.FC = () => {
           {activeTab === 'overview' && (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Total Bookings</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#F5F1E8]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Total Bookings</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--text-heading)]">
                     {bookings.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Upcoming Shows</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#79A88A]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Upcoming Shows</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--success)]">
                     {upcomingBookings.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Completed Visits</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#D6B46A]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Completed Visits</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--primary)]">
                     {completedBookings.length}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                     Recent Bookings
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab('bookings')}
-                    className="text-xs font-semibold text-[#D6B46A] hover:underline"
+                    className="text-[13px] font-semibold text-[var(--primary)] hover:underline"
                   >
                     Manage All →
                   </button>
@@ -284,21 +284,21 @@ export const ProfileDashboardPage: React.FC = () => {
           )}
 
           {(activeTab === 'bookings' || activeTab === 'history') && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   {activeTab === 'history' ? 'Full Booking History' : 'My Bookings'}
                 </h2>
-                <div className="flex gap-1.5 rounded-xl border border-[#343238] bg-[#202026] p-1">
+                <div className="flex gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
                   {(['UPCOMING', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
                     <button
                       key={tab}
                       type="button"
                       onClick={() => setBookingFilter(tab)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${
                         bookingFilter === tab
-                          ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                          : 'text-[#A7A5A1] hover:text-[#F5F1E8]'
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-heading)]'
                       }`}
                     >
                       {tab} (
@@ -345,8 +345,8 @@ export const ProfileDashboardPage: React.FC = () => {
           {activeTab === 'upcoming_movies' && (
             <div className="space-y-6">
               {reminders.length > 0 && (
-                <div className="rounded-2xl border border-[#D6B46A]/35 bg-[#151519] p-5">
-                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                <div className="rounded-2xl border border-[var(--primary)]/35 bg-[var(--surface)] p-5">
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                     Your Saved Release Reminders ({reminders.length})
                   </h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -355,16 +355,16 @@ export const ProfileDashboardPage: React.FC = () => {
                       return (
                         <div
                           key={rem.movieId}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-[#343238] bg-[#202026] p-3.5 text-xs"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-[13px]"
                         >
                           <div>
                             <Link
                               to={`/movies/${rem.movieId}`}
-                              className="font-movie text-sm font-bold text-[#F5F1E8] hover:text-[#D6B46A]"
+                              className="font-movie text-sm font-bold text-[var(--text-heading)] hover:text-[var(--primary)]"
                             >
                               {rem.movieTitle}
                             </Link>
-                            <p className="mt-0.5 text-[#A7A5A1]">
+                            <p className="mt-0.5 text-[var(--text-muted)]">
                               {rem.language} •{' '}
                               {rem.releaseDate ? rem.releaseDate : 'Release Date TBA'}
                             </p>
@@ -385,8 +385,8 @@ export const ProfileDashboardPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   Upcoming Releases
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -394,9 +394,9 @@ export const ProfileDashboardPage: React.FC = () => {
                     <Link
                       key={m.id}
                       to={`/movies/${m.id}`}
-                      className="flex gap-4 rounded-2xl border border-[#343238] bg-[#202026] p-3.5 transition hover:border-[#D6B46A]/60"
+                      className="flex gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 transition hover:border-[var(--primary)]/60"
                     >
-                      <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-xl border border-[#D6B46A]/35 bg-[#151519] p-1.5 text-center font-movie text-[9px] font-bold text-[#E8D5A3]">
+                      <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-xl border border-[var(--primary)]/35 bg-[var(--surface)] p-1.5 text-center font-movie text-[9px] font-bold text-[var(--primary)]">
                         {m.title}
                       </div>
                       <div>
@@ -405,10 +405,10 @@ export const ProfileDashboardPage: React.FC = () => {
                             ? `Releasing ${m.releaseDate}`
                             : 'Release Date TBA'}
                         </Badge>
-                        <h3 className="font-movie mt-1.5 text-base font-bold text-[#F5F1E8]">
+                        <h3 className="font-movie mt-1.5 text-base font-bold text-[var(--text-heading)]">
                           {m.title}
                         </h3>
-                        <p className="mt-0.5 text-xs text-[#A7A5A1]">
+                        <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
                           {m.genres.join(' • ')} • {m.language}
                         </p>
                       </div>
@@ -420,21 +420,21 @@ export const ProfileDashboardPage: React.FC = () => {
           )}
 
           {activeTab === 'settings' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
-              <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">Profile Settings</h2>
-              <p className="mt-1 text-xs text-[#A7A5A1]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+              <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">Profile Settings</h2>
+              <p className="mt-1 text-[13px] text-[var(--text-muted)]">
                 Manage your personal details for Bukhara, Uzbekistan bookings.
               </p>
 
               {savedNotice && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#79A88A]/40 bg-[#79A88A]/10 px-3.5 py-2.5 text-xs text-[#79A88A]">
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--success)]/40 bg-[var(--success)]/10 px-3.5 py-2.5 text-[13px] text-[var(--success)]">
                   <CheckCircle2 className="h-4 w-4" /> Profile settings saved.
                 </div>
               )}
 
               <form onSubmit={handleSaveSettings} className="mt-5 max-w-lg space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                     Full Name
                   </label>
                   <input
@@ -442,27 +442,27 @@ export const ProfileDashboardPage: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                     Mobile Number
                   </label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                     Region & City
                   </label>
-                  <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[#343238] bg-[#202026]/80 px-3 text-sm text-[#F5F1E8]">
+                  <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 px-3 text-sm text-[var(--text-heading)]">
                     <span>Bukhara, Uzbekistan</span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D6B46A]">
+                    <span className="text-[13px] font-semibold uppercase tracking-wider text-[var(--primary)]">
                       UZS
                     </span>
                   </div>
@@ -484,24 +484,24 @@ export const ProfileDashboardPage: React.FC = () => {
       >
         {ticketModalBooking && (
           <div className="space-y-4 text-center">
-            <div className="mx-auto inline-block rounded-2xl border-2 border-[#D6B46A]/60 bg-[#F5F1E8] p-3">
+            <div className="mx-auto inline-block rounded-2xl border-2 border-[var(--primary)]/60 bg-white p-3">
               <QRCodeSVG
                 value={ticketModalBooking.qrPayload}
                 size={170}
                 level="M"
-                bgColor="#F5F1E8"
-                fgColor="#0B0B0D"
+                bgColor="#FFFFFF"
+                fgColor="var(--text-heading)"
               />
             </div>
-            <p className="font-mono text-sm font-bold tracking-wider text-[#E8D5A3]">
+            <p className="font-mono text-sm font-bold tracking-wider text-[var(--primary)]">
               {ticketModalBooking.bookingRef}
             </p>
-            <div className="rounded-xl border border-[#343238] bg-[#202026] p-3.5 text-xs text-[#F5F1E8]">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-[13px] text-[var(--text-heading)]">
               <p>
                 {formatDateLabel(ticketModalBooking.date)} at {ticketModalBooking.time} •{' '}
                 {ticketModalBooking.format}
               </p>
-              <p className="mt-1 font-semibold text-[#D6B46A]">
+              <p className="mt-1 font-semibold text-[var(--primary)]">
                 Seats: {ticketModalBooking.seats.map((s) => s.id).join(', ')}
               </p>
             </div>

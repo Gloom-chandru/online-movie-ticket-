@@ -60,23 +60,23 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start lg:py-16">
       {/* Login Form */}
-      <div className="flex-1 rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
+      <div className="flex-1 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 shadow-cinematic">
         <div className="flex items-center gap-3">
           <img
             src="/nova-streams-logo.jpg"
             alt="NOVA Streams Logo"
-            className="h-10 w-10 rounded-xl border border-[#D6B46A]/45 object-cover"
+            className="h-10 w-10 rounded-xl border border-[var(--primary)]/45 object-cover"
           />
-          <span className="font-heading text-2xl font-bold text-[#F5F1E8]">
+          <span className="font-heading text-2xl font-bold text-[var(--text-heading)]">
             Sign in to NOVA Streams
           </span>
         </div>
-        <p className="mt-2 text-sm text-[#A7A5A1]">
+        <p className="mt-2 text-sm text-[var(--text-muted)]">
           Access your private passes, Smart Seat preferences, or partner portal.
         </p>
 
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#701C35] bg-[#701C35]/25 px-3.5 py-2.5 text-xs text-[#E8A5B5]">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--primary-hover)] bg-[var(--primary-hover)]/25 px-3.5 py-2.5 text-[13px] text-[var(--primary-hover)]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -84,36 +84,36 @@ export const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">Email</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">Email</label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#A7A5A1]/60 focus:border-[#D6B46A] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-10 pr-3 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">Password</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">Password</label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type={showPw ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
                 required
-                className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-10 text-sm text-[#F5F1E8] placeholder:text-[#A7A5A1]/60 focus:border-[#D6B46A] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-10 pr-10 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--primary)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPw((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A7A5A1] hover:text-[#F5F1E8]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-heading)]"
                 aria-label="Toggle password visibility"
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -121,17 +121,17 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-[#A7A5A1]">
+          <div className="flex items-center justify-between text-[13px]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[var(--text-muted)]">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="accent-[#D6B46A]"
+                className="accent-[var(--primary)]"
               />
               Remember me
             </label>
-            <Link to="/forgot-password" className="font-medium text-[#D6B46A] hover:underline">
+            <Link to="/forgot-password" className="font-medium text-[var(--primary)] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -147,10 +147,10 @@ export const LoginPage: React.FC = () => {
           </Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[#A7A5A1]/70">
-          <div className="h-px flex-1 bg-[#343238]" />
+        <div className="my-5 flex items-center gap-3 text-[13px] text-[var(--text-muted)]/70">
+          <div className="h-px flex-1 bg-[var(--border)]" />
           <span>OR</span>
-          <div className="h-px flex-1 bg-[#343238]" />
+          <div className="h-px flex-1 bg-[var(--border)]" />
         </div>
 
         <Button
@@ -166,37 +166,37 @@ export const LoginPage: React.FC = () => {
           Continue with Google (Demo OAuth)
         </Button>
 
-        <p className="mt-6 text-center text-xs text-[#A7A5A1]">
+        <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
           New to NOVA Streams?{' '}
-          <Link to="/register" className="font-semibold text-[#D6B46A] hover:underline">
+          <Link to="/register" className="font-semibold text-[var(--primary)] hover:underline">
             Create an account
           </Link>
         </p>
       </div>
 
       {/* Demo Accounts Panel */}
-      <div className="w-full rounded-3xl border border-[#343238] bg-[#151519] p-6 lg:w-88">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#D6B46A]">
+      <div className="w-full rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 lg:w-88">
+        <div className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">
           <Shield className="h-4 w-4" /> Role-Based Demo Access
         </div>
-        <p className="mt-2 text-xs text-[#A7A5A1]">
+        <p className="mt-2 text-[13px] text-[var(--text-muted)]">
           Use one-click sign-in to explore Moviegoer, Admin, and Theatre Partner portals (password:{' '}
-          <code className="text-[#F5F1E8]">Password@123</code>).
+          <code className="text-[var(--text-heading)]">Password@123</code>).
         </p>
 
         <div className="mt-4 space-y-3">
           {MOCK_ACCOUNTS.map((acc) => (
             <div
               key={acc.id}
-              className="rounded-2xl border border-[#343238] bg-[#202026] p-3.5"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#F5F1E8]">{acc.label}</span>
-                <span className="rounded-full border border-[#D6B46A]/40 bg-[#D6B46A]/15 px-2 py-0.5 text-[10px] font-semibold text-[#E8D5A3]">
+                <span className="text-[13px] font-semibold text-[var(--text-heading)]">{acc.label}</span>
+                <span className="rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/15 px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
                   {acc.role}
                 </span>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-[#A7A5A1]">{acc.email}</p>
+              <p className="mt-1 font-mono text-[13px] text-[var(--text-muted)]">{acc.email}</p>
               <Button
                 size="sm"
                 variant="outline"
@@ -269,16 +269,16 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
-      <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
-        <h1 className="font-heading text-2xl font-bold text-[#F5F1E8]">
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 shadow-cinematic">
+        <h1 className="font-heading text-2xl font-bold text-[var(--text-heading)]">
           Create Your NOVA Streams Membership
         </h1>
-        <p className="mt-1 text-sm text-[#A7A5A1]">
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
           Save your preferred cinemas, smart seat profiles, and digital QR passes.
         </p>
 
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#701C35] bg-[#701C35]/25 px-3.5 py-2.5 text-xs text-[#E8A5B5]">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--primary-hover)] bg-[var(--primary-hover)]/25 px-3.5 py-2.5 text-[13px] text-[var(--primary-hover)]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -286,61 +286,61 @@ export const RegisterPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">Full Name</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">Full Name</label>
             <div className="relative">
-              <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+              <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Timur Karimov"
                 required
-                className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-10 pr-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">Email</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">Email</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-10 pr-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                 Mobile Number
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+998 90 123 45 67"
                   required
-                  className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] pl-10 pr-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-10 pr-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+            <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
               Location
             </label>
-            <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[#343238] bg-[#202026]/80 px-3 text-sm text-[#F5F1E8]">
+            <div className="flex h-11 w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 px-3 text-sm text-[var(--text-heading)]">
               <span>Bukhara, Uzbekistan</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D6B46A]">
+              <span className="text-[13px] font-semibold uppercase tracking-wider text-[var(--primary)]">
                 UZS
               </span>
             </div>
@@ -348,7 +348,7 @@ export const RegisterPage: React.FC = () => {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">Password</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -356,12 +356,12 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 8 characters"
                   required
-                  className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 pr-9 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 pr-9 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A7A5A1] hover:text-[#F5F1E8]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-heading)]"
                   aria-label="Toggle password visibility"
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -369,7 +369,7 @@ export const RegisterPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                 Confirm Password
               </label>
               <input
@@ -378,25 +378,25 @@ export const RegisterPage: React.FC = () => {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
                 required
-                className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#A7A5A1]">
+          <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-[var(--text-muted)]">
             <input
               type="checkbox"
               checked={acceptTerms}
               onChange={(e) => setAcceptTerms(e.target.checked)}
-              className="mt-0.5 accent-[#D6B46A]"
+              className="mt-0.5 accent-[var(--primary)]"
             />
             <span>
               I accept the{' '}
-              <Link to="/info/terms" className="text-[#E8D5A3] underline">
+              <Link to="/info/terms" className="text-[var(--primary)] underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link to="/info/privacy" className="text-[#E8D5A3] underline">
+              <Link to="/info/privacy" className="text-[var(--primary)] underline">
                 Privacy Policy
               </Link>
               .
@@ -414,9 +414,9 @@ export const RegisterPage: React.FC = () => {
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#A7A5A1]">
+        <p className="mt-5 text-center text-[13px] text-[var(--text-muted)]">
           Already registered?{' '}
-          <Link to="/login" className="font-semibold text-[#D6B46A] hover:underline">
+          <Link to="/login" className="font-semibold text-[var(--primary)] hover:underline">
             Sign in
           </Link>
         </p>
@@ -437,21 +437,21 @@ export const ForgotPasswordPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-8 shadow-cinematic">
-        <h1 className="font-heading text-2xl font-bold text-[#F5F1E8]">Reset Password</h1>
-        <p className="mt-1 text-sm text-[#A7A5A1]">
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 shadow-cinematic">
+        <h1 className="font-heading text-2xl font-bold text-[var(--text-heading)]">Reset Password</h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
           Enter your NOVA Streams email to receive a simulated password reset link.
         </p>
 
         {sent ? (
-          <div className="mt-6 rounded-2xl border border-[#79A88A]/40 bg-[#79A88A]/10 p-4 text-xs text-[#79A88A]">
+          <div className="mt-6 rounded-2xl border border-[var(--success)]/40 bg-[var(--success)]/10 p-4 text-[13px] text-[var(--success)]">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-4 w-4" /> Reset Link Dispatched (Demo)
             </div>
-            <p className="mt-1 text-[#F5F1E8]/85">
-              If an account exists for <span className="text-[#E8D5A3]">{email}</span>, a reset
+            <p className="mt-1 text-[var(--text-heading)]/85">
+              If an account exists for <span className="text-[var(--primary)]">{email}</span>, a reset
               instruction has been simulated. Demo accounts continue using{' '}
-              <code className="text-[#E8D5A3]">Password@123</code>.
+              <code className="text-[var(--primary)]">Password@123</code>.
             </p>
             <Link to="/login" className="mt-4 inline-block">
               <Button size="sm">Return to Login</Button>
@@ -465,13 +465,13 @@ export const ForgotPasswordPage: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
-              className="h-11 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
             />
             <Button type="submit" className="w-full" size="lg">
               Send Reset Link
             </Button>
             <div className="text-center">
-              <Link to="/login" className="text-xs text-[#A7A5A1] hover:text-[#F5F1E8]">
+              <Link to="/login" className="text-[13px] text-[var(--text-muted)] hover:text-[var(--text-heading)]">
                 Back to Sign In
               </Link>
             </div>

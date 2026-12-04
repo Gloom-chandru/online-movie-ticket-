@@ -4,24 +4,35 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
+    --primary: #E11D48;
+    --primary-hover: #BE123C;
+    --primary-soft: #FFF1F2;
+    --text-heading: #0F172A;
+    --text-body: #334155;
+    --text-muted: #475569;
+    --border: #E2E8F0;
+    --surface: #FFFFFF;
+    --success: #047857;
+    --disabled: #94A3B8;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: #12141D;
-    color: #FFFFFF;
+    background-color: var(--surface);
+    color: var(--text-body);
   }
 
   body {
     font-family: 'Roboto', system-ui, -apple-system, sans-serif;
-    background-color: #12141D;
-    color: #FFFFFF;
+    background-color: var(--surface);
+    color: var(--text-body);
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-heading {
     font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
+    color: var(--text-heading);
     letter-spacing: -0.015em;
   }
 
@@ -30,23 +41,44 @@
   }
 }
 
-/* BookMyShow Dark Slate Scrollbar */
+.font-heading {
+  font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
+}
+
+.font-movie,
+.font-display {
+  font-family: 'Roboto', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.hero-tint {
+  background: linear-gradient(180deg, #FFF1F2 0%, #FFFFFF 100%);
+}
+
+.poster-placeholder {
+  background: linear-gradient(135deg, #E11D48 0%, #1E1B4B 100%);
+}
+
+.poster-text-shadow {
+  text-shadow: 0 2px 10px rgba(15, 23, 42, 0.55);
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #12141D;
+  background: var(--surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #363B4E;
+  background: var(--border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #F84464;
+  background: var(--primary);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -59,12 +91,8 @@
 }
 
 .glass-panel {
-  background: rgba(27, 30, 43, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid #363B4E;
-}
-
-.cinema-screen-glow {
-  box-shadow: 0 12px 35px -6px rgba(248, 68, 100, 0.28);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
 }

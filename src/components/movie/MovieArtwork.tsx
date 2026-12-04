@@ -17,45 +17,46 @@ export const MoviePosterImage: React.FC<MoviePosterProps> = ({ movie, className 
         alt={movie.title}
         loading="lazy"
         onError={() => setImgError(true)}
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full rounded-2xl object-cover ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0B0B0D] via-[#1B171D] to-[#231218] p-5 ${className}`}
+      className={`poster-placeholder relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl p-5 ${className}`}
     >
-      <div
-        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-3xl"
-        style={{ backgroundColor: `${movie.accentHex}2E` }}
-      />
-      <div className="relative flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D6B46A]">
+      {/* Subtle light overlay for depth */}
+      <div className="pointer-events-none absolute inset-0 bg-white/10" />
+
+      <div className="poster-text-shadow relative flex items-center justify-between text-[13px] font-semibold uppercase tracking-[0.14em] text-white">
         <span>{movie.industry} Cinema</span>
-        <Film className="h-3.5 w-3.5" />
+        <Film className="h-4 w-4 text-white" />
       </div>
 
-      <div className="relative my-auto space-y-2 text-center">
-        <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#A7A5A1]">
+      <div className="relative my-auto space-y-2.5 text-center">
+        <p className="poster-text-shadow text-[13px] font-semibold uppercase tracking-[0.18em] text-white/90">
           {movie.language}
         </p>
-        <h4 className="font-movie text-xl font-bold leading-tight tracking-tight text-[#F5F1E8]">
+        <h4 className="font-movie poster-text-shadow text-xl font-bold leading-tight tracking-tight text-white">
           {movie.title}
         </h4>
         {movie.originalTitle !== movie.title && (
-          <p className="text-xs text-[#E8D5A3]/80">{movie.originalTitle}</p>
+          <p className="poster-text-shadow text-[13px] font-medium text-white/90">
+            {movie.originalTitle}
+          </p>
         )}
-        <div className="mx-auto h-0.5 w-14 bg-[#D6B46A]/80" />
+        <div className="mx-auto h-0.5 w-14 bg-white/75" />
         {movie.director && (
-          <p className="pt-1 text-[11px] uppercase tracking-[0.16em] text-[#A7A5A1]">
+          <p className="poster-text-shadow pt-1 text-[13px] font-medium tracking-wide text-white">
             Dir. {movie.director}
           </p>
         )}
       </div>
 
-      <div className="relative flex items-center justify-between border-t border-[#343238] pt-3 text-[10px] text-[#A7A5A1]">
-        <span>{movie.genres.slice(0, 2).join(' • ')}</span>
-        <span className="font-semibold text-[#E8D5A3]">
+      <div className="poster-text-shadow relative flex items-center justify-between border-t border-white/25 pt-3 text-[13px] text-white/95">
+        <span>{(movie.genres ?? []).slice(0, 2).join(' • ')}</span>
+        <span className="font-bold text-white">
           {movie.releaseDateConfirmed && movie.releaseYear ? movie.releaseYear : 'TBA'}
         </span>
       </div>
@@ -80,16 +81,5 @@ export const MovieBackdropBanner: React.FC<{ movie: Movie; className?: string }>
     );
   }
 
-  return (
-    <div
-      className={`h-full w-full bg-gradient-to-br from-[#0B0B0D] via-[#1B141A] to-[#0B0B0D] ${className}`}
-    >
-      <div
-        className="h-full w-full opacity-35"
-        style={{
-          backgroundImage: `radial-gradient(circle at 70% 40%, ${movie.accentHex}55, transparent 55%)`,
-        }}
-      />
-    </div>
-  );
+  return <div className={`hero-tint h-full w-full ${className}`} />;
 };

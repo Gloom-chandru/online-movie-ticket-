@@ -28,7 +28,7 @@ export const TrailerModal: React.FC = () => {
     >
       <div className="space-y-5">
         {hasYoutube ? (
-          <div className="aspect-video w-full overflow-hidden rounded-2xl border border-[#343238] bg-[#0B0B0D]">
+          <div className="aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
             <iframe
               className="h-full w-full"
               src={`https://www.youtube.com/embed/${trailerMovie.trailerYoutubeKey}?autoplay=1`}
@@ -38,9 +38,9 @@ export const TrailerModal: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#343238] bg-[#0B0B0D]">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
             <MovieBackdropBanner movie={trailerMovie} />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/50 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface)] via-[var(--surface)]/50 to-transparent" />
 
             <div className="absolute left-5 top-5 flex items-center gap-2">
               <Badge variant="gold">
@@ -50,15 +50,15 @@ export const TrailerModal: React.FC = () => {
             </div>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-              <h3 className="font-movie text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+              <h3 className="font-movie text-2xl font-bold text-[var(--text-heading)] sm:text-3xl">
                 {trailerMovie.title}
               </h3>
               {trailerMovie.tagline && (
-                <p className="font-heading mt-2 max-w-lg text-sm italic text-[#E8D5A3]">
+                <p className="font-heading mt-2 max-w-lg text-sm italic text-[var(--primary)]">
                   “{trailerMovie.tagline}”
                 </p>
               )}
-              <p className="mt-2 max-w-md text-xs text-[#A7A5A1]">
+              <p className="mt-2 max-w-md text-[13px] text-[var(--text-muted)]">
                 {trailerMovie.dataSource === 'TMDB_LIVE'
                   ? 'No embedded YouTube trailer returned by TMDB for this title.'
                   : 'Connect TMDB_API_KEY for embedded trailer playback, or open official trailer search below.'}
@@ -79,8 +79,8 @@ export const TrailerModal: React.FC = () => {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#343238] pt-4">
-          <p className="text-xs text-[#A7A5A1]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+          <p className="text-[13px] text-[var(--text-muted)]">
             {trailerMovie.director ? `Directed by ${trailerMovie.director}` : trailerMovie.language}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -113,7 +113,7 @@ export const TrailerModal: React.FC = () => {
                   navigate(`/movies/${id}`);
                 }}
               >
-                <MapPin className="h-4 w-4 text-[#D6B46A]" /> Check Available Cities
+                <MapPin className="h-4 w-4 text-[var(--primary)]" /> Check Available Cities
               </Button>
             ) : null}
           </div>

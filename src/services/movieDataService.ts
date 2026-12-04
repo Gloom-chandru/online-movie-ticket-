@@ -125,7 +125,7 @@ function mapTmdbItem(item: TmdbListItem, status: MovieStatus): Movie {
     trailerOfficialUrl: `https://www.themoviedb.org/movie/${item.id}`,
     posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null,
     backdropUrl: item.backdrop_path ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}` : null,
-    accentHex: '#D6B46A',
+    accentHex: '#F84464',
     popularityScore: Math.min(99, Math.round(item.popularity ?? 75)),
     theatricalCities: status === 'now_showing' ? ['bukhara'] : [],
     streamingUZ: [],

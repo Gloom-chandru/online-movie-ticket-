@@ -216,7 +216,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}`,
           posterUrl: null,
           backdropUrl: null,
-          accentHex: '#D6B46A',
+          accentHex: 'var(--primary)',
           popularityScore: 85,
           theatricalCities: ['bukhara'],
           streamingUZ: [],
@@ -328,10 +328,10 @@ export const AdminDashboardPage: React.FC = () => {
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Minimal Luxury Sidebar */}
-        <aside className="rounded-2xl border border-[#343238] bg-[#151519] p-4 lg:col-span-3 xl:col-span-2 lg:self-start">
-          <div className="mb-4 border-b border-[#343238] pb-3">
+        <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-3 xl:col-span-2 lg:self-start">
+          <div className="mb-4 border-b border-[var(--border)] pb-3">
             <Badge variant="gold">Executive Admin</Badge>
-            <h1 className="font-heading mt-2 text-lg font-bold text-[#F5F1E8]">
+            <h1 className="font-heading mt-2 text-lg font-bold text-[var(--text-heading)]">
               NOVA Streams Control
             </h1>
           </div>
@@ -347,13 +347,13 @@ export const AdminDashboardPage: React.FC = () => {
                   setTableSearch('');
                   if (item.path) navigate(item.path);
                 }}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition ${
                   section === item.id
-                    ? 'border border-[#D6B46A]/40 bg-[#D6B46A]/15 font-semibold text-[#E8D5A3]'
-                    : 'text-[#A7A5A1] hover:bg-[#202026] hover:text-[#F5F1E8]'
+                    ? 'border border-[var(--primary)]/40 bg-[var(--primary)]/15 font-semibold text-[var(--primary)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text-heading)]'
                 }`}
               >
-                <item.icon className="h-4 w-4 shrink-0 text-[#D6B46A]" />
+                <item.icon className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                 {item.label}
               </button>
             ))}
@@ -367,18 +367,18 @@ export const AdminDashboardPage: React.FC = () => {
               {/* Analytics KPI Cards */}
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {[
-                  { label: 'Total Users', value: users.length.toLocaleString(), accent: 'text-[#F5F1E8]' },
-                  { label: 'Total Movies', value: movies.length.toString(), accent: 'text-[#F5F1E8]' },
-                  { label: 'Total Theatres', value: theatres.length.toString(), accent: 'text-[#E8D5A3]' },
-                  { label: 'Total Bookings', value: bookings.length.toString(), accent: 'text-[#79A88A]' },
-                  { label: 'Total Revenue', value: formatCurrency(totalRevenue), accent: 'text-[#D6B46A]' },
-                  { label: 'Avg Seat Occupancy', value: `${occupancyRate}%`, accent: 'text-[#E8D5A3]' },
+                  { label: 'Total Users', value: users.length.toLocaleString(), accent: 'text-[var(--text-heading)]' },
+                  { label: 'Total Movies', value: movies.length.toString(), accent: 'text-[var(--text-heading)]' },
+                  { label: 'Total Theatres', value: theatres.length.toString(), accent: 'text-[var(--primary)]' },
+                  { label: 'Total Bookings', value: bookings.length.toString(), accent: 'text-[var(--success)]' },
+                  { label: 'Total Revenue', value: formatCurrency(totalRevenue), accent: 'text-[var(--primary)]' },
+                  { label: 'Avg Seat Occupancy', value: `${occupancyRate}%`, accent: 'text-[var(--primary)]' },
                 ].map((kpi) => (
                   <div
                     key={kpi.label}
-                    className="rounded-2xl border border-[#343238] bg-[#202026] p-5"
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
                   >
-                    <span className="text-xs uppercase tracking-wider text-[#A7A5A1]">
+                    <span className="text-[13px] uppercase tracking-wider text-[var(--text-muted)]">
                       {kpi.label}
                     </span>
                     <p className={`font-movie mt-2 text-3xl font-bold ${kpi.accent}`}>
@@ -402,7 +402,7 @@ export const AdminDashboardPage: React.FC = () => {
                     { label: 'Sat', value: 520 },
                     { label: 'Sun', value: 488 },
                   ]}
-                  accentHex="#D6B46A"
+                  accentHex="var(--primary)"
                 />
 
                 <TrendSparkColumns
@@ -416,7 +416,7 @@ export const AdminDashboardPage: React.FC = () => {
                     { label: 'Nov', value: 79 },
                     { label: 'Dec', value: 87 },
                   ]}
-                  accentHex="#E8D5A3"
+                  accentHex="var(--primary)"
                 />
 
                 <MetricBarChart
@@ -426,7 +426,7 @@ export const AdminDashboardPage: React.FC = () => {
                     label: m.title,
                     value: m.popularityScore,
                     displayValue: `${m.popularityScore}/100`,
-                    color: '#D6B46A',
+                    color: 'var(--primary)',
                   }))}
                 />
 
@@ -439,7 +439,7 @@ export const AdminDashboardPage: React.FC = () => {
                       label: t.name,
                       value: occ,
                       displayValue: `${occ}% occupied`,
-                      color: '#79A88A',
+                      color: 'var(--success)',
                     };
                   })}
                 />
@@ -448,15 +448,15 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {section === 'movies' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">Manage Movies</h2>
-                  <p className="text-xs text-[#A7A5A1]">Add, edit, sort, or remove films.</p>
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">Manage Movies</h2>
+                  <p className="text-[13px] text-[var(--text-muted)]">Add, edit, sort, or remove films.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A7A5A1]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                     <input
                       type="search"
                       value={tableSearch}
@@ -465,7 +465,7 @@ export const AdminDashboardPage: React.FC = () => {
                         setPage(1);
                       }}
                       placeholder="Filter movies..."
-                      className="h-9 rounded-xl border border-[#343238] bg-[#202026] pl-8 pr-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                      className="h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-3 text-[13px] text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                     />
                   </div>
                   <Button
@@ -482,8 +482,8 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#343238] text-[#A7A5A1]">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
                     <tr>
                       <th className="py-3 pr-4">Movie</th>
                       <th className="py-3 pr-4">Language</th>
@@ -493,15 +493,15 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#343238]/60">
+                  <tbody className="divide-y divide-[var(--border)]/60">
                     {pagedMovies.map((m) => (
-                      <tr key={m.id} className="hover:bg-[#202026]">
-                        <td className="font-movie py-3 pr-4 font-semibold text-[#F5F1E8]">
+                      <tr key={m.id} className="hover:bg-[var(--surface)]">
+                        <td className="font-movie py-3 pr-4 font-semibold text-[var(--text-heading)]">
                           {m.title}
                         </td>
-                        <td className="py-3 pr-4 text-[#E8D5A3]">{m.language}</td>
-                        <td className="py-3 pr-4 text-[#A7A5A1]">{m.genres.join(', ')}</td>
-                        <td className="py-3 pr-4 font-semibold text-[#D6B46A]">
+                        <td className="py-3 pr-4 text-[var(--primary)]">{m.language}</td>
+                        <td className="py-3 pr-4 text-[var(--text-muted)]">{m.genres.join(', ')}</td>
+                        <td className="py-3 pr-4 font-semibold text-[var(--primary)]">
                           {m.rating !== null ? m.rating.toFixed(1) : 'N/A'}
                         </td>
                         <td className="py-3 pr-4">
@@ -524,12 +524,12 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3 text-right">
                           <div className="inline-flex gap-1.5">
                             <Button size="sm" variant="ghost" onClick={() => openEditMovie(m)}>
-                              <Edit3 className="h-3.5 w-3.5 text-[#D6B46A]" />
+                              <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="text-[#E5A3B3]"
+                              className="text-[var(--primary-hover)]"
                               onClick={() => handleDeleteMovie(m.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -542,7 +542,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </table>
               </div>
 
-              <div className="mt-4 flex items-center justify-between text-xs text-[#A7A5A1]">
+              <div className="mt-4 flex items-center justify-between text-[13px] text-[var(--text-muted)]">
                 <span>
                   Page {page} of {totalMoviePages}
                 </span>
@@ -569,13 +569,13 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {section === 'theatres' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                     Bukhara Partner Theatres
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#A7A5A1]">
+                  <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
                     Strictly configured for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
                   </p>
                 </div>
@@ -587,16 +587,16 @@ export const AdminDashboardPage: React.FC = () => {
                     key={t.id}
                     className={`rounded-2xl border p-5 ${
                       t.isPremiumTier
-                        ? 'border-[#D6B46A]/55 bg-[#202026]'
-                        : 'border-[#343238] bg-[#202026]'
+                        ? 'border-[var(--primary)]/55 bg-[var(--surface)]'
+                        : 'border-[var(--border)] bg-[var(--surface)]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-heading text-base font-bold text-[#F5F1E8]">
+                        <h3 className="font-heading text-base font-bold text-[var(--text-heading)]">
                           {t.name}
                         </h3>
-                        <p className="text-xs text-[#A7A5A1]">
+                        <p className="text-[13px] text-[var(--text-muted)]">
                           {t.area} • Bukhara, Uzbekistan
                         </p>
                       </div>
@@ -608,7 +608,7 @@ export const AdminDashboardPage: React.FC = () => {
                       <Badge variant="outline">{t.category}</Badge>
                       <Badge variant="outline">{t.screens.length} Screens</Badge>
                     </div>
-                    <p className="mt-2.5 text-xs text-[#A7A5A1]/80">{t.address}</p>
+                    <p className="mt-2.5 text-[13px] text-[var(--text-muted)]/80">{t.address}</p>
                   </div>
                 ))}
               </div>
@@ -616,11 +616,11 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {(section === 'screens' || section === 'seats') && selectedConfigTheatre && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-              <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                 Screen & Seating Tier Configuration
               </h2>
-              <p className="mt-1 text-xs text-[#A7A5A1]">
+              <p className="mt-1 text-[13px] text-[var(--text-muted)]">
                 Assign row categories (Standard, Gold, Premium, VIP) per auditorium.
               </p>
 
@@ -632,7 +632,7 @@ export const AdminDashboardPage: React.FC = () => {
                     const nextTh = theatres.find((t) => t.id === e.target.value);
                     if (nextTh?.screens[0]) setConfigScreenId(nextTh.screens[0].id);
                   }}
-                  className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                  className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                 >
                   {theatres.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -644,7 +644,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <select
                   value={selectedConfigScreen?.id ?? ''}
                   onChange={(e) => setConfigScreenId(e.target.value)}
-                  className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                  className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                 >
                   {selectedConfigTheatre.screens.map((sc) => (
                     <option key={sc.id} value={sc.id}>
@@ -659,9 +659,9 @@ export const AdminDashboardPage: React.FC = () => {
                   {selectedConfigScreen.rows.map((rowLabel) => (
                     <div
                       key={rowLabel}
-                      className="flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"
                     >
-                      <span className="font-semibold text-[#F5F1E8]">
+                      <span className="font-semibold text-[var(--text-heading)]">
                         Row {rowLabel} ({selectedConfigScreen.seatsPerRow} seats)
                       </span>
                       <select
@@ -669,7 +669,7 @@ export const AdminDashboardPage: React.FC = () => {
                         onChange={(e) =>
                           handleRowCategoryChange(rowLabel, e.target.value as SeatCategory)
                         }
-                        className="rounded-lg border border-[#343238] bg-[#151519] px-2 py-1 text-xs text-[#D6B46A]"
+                        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[13px] text-[var(--primary)]"
                       >
                         <option value="standard">Standard</option>
                         <option value="gold">Gold</option>
@@ -684,9 +684,9 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {section === 'shows' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   Showtimes & Pricing
                 </h2>
                 <Button size="sm" onClick={() => setShowModalOpen(true)}>
@@ -694,8 +694,8 @@ export const AdminDashboardPage: React.FC = () => {
                 </Button>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#343238] text-[#A7A5A1]">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
                     <tr>
                       <th className="py-3 pr-4">Movie</th>
                       <th className="py-3 pr-4">Theatre</th>
@@ -706,21 +706,21 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 text-right">Pricing</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#343238]/60">
+                  <tbody className="divide-y divide-[var(--border)]/60">
                     {showtimes.slice(0, 12).map((s) => {
                       const mv = movies.find((m) => m.id === s.movieId);
                       const th = theatres.find((t) => t.id === s.theatreId);
                       return (
                         <tr key={s.id}>
-                          <td className="font-movie py-3 pr-4 font-semibold text-[#F5F1E8]">
+                          <td className="font-movie py-3 pr-4 font-semibold text-[var(--text-heading)]">
                             {mv?.title ?? s.movieId}
                           </td>
-                          <td className="py-3 pr-4 text-[#E8D5A3]">{th?.name ?? s.theatreId}</td>
-                          <td className="py-3 pr-4 text-[#A7A5A1]">
+                          <td className="py-3 pr-4 text-[var(--primary)]">{th?.name ?? s.theatreId}</td>
+                          <td className="py-3 pr-4 text-[var(--text-muted)]">
                             {s.date} • {s.time}
                           </td>
-                          <td className="py-3 pr-4 text-[#F5F1E8]">{s.format}</td>
-                          <td className="py-3 pr-4 text-[#79A88A]">
+                          <td className="py-3 pr-4 text-[var(--text-heading)]">{s.format}</td>
+                          <td className="py-3 pr-4 text-[var(--text-heading)] font-bold">
                             {formatCurrency(s.prices.standard)} / {formatCurrency(s.prices.gold)} /{' '}
                             {formatCurrency(s.prices.premium)} / {formatCurrency(s.prices.vip)}
                           </td>
@@ -731,7 +731,7 @@ export const AdminDashboardPage: React.FC = () => {
                           </td>
                           <td className="py-3 text-right">
                             <Button size="sm" variant="ghost" onClick={() => openPriceEditor(s)}>
-                              <Edit3 className="h-3.5 w-3.5 text-[#D6B46A]" />
+                              <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
                             </Button>
                           </td>
                         </tr>
@@ -744,9 +744,9 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {(section === 'bookings' || section === 'payments') && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   {section === 'payments' ? 'Payments & Settlements' : 'Manage Bookings'}
                 </h2>
                 <input
@@ -754,13 +754,13 @@ export const AdminDashboardPage: React.FC = () => {
                   value={tableSearch}
                   onChange={(e) => setTableSearch(e.target.value)}
                   placeholder="Search ref, movie, theatre..."
-                  className="h-9 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                  className="h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#343238] text-[#A7A5A1]">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
                     <tr>
                       <th className="py-3 pr-4">Ref</th>
                       <th className="py-3 pr-4">Movie</th>
@@ -771,18 +771,18 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#343238]/60">
+                  <tbody className="divide-y divide-[var(--border)]/60">
                     {filteredBookings.map((b) => (
                       <tr key={b.id}>
-                        <td className="py-3 pr-4 font-mono text-[#E8D5A3]">{b.bookingRef}</td>
-                        <td className="font-movie py-3 pr-4 font-semibold text-[#F5F1E8]">
+                        <td className="py-3 pr-4 font-mono text-[var(--primary)]">{b.bookingRef}</td>
+                        <td className="font-movie py-3 pr-4 font-semibold text-[var(--text-heading)]">
                           {b.movieTitle}
                         </td>
-                        <td className="py-3 pr-4 text-[#A7A5A1]">{b.theatreName}</td>
-                        <td className="py-3 pr-4 text-[#D6B46A]">
+                        <td className="py-3 pr-4 text-[var(--text-muted)]">{b.theatreName}</td>
+                        <td className="py-3 pr-4 text-[var(--primary)]">
                           {b.seats.map((s) => s.id).join(', ')}
                         </td>
-                        <td className="py-3 pr-4 font-semibold text-[#79A88A]">
+                        <td className="py-3 pr-4 font-semibold text-[var(--text-heading)] font-bold">
                           {formatCurrency(b.totalAmount)}
                         </td>
                         <td className="py-3 pr-4">
@@ -821,13 +821,13 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {section === 'users' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-              <h2 className="font-heading mb-4 text-xl font-bold text-[#F5F1E8]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h2 className="font-heading mb-4 text-xl font-bold text-[var(--text-heading)]">
                 Registered Users
               </h2>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#343238] text-[#A7A5A1]">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
                     <tr>
                       <th className="py-3 pr-4">Name</th>
                       <th className="py-3 pr-4">Email</th>
@@ -835,15 +835,15 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 pr-4">City</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#343238]/60">
+                  <tbody className="divide-y divide-[var(--border)]/60">
                     {users.map((u) => (
                       <tr key={u.id}>
-                        <td className="py-3 pr-4 font-semibold text-[#F5F1E8]">{u.name}</td>
-                        <td className="py-3 pr-4 text-[#A7A5A1]">{u.email}</td>
+                        <td className="py-3 pr-4 font-semibold text-[var(--text-heading)]">{u.name}</td>
+                        <td className="py-3 pr-4 text-[var(--text-muted)]">{u.email}</td>
                         <td className="py-3 pr-4">
                           <Badge variant="gold">{u.role}</Badge>
                         </td>
-                        <td className="py-3 pr-4 capitalize text-[#E8D5A3]">Bukhara, Uzbekistan</td>
+                        <td className="py-3 pr-4 capitalize text-[var(--primary)]">Bukhara, Uzbekistan</td>
                       </tr>
                     ))}
                   </tbody>
@@ -853,8 +853,8 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {section === 'coupons' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-              <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">Privilege Coupons</h2>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">Privilege Coupons</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -877,7 +877,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
                   placeholder="NEWCODE"
-                  className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs uppercase text-[#F5F1E8]"
+                  className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] uppercase text-[var(--text-heading)]"
                 />
                 <input
                   type="number"
@@ -886,7 +886,7 @@ export const AdminDashboardPage: React.FC = () => {
                   min={5000}
                   max={100000}
                   step={5000}
-                  className="h-10 w-32 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                  className="h-10 w-32 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                 />
                 <Button type="submit" size="sm">
                   Add Flat Coupon
@@ -897,11 +897,11 @@ export const AdminDashboardPage: React.FC = () => {
                 {coupons.map((c) => (
                   <div
                     key={c.code}
-                    className="flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] p-4"
+                    className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
                   >
                     <div>
-                      <p className="font-mono text-sm font-bold text-[#E8D5A3]">{c.code}</p>
-                      <p className="mt-0.5 text-xs text-[#A7A5A1]">{c.description}</p>
+                      <p className="font-mono text-sm font-bold text-[var(--primary)]">{c.code}</p>
+                      <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">{c.description}</p>
                     </div>
                     <Button
                       size="sm"
@@ -920,11 +920,11 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {(section === 'reports' || section === 'settings') && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
-              <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+              <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                 {section === 'reports' ? 'Executive Reports' : 'Platform Configuration'}
               </h2>
-              <p className="mt-2 text-sm text-[#A7A5A1]">
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
                 {section === 'reports'
                   ? `Platform summary: ${bookings.length} total transactions generating ${formatCurrency(
                       totalRevenue
@@ -950,13 +950,13 @@ export const AdminDashboardPage: React.FC = () => {
             onChange={(e) => setMvTitle(e.target.value)}
             placeholder="Movie Title"
             required
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8]"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
               value={mvLang}
               onChange={(e) => setMvLang(e.target.value)}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             >
               {['Uzbek', 'English', 'Russian', 'Hindi', 'Tamil', 'Telugu', 'Malayalam', 'Korean'].map((l) => (
                 <option key={l} value={l}>
@@ -967,7 +967,7 @@ export const AdminDashboardPage: React.FC = () => {
             <select
               value={mvGenre}
               onChange={(e) => setMvGenre(e.target.value)}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             >
               {['Action', 'Sci-Fi', 'Thriller', 'Drama', 'Romance', 'Comedy'].map((g) => (
                 <option key={g} value={g}>
@@ -984,7 +984,7 @@ export const AdminDashboardPage: React.FC = () => {
               max="10"
               value={mvRating}
               onChange={(e) => setMvRating(Number(e.target.value))}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             />
             <input
               type="number"
@@ -992,7 +992,7 @@ export const AdminDashboardPage: React.FC = () => {
               max="240"
               value={mvDuration}
               onChange={(e) => setMvDuration(Number(e.target.value))}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             />
           </div>
           <input
@@ -1000,7 +1000,7 @@ export const AdminDashboardPage: React.FC = () => {
             value={mvDirector}
             onChange={(e) => setMvDirector(e.target.value)}
             placeholder="Director Name"
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-sm text-[#F5F1E8]"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
           />
           <Button type="submit" className="w-full">
             {editingMovie ? 'Update Movie' : 'Save Movie'}
@@ -1018,47 +1018,47 @@ export const AdminDashboardPage: React.FC = () => {
         <form onSubmit={handleSaveShowPrices} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs text-[#A7A5A1]">Standard (UZS)</label>
+              <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Standard (UZS)</label>
               <input
                 type="number"
                 min={10000}
                 step={5000}
                 value={priceStandard}
                 onChange={(e) => setPriceStandard(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#A7A5A1]">Gold (UZS)</label>
+              <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Gold (UZS)</label>
               <input
                 type="number"
                 min={10000}
                 step={5000}
                 value={priceGold}
                 onChange={(e) => setPriceGold(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#A7A5A1]">Premium (UZS)</label>
+              <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Premium (UZS)</label>
               <input
                 type="number"
                 min={10000}
                 step={5000}
                 value={pricePremium}
                 onChange={(e) => setPricePremium(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#A7A5A1]">VIP (UZS)</label>
+              <label className="mb-1 block text-[13px] text-[var(--text-muted)]">VIP (UZS)</label>
               <input
                 type="number"
                 min={10000}
                 step={5000}
                 value={priceVip}
                 onChange={(e) => setPriceVip(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
               />
             </div>
           </div>
@@ -1079,7 +1079,7 @@ export const AdminDashboardPage: React.FC = () => {
           <select
             value={newShowMovieId}
             onChange={(e) => setNewShowMovieId(e.target.value)}
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
           >
             {movies.map((m) => (
               <option key={m.id} value={m.id}>
@@ -1090,7 +1090,7 @@ export const AdminDashboardPage: React.FC = () => {
           <select
             value={newShowTheatreId}
             onChange={(e) => setNewShowTheatreId(e.target.value)}
-            className="h-10 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
           >
             {theatres.map((t) => (
               <option key={t.id} value={t.id}>
@@ -1103,13 +1103,13 @@ export const AdminDashboardPage: React.FC = () => {
               type="date"
               value={newShowDate}
               onChange={(e) => setNewShowDate(e.target.value)}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             />
             <input
               type="time"
               value={newShowTime}
               onChange={(e) => setNewShowTime(e.target.value)}
-              className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             />
           </div>
           <Button type="submit" className="w-full">

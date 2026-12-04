@@ -36,34 +36,34 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
   onPreviewSeatIn3D,
 }) => {
   return (
-    <div className="rounded-2xl border border-[#343238] bg-[#151519] p-4 sm:p-5">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#D6B46A]" />
-            <h2 className="font-heading text-lg font-bold text-[#F5F1E8] sm:text-xl">
+            <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+            <h2 className="font-heading text-lg font-bold text-[var(--text-heading)] sm:text-xl">
               Smart Seat Finder
             </h2>
           </div>
-          <p className="mt-0.5 text-xs text-[#A7A5A1]">
+          <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
             Scored on Centre Axis (30%), Distance (25%), Viewing Angle (20%), Group (15%) & Price (10%)
           </p>
         </div>
 
         {/* Group Size */}
-        <div className="flex items-center gap-2 rounded-xl border border-[#343238] bg-[#202026] px-3 py-1.5">
-          <Users className="h-3.5 w-3.5 text-[#D6B46A]" />
-          <span className="text-xs text-[#A7A5A1]">Guests:</span>
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5">
+          <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <span className="text-[13px] font-medium text-[var(--text-muted)]">Guests:</span>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => onGroupSizeChange(n)}
-                className={`h-6 w-6 rounded-lg text-xs font-semibold transition ${
+                className={`h-7 w-7 rounded-lg text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                   groupSize === n
-                    ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                    : 'text-[#A7A5A1] hover:bg-[#29292F] hover:text-[#F5F1E8]'
+                    ? 'bg-[var(--primary)] text-[var(--surface)]'
+                    : 'text-[var(--text-body)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]'
                 }`}
               >
                 {n}
@@ -80,10 +80,10 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
             key={opt.id}
             type="button"
             onClick={() => onPreferenceChange(opt.id)}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`rounded-xl px-3.5 py-1.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
               preference === opt.id
-                ? 'border border-[#D6B46A]/70 bg-[#D6B46A]/15 text-[#E8D5A3]'
-                : 'border border-[#343238] bg-[#202026] text-[#A7A5A1] hover:text-[#F5F1E8]'
+                ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-[var(--primary)]/50 hover:text-[var(--primary)]'
             }`}
           >
             {opt.label}
@@ -94,7 +94,7 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
       {/* Recommendation Cards */}
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         {recommendations.length === 0 ? (
-          <div className="col-span-3 rounded-xl border border-[#343238] bg-[#202026] p-4 text-center text-xs text-[#A7A5A1]">
+          <div className="col-span-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center text-sm text-[var(--text-muted)]">
             Not enough contiguous seats available for {groupSize} guests. Try lowering guest count.
           </div>
         ) : (
@@ -106,39 +106,39 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
 
             const badgeVariant =
               rec.category === 'BEST OVERALL'
-                ? 'gold'
+                ? 'primary'
                 : rec.category === 'BEST VALUE'
-                ? 'success'
-                : 'burgundy';
+                ? 'default'
+                : 'outline';
 
             return (
               <div
                 key={rec.category}
                 className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
                   isApplied
-                    ? 'border-[#D6B46A] bg-[#D6B46A]/10 shadow-goldGlow'
-                    : 'border-[#343238] bg-[#202026] hover:border-[#D6B46A]/45'
+                    ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)] shadow-goldGlow'
+                    : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/50'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant={badgeVariant}>{rec.category}</Badge>
-                    <span className="font-movie text-sm font-bold text-[#D6B46A]">
+                    <span className="font-movie text-sm font-bold text-[var(--primary)]">
                       {rec.averageScore}
-                      <span className="text-[11px] font-normal text-[#A7A5A1]">/100</span>
+                      <span className="text-[13px] font-normal text-[var(--text-muted)]">/100</span>
                     </span>
                   </div>
 
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="font-movie text-lg font-bold text-[#F5F1E8]">
+                    <span className="font-movie text-lg font-bold text-[var(--text-heading)]">
                       {seatList.join(', ')}
                     </span>
-                    <span className="text-sm font-semibold text-[#79A88A]">
+                    <span className="text-sm font-bold text-[var(--text-heading)]">
                       {formatCurrency(rec.totalPrice)}
                     </span>
                   </div>
 
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#A7A5A1]">{rec.reason}</p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-muted)]">{rec.reason}</p>
                 </div>
 
                 <div className="mt-4 flex items-center gap-2">
@@ -150,7 +150,7 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
                   >
                     {isApplied ? (
                       <>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#79A88A]" /> Selected
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--primary)]" /> Selected
                       </>
                     ) : (
                       'Select Seats'
@@ -162,7 +162,7 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
                     onClick={() => onPreviewSeatIn3D(rec.seats[0].id)}
                     title="Preview this position in 3D"
                   >
-                    <Eye className="h-3.5 w-3.5 text-[#D6B46A]" />
+                    <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
                   </Button>
                 </div>
               </div>

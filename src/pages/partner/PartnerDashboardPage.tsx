@@ -127,13 +127,13 @@ export const PartnerDashboardPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-12">
-        <aside className="rounded-2xl border border-[#343238] bg-[#151519] p-4 lg:col-span-3 lg:self-start">
-          <div className="border-b border-[#343238] pb-4">
+        <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-3 lg:self-start">
+          <div className="border-b border-[var(--border)] pb-4">
             <Badge variant="burgundy">PARTNER PORTAL</Badge>
-            <h1 className="font-heading mt-2 text-lg font-bold text-[#F5F1E8]">
+            <h1 className="font-heading mt-2 text-lg font-bold text-[var(--text-heading)]">
               {theatre.name}
             </h1>
-            <p className="text-xs text-[#A7A5A1]">
+            <p className="text-[13px] text-[var(--text-muted)]">
               {theatre.area} • Bukhara, Uzbekistan
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -151,13 +151,13 @@ export const PartnerDashboardPage: React.FC = () => {
                   setTab(item.id);
                   if (item.path) navigate(item.path);
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition ${
                   tab === item.id
-                    ? 'border border-[#D6B46A]/40 bg-[#D6B46A]/15 font-semibold text-[#E8D5A3]'
-                    : 'text-[#A7A5A1] hover:bg-[#202026] hover:text-[#F5F1E8]'
+                    ? 'border border-[var(--primary)]/40 bg-[var(--primary)]/15 font-semibold text-[var(--primary)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text-heading)]'
                 }`}
               >
-                <item.icon className="h-4 w-4 text-[#D6B46A]" />
+                <item.icon className="h-4 w-4 text-[var(--primary)]" />
                 {item.label}
               </button>
             ))}
@@ -168,41 +168,41 @@ export const PartnerDashboardPage: React.FC = () => {
           {tab === 'profile' && (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Active Screens</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#F5F1E8]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Active Screens</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--text-heading)]">
                     {theatre.screens.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Venue Revenue</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#D6B46A]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Venue Revenue</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--primary)]">
                     {formatCurrency(partnerRevenue)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-                  <span className="text-xs text-[#A7A5A1]">Average Occupancy</span>
-                  <p className="font-movie mt-2 text-3xl font-bold text-[#79A88A]">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <span className="text-[13px] text-[var(--text-muted)]">Average Occupancy</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[var(--success)]">
                     {avgOccupancy}%
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   Theatre Profile (Scoped Access)
                 </h2>
-                <p className="mt-1 text-xs text-[#A7A5A1]">
+                <p className="mt-1 text-[13px] text-[var(--text-muted)]">
                   Partner accounts only access their assigned cinema inventory and settlements.
                 </p>
                 <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#343238] bg-[#202026] p-4">
-                    <span className="text-xs text-[#A7A5A1]">Address</span>
-                    <p className="mt-1 text-[#F5F1E8]">{theatre.address}</p>
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                    <span className="text-[13px] text-[var(--text-muted)]">Address</span>
+                    <p className="mt-1 text-[var(--text-heading)]">{theatre.address}</p>
                   </div>
-                  <div className="rounded-xl border border-[#343238] bg-[#202026] p-4">
-                    <span className="text-xs text-[#A7A5A1]">Supported Formats</span>
-                    <p className="mt-1 text-[#E8D5A3]">{theatre.formats.join(' • ')}</p>
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                    <span className="text-[13px] text-[var(--text-muted)]">Supported Formats</span>
+                    <p className="mt-1 text-[var(--primary)]">{theatre.formats.join(' • ')}</p>
                   </div>
                 </div>
               </div>
@@ -210,9 +210,9 @@ export const PartnerDashboardPage: React.FC = () => {
           )}
 
           {tab === 'screens' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   Screens & Seating Layout
                 </h2>
                 <Button size="sm" onClick={handleAddScreen}>
@@ -226,10 +226,10 @@ export const PartnerDashboardPage: React.FC = () => {
                     key={sc.id}
                     type="button"
                     onClick={() => setSelectedScreenId(sc.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold ${
                       activeScreen?.id === sc.id
-                        ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                        : 'border border-[#343238] bg-[#202026] text-[#F5F1E8]'
+                        ? 'bg-[var(--primary)] text-white'
+                        : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-heading)]'
                     }`}
                   >
                     <Monitor className="h-3.5 w-3.5" /> {sc.name}
@@ -242,9 +242,9 @@ export const PartnerDashboardPage: React.FC = () => {
                   {activeScreen.rows.map((r) => (
                     <div
                       key={r}
-                      className="flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"
                     >
-                      <span className="font-semibold text-[#F5F1E8]">
+                      <span className="font-semibold text-[var(--text-heading)]">
                         Row {r} ({activeScreen.seatsPerRow} seats)
                       </span>
                       <select
@@ -256,7 +256,7 @@ export const PartnerDashboardPage: React.FC = () => {
                           });
                           refreshData();
                         }}
-                        className="rounded-lg border border-[#343238] bg-[#151519] px-2 py-1 text-xs text-[#D6B46A]"
+                        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[13px] text-[var(--primary)]"
                       >
                         <option value="standard">Standard</option>
                         <option value="gold">Gold</option>
@@ -274,16 +274,16 @@ export const PartnerDashboardPage: React.FC = () => {
             <div className="space-y-6">
               <form
                 onSubmit={handleCreatePartnerShow}
-                className="rounded-2xl border border-[#343238] bg-[#151519] p-5"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
               >
-                <h2 className="font-heading text-lg font-bold text-[#F5F1E8]">
+                <h2 className="font-heading text-lg font-bold text-[var(--text-heading)]">
                   Create Showtime & Ticket Pricing
                 </h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   <select
                     value={newShowMovieId}
                     onChange={(e) => setNewShowMovieId(e.target.value)}
-                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                    className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                   >
                     {movies.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -294,7 +294,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   <select
                     value={activeScreen?.id ?? ''}
                     onChange={(e) => setSelectedScreenId(e.target.value)}
-                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                    className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                   >
                     {theatre.screens.map((sc) => (
                       <option key={sc.id} value={sc.id}>
@@ -306,49 +306,49 @@ export const PartnerDashboardPage: React.FC = () => {
                     type="time"
                     value={newShowTime}
                     onChange={(e) => setNewShowTime(e.target.value)}
-                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                    className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                   />
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Standard (UZS)</label>
+                    <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Standard (UZS)</label>
                     <input
                       type="number"
                       step={5000}
                       value={standardPrice}
                       onChange={(e) => setStandardPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Gold (UZS)</label>
+                    <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Gold (UZS)</label>
                     <input
                       type="number"
                       step={5000}
                       value={goldPrice}
                       onChange={(e) => setGoldPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Premium (UZS)</label>
+                    <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Premium (UZS)</label>
                     <input
                       type="number"
                       step={5000}
                       value={premiumPrice}
                       onChange={(e) => setPremiumPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">VIP (UZS)</label>
+                    <label className="mb-1 block text-[13px] text-[var(--text-muted)]">VIP (UZS)</label>
                     <input
                       type="number"
                       step={5000}
                       value={vipPrice}
                       onChange={(e) => setVipPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
+                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
                     />
                   </div>
                 </div>
@@ -358,8 +358,8 @@ export const PartnerDashboardPage: React.FC = () => {
                 </Button>
               </form>
 
-              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-                <h3 className="font-heading mb-3 text-base font-bold text-[#F5F1E8]">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <h3 className="font-heading mb-3 text-base font-bold text-[var(--text-heading)]">
                   Scheduled Shows ({showtimes.length})
                 </h3>
                 <div className="space-y-2">
@@ -368,17 +368,17 @@ export const PartnerDashboardPage: React.FC = () => {
                     return (
                       <div
                         key={s.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#343238] bg-[#202026] px-4 py-2.5 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px]"
                       >
                         <div>
-                          <span className="font-movie font-semibold text-[#F5F1E8]">
+                          <span className="font-movie font-semibold text-[var(--text-heading)]">
                             {mv?.title}
                           </span>
-                          <span className="ml-2 text-[#A7A5A1]">
+                          <span className="ml-2 text-[var(--text-muted)]">
                             {s.date} • {s.time} ({s.format})
                           </span>
                         </div>
-                        <span className="text-[#79A88A]">
+                        <span className="text-[var(--text-heading)] font-bold">
                           {formatCurrency(s.prices.standard)} – {formatCurrency(s.prices.vip)}
                         </span>
                       </div>
@@ -390,27 +390,27 @@ export const PartnerDashboardPage: React.FC = () => {
           )}
 
           {tab === 'bookings' && (
-            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
-              <h2 className="font-heading mb-4 text-xl font-bold text-[#F5F1E8]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h2 className="font-heading mb-4 text-xl font-bold text-[var(--text-heading)]">
                 {theatre.name} Bookings
               </h2>
               {bookings.length === 0 ? (
-                <p className="text-sm text-[#A7A5A1]">No bookings recorded for this theatre yet.</p>
+                <p className="text-sm text-[var(--text-muted)]">No bookings recorded for this theatre yet.</p>
               ) : (
                 <div className="space-y-2.5">
                   {bookings.map((b) => (
                     <div
                       key={b.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#343238] bg-[#202026] px-4 py-3 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[13px]"
                     >
                       <div>
-                        <span className="font-mono font-bold text-[#E8D5A3]">{b.bookingRef}</span>
-                        <span className="ml-2 text-[#F5F1E8]">{b.movieTitle}</span>
-                        <span className="ml-2 text-[#D6B46A]">
+                        <span className="font-mono font-bold text-[var(--primary)]">{b.bookingRef}</span>
+                        <span className="ml-2 text-[var(--text-heading)]">{b.movieTitle}</span>
+                        <span className="ml-2 text-[var(--primary)]">
                           Seats: {b.seats.map((s) => s.id).join(', ')}
                         </span>
                       </div>
-                      <span className="font-semibold text-[#79A88A]">
+                      <span className="font-semibold text-[var(--text-heading)] font-bold">
                         {formatCurrency(b.totalAmount)}
                       </span>
                     </div>
@@ -434,7 +434,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   { label: 'Sat', value: 420 },
                   { label: 'Sun', value: 395 },
                 ]}
-                accentHex="#D6B46A"
+                accentHex="var(--primary)"
               />
               <MetricBarChart
                 title="Occupancy by Screen"
@@ -443,7 +443,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   label: sc.name,
                   value: Math.min(95, avgOccupancy + idx * 9),
                   displayValue: `${Math.min(95, avgOccupancy + idx * 9)}%`,
-                  color: '#79A88A',
+                  color: 'var(--success)',
                 }))}
               />
             </div>

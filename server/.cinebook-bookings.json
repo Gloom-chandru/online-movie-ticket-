@@ -1,0 +1,61 @@
+[
+  {
+    "id": "bk-1796407338209",
+    "bookingRef": "CB-BUK-8362",
+    "userId": "user-demo-1",
+    "showtimeId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-04-1800",
+    "movieId": "maatrubhumi-2026",
+    "movieTitle": "Maatrubhumi: May War Rest in Peace",
+    "moviePoster": null,
+    "theatreId": "ark-cinema-bukhara",
+    "theatreName": "Ark Cinema",
+    "screenName": "Hall 1 • 2K Digital",
+    "cityName": "Bukhara, Uzbekistan",
+    "date": "2026-12-04",
+    "time": "18:00",
+    "format": "2K • Dolby 5.1",
+    "seats": [
+      {
+        "id": "R1-11",
+        "category": "standard",
+        "price": 45000
+      },
+      {
+        "id": "R2-13",
+        "category": "standard",
+        "price": 45000
+      },
+      {
+        "id": "R8-10",
+        "category": "gold",
+        "price": 60000
+      },
+      {
+        "id": "R10-8",
+        "category": "premium",
+        "price": 80000
+      },
+      {
+        "id": "R10-9",
+        "category": "premium",
+        "price": 80000
+      },
+      {
+        "id": "R10-13",
+        "category": "premium",
+        "price": 80000
+      }
+    ],
+    "subtotal": 390000,
+    "convenienceFee": 30000,
+    "taxes": 6000,
+    "discount": 0,
+    "totalAmount": 426000,
+    "paymentMethod": "uzcard",
+    "currency": "UZS",
+    "paymentStatus": "PAID",
+    "bookingStatus": "UPCOMING",
+    "createdAt": "2026-12-04T18:02:18.232Z",
+    "qrPayload": "{\"ref\":\"CB-BUK-8362\",\"movie\":\"Maatrubhumi: May War Rest in Peace\",\"theatre\":\"Ark Cinema\",\"screen\":\"Hall 1 • 2K Digital\",\"city\":\"Bukhara, Uzbekistan\",\"date\":\"2026-12-04\",\"time\":\"18:00\",\"seats\":[\"R1-11\",\"R2-13\",\"R8-10\",\"R10-8\",\"R10-9\",\"R10-13\"],\"currency\":\"UZS\"}"
+  }
+]

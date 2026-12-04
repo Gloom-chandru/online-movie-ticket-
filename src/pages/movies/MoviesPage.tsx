@@ -197,30 +197,30 @@ export const MoviesPage: React.FC = () => {
           <Badge variant="gold" className="mb-2">
             Bukhara, Uzbekistan
           </Badge>
-          <h1 className="font-heading text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
+          <h1 className="font-heading text-3xl font-bold text-[var(--text-heading)] sm:text-4xl">
             Discover Cinema
           </h1>
-          <p className="mt-1.5 text-sm text-[#A7A5A1]">
+          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
             Explore Uzbek, English, Indian, and international films screening in Bukhara & upcoming.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7A5A1]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder='Try "Uzbek movies" or "Action"'
-              className="h-10 w-full rounded-xl border border-[#343238] bg-[#151519] pl-9 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#A7A5A1]/70 focus:border-[#D6B46A] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)]/70 focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="h-10 rounded-xl border border-[#343238] bg-[#151519] px-3 text-xs font-medium text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+            className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
             aria-label="Sort movies"
           >
             <option value="popularity">Sort: Popularity</option>
@@ -233,7 +233,7 @@ export const MoviesPage: React.FC = () => {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 text-[11px] text-[#D6B46A]">
+        <span className="inline-flex items-center gap-1 text-[13px] text-[var(--primary)]">
           <Sparkles className="h-3 w-3" /> Try:
         </span>
         {EXAMPLE_SEARCHES.map((ex) => (
@@ -241,7 +241,7 @@ export const MoviesPage: React.FC = () => {
             key={ex}
             type="button"
             onClick={() => setQuery(ex)}
-            className="rounded-full border border-[#343238] bg-[#151519] px-3 py-1 text-[11px] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#F5F1E8]"
+            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[13px] text-[var(--text-muted)] transition hover:border-[var(--primary)]/60 hover:text-[var(--text-heading)]"
           >
             {ex}
           </button>
@@ -260,10 +260,10 @@ export const MoviesPage: React.FC = () => {
             key={tab.id}
             type="button"
             onClick={() => setStatusFilter(tab.id as typeof statusFilter)}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            className={`rounded-xl px-4 py-2 text-[13px] font-semibold transition ${
               statusFilter === tab.id
-                ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                : 'border border-[#343238] bg-[#151519] text-[#A7A5A1] hover:text-[#F5F1E8]'
+                ? 'bg-[var(--primary)] text-white'
+                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text-heading)]'
             }`}
           >
             {tab.label}
@@ -272,15 +272,15 @@ export const MoviesPage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="mb-8 space-y-4 rounded-2xl border border-[#343238] bg-[#151519] p-5">
+      <div className="mb-8 space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#A7A5A1]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#D6B46A]" /> Filters
+          <span className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--primary)]" /> Filters
           </span>
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D6B46A] hover:text-[#E8D5A3]"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--primary)] hover:text-[var(--primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Clear Filters
           </button>
@@ -288,11 +288,11 @@ export const MoviesPage: React.FC = () => {
 
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-1 block text-[11px] text-[#A7A5A1]">Language</label>
+            <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Language</label>
             <select
               value={selectedLang}
               onChange={(e) => setSelectedLang(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-xs text-[#F5F1E8]"
+              className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text-heading)]"
             >
               <option value="ALL">All Languages</option>
               {LANGUAGES.map((l) => (
@@ -304,11 +304,11 @@ export const MoviesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-[#A7A5A1]">Genre</label>
+            <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Genre</label>
             <select
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-xs text-[#F5F1E8]"
+              className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text-heading)]"
             >
               <option value="ALL">All Genres</option>
               {GENRES.map((g) => (
@@ -320,11 +320,11 @@ export const MoviesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-[#A7A5A1]">Release Year</label>
+            <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Release Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-xs text-[#F5F1E8]"
+              className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text-heading)]"
             >
               <option value="ALL">All Years</option>
               <option value="2027">2027</option>
@@ -338,11 +338,11 @@ export const MoviesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-[#A7A5A1]">Certification</label>
+            <label className="mb-1 block text-[13px] text-[var(--text-muted)]">Certification</label>
             <select
               value={selectedCert}
               onChange={(e) => setSelectedCert(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-xs text-[#F5F1E8]"
+              className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text-heading)]"
             >
               <option value="ALL">All Certificates</option>
               <option value="U">U</option>
@@ -352,13 +352,13 @@ export const MoviesPage: React.FC = () => {
           </div>
 
           <div className="flex items-end">
-            <label className="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-2.5 text-[11px] text-[#F5F1E8]">
+            <label className="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text-heading)]">
               <span>In Bukhara Theatres</span>
               <input
                 type="checkbox"
                 checked={bukharaOnly}
                 onChange={(e) => setBukharaOnly(e.target.checked)}
-                className="accent-[#D6B46A]"
+                className="accent-[var(--primary)]"
               />
             </label>
           </div>
@@ -380,10 +380,10 @@ export const MoviesPage: React.FC = () => {
         />
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#A7A5A1]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--text-muted)]">
             <span>
-              Showing <span className="font-semibold text-[#F5F1E8]">{visibleMovies.length}</span>{' '}
-              of <span className="font-semibold text-[#F5F1E8]">{filteredMovies.length}</span>{' '}
+              Showing <span className="font-semibold text-[var(--text-heading)]">{visibleMovies.length}</span>{' '}
+              of <span className="font-semibold text-[var(--text-heading)]">{filteredMovies.length}</span>{' '}
               titles
             </span>
             {tmdbStatus.tmdbConnected && (

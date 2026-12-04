@@ -45,7 +45,7 @@ export const MOCK_OFFERS: OfferItem[] = [
     code: 'BESTVIEW20',
     badge: '20% OFF',
     validUntil: '31 Dec 2026',
-    accentHex: '#D6B46A',
+    accentHex: '#F84464',
   },
   {
     id: 'offer-2',
@@ -54,7 +54,7 @@ export const MOCK_OFFERS: OfferItem[] = [
     code: 'KINO4K',
     badge: '4K PREMIUM',
     validUntil: '31 Dec 2026',
-    accentHex: '#E8D5A3',
+    accentHex: '#E11D48',
   },
   {
     id: 'offer-3',
@@ -63,7 +63,7 @@ export const MOCK_OFFERS: OfferItem[] = [
     code: 'ARK2K',
     badge: '20,000 UZS OFF',
     validUntil: '31 Dec 2026',
-    accentHex: '#79A88A',
+    accentHex: '#16A34A',
   },
   {
     id: 'offer-4',
@@ -72,6 +72,6 @@ export const MOCK_OFFERS: OfferItem[] = [
     code: 'BUKHARA15',
     badge: '15,000 UZS OFF',
     validUntil: '31 Dec 2026',
-    accentHex: '#D6B46A',
+    accentHex: '#F84464',
   },
 ];

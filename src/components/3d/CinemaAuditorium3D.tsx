@@ -137,12 +137,12 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
   const [hovered, setHovered] = useState(false);
 
   const color = useMemo(() => {
-    if (isSelected) return '#10B981'; // Bright Emerald Green Selected
-    if (isFocused) return '#E8D5A3'; // Soft Champagne Focused
-    if (seat.state === 'occupied') return '#3A3A42'; // Muted Grey Occupied
-    if (seat.state === 'locked' || seat.state === 'unavailable') return '#6B1D26'; // Dark Red Unavailable
-    if (seat.category === 'vip' || seat.category === 'premium') return '#D6B46A'; // Gold Premium
-    return '#1B4D3E'; // Dark Green Available
+    if (isSelected) return '#E11D48'; // Selected (Primary)
+    if (isFocused) return '#0F172A'; // Focused Seat
+    if (seat.state === 'occupied') return '#64748B'; // Booked (Disabled Slate)
+    if (seat.state === 'locked' || seat.state === 'unavailable') return '#94A3B8'; // Unavailable
+    if (seat.category === 'vip' || seat.category === 'premium') return '#E2E8F0'; // Premium Available
+    return '#FFFFFF'; // Standard Available
   }, [isSelected, isFocused, seat.state, seat.category]);
 
   const isVip = seat.category === 'vip';
@@ -198,11 +198,11 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
         <meshStandardMaterial color="#151519" roughness={0.7} />
       </mesh>
 
-      {/* Gold recommendation / focus indicator */}
+      {/* Recommendation / focus indicator */}
       {(isFocused || (isRecommended && seat.state === 'available')) && (
         <mesh position={[0, isFocused ? 1.05 : 0.96, 0]}>
           <sphereGeometry args={[isFocused ? 0.09 : 0.045, 16, 16]} />
-          <meshBasicMaterial color={isFocused ? '#10B981' : '#D6B46A'} />
+          <meshBasicMaterial color={isFocused ? '#FFFFFF' : '#E11D48'} />
         </mesh>
       )}
     </group>
@@ -288,12 +288,12 @@ class WebGLErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[#343238] bg-[#0B0B0D] p-6 text-center">
-          <Camera className="mb-3 h-8 w-8 text-[#D6B46A]" />
-          <p className="font-heading text-lg font-semibold text-[#F5F1E8]">
+        <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+          <Camera className="mb-3 h-8 w-8 text-[var(--primary)]" />
+          <p className="font-heading text-lg font-semibold text-[var(--text-heading)]">
             3D WebGL Context Unavailable
           </p>
-          <p className="mt-1 max-w-sm text-xs text-[#A7A5A1]">
+          <p className="mt-1 max-w-sm text-sm text-[var(--text-muted)]">
             Your current browser or hardware acceleration mode cannot initialize WebGL. You can
             still select and compare seats in the 2D Smart Seat Map.
           </p>
@@ -341,9 +341,9 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
   }, [selectedSeatIds, compareSeatIds, focusedSeat]);
 
   return (
-    <div className="relative flex h-full min-h-[430px] flex-col overflow-hidden rounded-2xl border border-[#343238] bg-[#0B0B0D]">
+    <div className="relative flex h-full min-h-[430px] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0F172A] shadow-cinematic">
       {/* Top 3D Controls Bar */}
-      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#343238] bg-[#151519]/95 px-4 py-2.5 backdrop-blur">
+      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -352,10 +352,10 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
               setResetTrigger((n) => n + 1);
             }}
             disabled={!focusedSeat}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
               cameraMode === 'seat'
-                ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                : 'bg-[#202026] text-[#A7A5A1] hover:text-[#F5F1E8] disabled:opacity-40'
+                ? 'bg-[var(--primary)] text-[var(--surface)]'
+                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-40'
             }`}
           >
             <Eye className="h-3.5 w-3.5" /> Seat View
@@ -366,10 +366,10 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
               setCameraMode('overview');
               setResetTrigger((n) => n + 1);
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
               cameraMode === 'overview'
-                ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                : 'bg-[#202026] text-[#A7A5A1] hover:text-[#F5F1E8]'
+                ? 'bg-[var(--primary)] text-[var(--surface)]'
+                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-[var(--primary)] hover:text-[var(--primary)]'
             }`}
           >
             <Camera className="h-3.5 w-3.5" /> Hall Orbit
@@ -377,17 +377,17 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
           <button
             type="button"
             onClick={() => setResetTrigger((n) => n + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#343238] bg-[#202026] px-2.5 py-1.5 text-xs text-[#F5F1E8] hover:border-[#D6B46A]/60"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-heading)] hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             title="Reset camera position"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#D6B46A]" /> Reset
+            <RotateCcw className="h-3.5 w-3.5 text-[var(--primary)]" /> Reset
           </button>
         </div>
 
         {/* Quick POV Switcher */}
         {quickSwitchIds.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-[#A7A5A1]">POV:</span>
+            <span className="text-[13px] font-medium text-[var(--text-muted)]">POV:</span>
             {quickSwitchIds.map((id) => (
               <button
                 key={id}
@@ -396,10 +396,10 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
                   onFocusSeatById(id);
                   setCameraMode('seat');
                 }}
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                   focusedSeat?.id === id && cameraMode === 'seat'
-                    ? 'bg-[#D6B46A] text-[#0B0B0D]'
-                    : 'border border-[#343238] bg-[#202026] text-[#F5F1E8] hover:border-[#D6B46A]/60'
+                    ? 'bg-[var(--primary)] text-[var(--surface)]'
+                    : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-heading)] hover:border-[var(--primary)] hover:text-[var(--primary)]'
                 }`}
               >
                 {id}
@@ -414,9 +414,9 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
         <WebGLErrorBoundary>
           <Suspense
             fallback={
-              <div className="flex h-full min-h-[360px] items-center justify-center gap-2 text-xs text-[#A7A5A1]">
-                <Loader2 className="h-5 w-5 animate-spin text-[#D6B46A]" />
-                Initializing Luxury 3D Auditorium...
+              <div className="flex h-full min-h-[360px] items-center justify-center gap-2 text-sm text-white">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
+                Initializing 3D Auditorium...
               </div>
             }
           >
@@ -516,29 +516,29 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
         {/* Bottom HUD */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2">
           {focusedSeat ? (
-            <div className="pointer-events-auto rounded-xl border border-[#D6B46A]/35 bg-[#0B0B0D]/85 px-3.5 py-2.5 backdrop-blur-md">
+            <div className="pointer-events-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-2.5 shadow-md backdrop-blur-md">
               <div className="flex items-center gap-2">
-                <span className="font-movie text-sm font-bold text-[#F5F1E8]">
+                <span className="font-movie text-sm font-bold text-[var(--text-heading)]">
                   Row {focusedSeat.row} • Seat {focusedSeat.col}
                 </span>
-                <span className="rounded border border-[#D6B46A]/40 bg-[#D6B46A]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E8D5A3]">
+                <span className="rounded border border-[var(--border)] bg-[var(--primary-soft)] px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
                   {formatSeatCategory(focusedSeat.category)}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-[#A7A5A1]">
+              <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
                 Approx. {focusedSeat.distanceMeters}m from screen • {focusedSeat.viewingAngleDeg}°
                 angle
               </p>
             </div>
           ) : (
-            <div className="pointer-events-auto rounded-xl border border-[#343238] bg-[#0B0B0D]/80 px-3 py-2 text-[11px] text-[#F5F1E8] backdrop-blur">
+            <div className="pointer-events-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-2 text-[13px] font-medium text-[var(--text-heading)] shadow-md backdrop-blur">
               Drag to rotate • Scroll to zoom • Click any seat in 3D to preview its view
             </div>
           )}
 
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-[#343238] bg-[#0B0B0D]/80 px-2.5 py-1.5 text-[10px] text-[#A7A5A1] backdrop-blur">
-            <Info className="h-3 w-3 text-[#D6B46A]" />
-            Representative 3D visualization (not an exact physical theatre scan)
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/95 px-3 py-1.5 text-[13px] text-[var(--text-muted)] shadow-sm backdrop-blur">
+            <Info className="h-3.5 w-3.5 text-[var(--primary)]" />
+            Representative 3D visualization
           </div>
         </div>
       </div>

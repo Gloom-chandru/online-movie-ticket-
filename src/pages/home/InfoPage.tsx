@@ -94,18 +94,18 @@ export const InfoPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-10">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D6B46A]/40 bg-[#202026] text-[#D6B46A]">
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--primary)]">
           <Icon className="h-6 w-6" />
         </div>
-        <h1 className="font-heading mt-4 text-3xl font-bold text-[#F5F1E8]">{content.title}</h1>
-        <p className="mt-1 text-sm text-[#A7A5A1]">{content.subtitle}</p>
+        <h1 className="font-heading mt-4 text-3xl font-bold text-[var(--text-heading)]">{content.title}</h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">{content.subtitle}</p>
 
         <div className="mt-8 space-y-5">
           {content.sections.map((sec) => (
-            <div key={sec.heading} className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
-              <h2 className="font-heading text-lg font-semibold text-[#E8D5A3]">{sec.heading}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#F5F1E8]/90">{sec.body}</p>
+            <div key={sec.heading} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h2 className="font-heading text-lg font-semibold text-[var(--primary)]">{sec.heading}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-heading)]/90">{sec.body}</p>
             </div>
           ))}
         </div>

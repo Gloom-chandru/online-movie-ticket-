@@ -12,20 +12,20 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const styles: Record<NonNullable<BadgeProps['variant']>, string> = {
-    default: 'bg-[#242838] text-[#FF8A9D] border border-[#363B4E]',
-    primary: 'bg-[#F84464]/15 text-[#FF8A9D] border border-[#F84464]/45',
-    gold: 'bg-[#F84464]/20 text-[#FF8A9D] border border-[#F84464]/45',
-    burgundy: 'bg-[#B81D3A]/35 text-white border border-[#B81D3A]/80',
-    success: 'bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/35',
-    warning: 'bg-[#F59E0B]/15 text-[#FCD34D] border border-[#F59E0B]/35',
-    danger: 'bg-[#B81D3A]/30 text-[#FCA5A5] border border-[#B81D3A]/60',
-    outline: 'bg-transparent text-[#B2B8C8] border border-[#363B4E]',
+    default: 'bg-[#F8FAFC] text-[var(--text-heading)] border border-[var(--border)]',
+    primary: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/35 font-bold',
+    gold: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/35 font-bold',
+    burgundy: 'bg-[var(--primary)] text-[var(--surface)] border border-[var(--primary)] font-bold',
+    success: 'bg-[#ECFDF5] text-[var(--success)] border border-[var(--success)]/30 font-semibold',
+    warning: 'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/30 font-semibold',
+    danger: 'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/35 font-semibold',
+    outline: 'bg-[var(--surface)] text-[var(--text-body)] border border-[var(--border)]',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wider',
+        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold tracking-wide',
         styles[variant],
         className
       )}

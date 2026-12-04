@@ -39,20 +39,20 @@ export const Modal: React.FC<ModalProps> = ({
     >
       <div
         className={cn(
-          'relative w-full overflow-hidden rounded-2xl border border-[#343238] bg-[#151519] shadow-cinematic',
+          'relative w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-cinematic',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || subtitle) && (
-          <div className="flex items-start justify-between border-b border-[#343238] px-6 py-4">
+          <div className="flex items-start justify-between border-b border-[var(--border)] px-6 py-4">
             <div>
-              {title && <h3 className="font-heading text-lg font-semibold text-[#F5F1E8]">{title}</h3>}
-              {subtitle && <p className="mt-0.5 text-xs text-[#A7A5A1]">{subtitle}</p>}
+              {title && <h3 className="font-heading text-lg font-semibold text-[var(--text-heading)]">{title}</h3>}
+              {subtitle && <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">{subtitle}</p>}
             </div>
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#A7A5A1] transition hover:bg-[#29292F] hover:text-[#F5F1E8]"
+              className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--primary-soft)] hover:text-[var(--text-heading)]"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -62,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
         {!title && !subtitle && (
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 z-10 rounded-lg bg-[#0B0B0D]/80 p-1.5 text-[#A7A5A1] transition hover:bg-[#202026] hover:text-[#F5F1E8]"
+            className="absolute right-4 top-4 z-10 rounded-lg bg-[var(--surface)]/80 p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface)] hover:text-[var(--text-heading)]"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />

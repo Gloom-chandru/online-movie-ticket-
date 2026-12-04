@@ -18,7 +18,7 @@ import {
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
-import { MovieBackdropBanner, MoviePosterImage } from '@/components/movie/MovieArtwork';
+import { MoviePosterImage } from '@/components/movie/MovieArtwork';
 import { MovieCard } from '@/components/movie/MovieCard';
 import { useApp } from '@/context/AppContext';
 import { cinemaService } from '@/services/cinemaService';
@@ -51,17 +51,19 @@ const MovieHorizontalRow: React.FC<MovieRowProps> = ({
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-[#F5F1E8] sm:text-[26px]">
+          <h2 className="font-heading text-2xl font-bold text-[var(--text-heading)] sm:text-[26px]">
             {title}
           </h2>
-          {subtitle && <p className="mt-1 text-xs text-[#A7A5A1] sm:text-sm">{subtitle}</p>}
+          {subtitle && (
+            <p className="mt-1 text-sm text-[var(--text-muted)]">{subtitle}</p>
+          )}
         </div>
         <div className="flex items-center gap-2.5">
           <div className="hidden items-center gap-1.5 sm:flex">
             <button
               type="button"
               onClick={() => scroll('left')}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#343238] bg-[#151519] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#D6B46A]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-label={`Scroll ${title} left`}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -69,7 +71,7 @@ const MovieHorizontalRow: React.FC<MovieRowProps> = ({
             <button
               type="button"
               onClick={() => scroll('right')}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#343238] bg-[#151519] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#D6B46A]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-label={`Scroll ${title} right`}
             >
               <ChevronRight className="h-4 w-4" />
@@ -77,7 +79,7 @@ const MovieHorizontalRow: React.FC<MovieRowProps> = ({
           </div>
           <Link
             to={viewAllTo}
-            className="text-xs font-semibold uppercase tracking-wider text-[#D6B46A] transition hover:text-[#E8D5A3]"
+            className="text-sm font-semibold text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded"
           >
             View All →
           </Link>
@@ -148,14 +150,16 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       {/* Data & Location Status Strip */}
-      <div className="border-b border-[#343238] bg-[#151519]/90 px-4 py-2 text-[11px] text-[#A7A5A1]">
+      <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] text-[var(--text-muted)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 sm:px-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Database className="h-3.5 w-3.5 text-[#D6B46A]" />
+            <Database className="h-4 w-4 text-[var(--text-muted)]" />
             <span>
-              <strong className="text-[#E8D5A3]">Bukhara, Uzbekistan</strong> (UZS) •{' '}
+              <strong className="text-[var(--text-heading)]">Bukhara, Uzbekistan</strong> (UZS) •{' '}
               {tmdbStatus.tmdbConnected ? (
-                <span className="text-[#79A88A]">Live TMDB API (Region: {tmdbStatus.region})</span>
+                <span className="font-medium text-[var(--text-body)]">
+                  Live TMDB API (Region: {tmdbStatus.region})
+                </span>
               ) : (
                 <span>Verified Reference Catalog (Region: UZ)</span>
               )}
@@ -165,9 +169,9 @@ export const HomePage: React.FC = () => {
             type="button"
             onClick={() => void refreshMoviesCatalog(true)}
             disabled={tmdbStatus.loading}
-            className="inline-flex items-center gap-1 font-medium text-[#D6B46A] hover:text-[#E8D5A3] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 font-semibold text-[var(--primary)] hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded"
           >
-            <RefreshCw className={`h-3 w-3 ${tmdbStatus.loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${tmdbStatus.loading ? 'animate-spin' : ''}`} />
             Refresh Data
           </button>
         </div>
@@ -175,44 +179,40 @@ export const HomePage: React.FC = () => {
 
       {/* Hero Section */}
       {featured && (
-        <section className="relative overflow-hidden border-b border-[#343238]">
-          <div className="absolute inset-0">
-            <MovieBackdropBanner movie={featured} className="opacity-80" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/88 to-[#0B0B0D]/45" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-[#0B0B0D]/45" />
-          </div>
-
+        <section className="hero-tint relative overflow-hidden border-b border-[var(--border)]">
           <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D6B46A]/40 bg-[#151519]/90 px-4 py-1.5 text-xs font-medium tracking-wide text-[#E8D5A3]">
-                  <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[13px] font-semibold tracking-wide text-[var(--text-heading)] shadow-sm">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--primary)]" />
                   Bukhara, Uzbekistan • Ark Cinema & Kino Theatre
                 </div>
 
-                <h1 className="font-heading text-4xl font-bold tracking-tight text-[#F5F1E8] sm:text-5xl lg:text-6xl">
+                <h1 className="font-heading text-4xl font-bold tracking-tight text-[var(--text-heading)] sm:text-5xl lg:text-6xl">
                   Your Movie Night.
-                  <span className="mt-1 block bg-gradient-to-r from-[#D6B46A] via-[#E8D5A3] to-[#D6B46A] bg-clip-text text-transparent">
-                    Your Perfect Seat.
-                  </span>
+                  <span className="mt-1 block text-[var(--primary)]">Your Perfect Seat.</span>
                 </h1>
 
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#A7A5A1] sm:text-base">
-                  Book cinema tickets across <strong className="text-[#F5F1E8]">Ark Cinema</strong>{' '}
-                  and <strong className="text-[#E8D5A3]">Kino Theatre</strong> in Bukhara — with
-                  real-time seat availability in UZS and interactive 3D auditorium previews.
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
+                  Book cinema tickets across{' '}
+                  <strong className="font-semibold text-[var(--text-heading)]">Ark Cinema</strong>{' '}
+                  and{' '}
+                  <strong className="font-semibold text-[var(--text-heading)]">Kino Theatre</strong>{' '}
+                  in Bukhara — with real-time seat availability in UZS and interactive 3D auditorium
+                  previews.
                 </p>
 
-                <div className="mt-8 rounded-2xl border border-[#343238] bg-[#151519]/90 p-6 shadow-cinematic backdrop-blur-md">
+                <div className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-cinematic">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Badge
                       variant={
                         featured.status === 'now_showing'
-                          ? 'gold'
+                          ? 'primary'
                           : featured.status === 'upcoming'
                           ? 'burgundy'
-                          : 'success'
+                          : 'default'
                       }
+                      className="px-3.5 py-1 uppercase font-bold"
                     >
                       {featured.status === 'now_showing'
                         ? 'NOW SHOWING IN BUKHARA'
@@ -221,27 +221,27 @@ export const HomePage: React.FC = () => {
                         : 'STREAMING'}
                     </Badge>
                     {featured.rating !== null && (
-                      <Badge variant="gold">
-                        <Star className="h-3 w-3 fill-[#D6B46A]" /> {featured.rating.toFixed(1)}{' '}
-                        {featured.ratingSource ?? 'TMDB'}
+                      <Badge variant="default">
+                        <Star className="h-3.5 w-3.5 fill-[var(--primary)] text-[var(--primary)]" />{' '}
+                        {featured.rating.toFixed(1)} {featured.ratingSource ?? 'TMDB'}
                       </Badge>
                     )}
-                    <span className="inline-flex items-center gap-1 text-xs text-[#A7A5A1]">
-                      <Calendar className="h-3.5 w-3.5 text-[#D6B46A]" />{' '}
+                    <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+                      <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" />{' '}
                       {featured.releaseDateConfirmed && featured.releaseDate
                         ? featured.releaseDate
                         : 'Release Date TBA'}
                     </span>
-                    <span className="text-xs text-[#343238]">•</span>
-                    <span className="text-xs text-[#E8D5A3]">
+                    <span className="text-[13px] text-[var(--border)]">•</span>
+                    <span className="text-[13px] font-semibold text-[var(--text-heading)]">
                       {featured.language} • {featured.genres.join(' / ')}
                     </span>
                   </div>
 
-                  <h2 className="font-movie mt-3.5 text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+                  <h2 className="font-movie mt-3.5 text-2xl font-bold text-[var(--text-heading)] sm:text-3xl">
                     {featured.title}
                   </h2>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#A7A5A1] sm:text-sm">
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-body)]">
                     {featured.synopsis}
                   </p>
 
@@ -258,15 +258,11 @@ export const HomePage: React.FC = () => {
                       </Link>
                     )}
                     <Button variant="outline" size="lg" onClick={() => openTrailer(featured)}>
-                      <Play className="h-4 w-4 text-[#D6B46A]" /> Watch Trailer
+                      <Play className="h-4 w-4 text-[var(--primary)]" /> Watch Trailer
                     </Button>
                     {featuredShowtimeId && (
                       <Link to={`/shows/${featuredShowtimeId}/seats`}>
-                        <Button
-                          variant="ghost"
-                          size="lg"
-                          className="text-[#E8D5A3] hover:text-[#D6B46A]"
-                        >
+                        <Button variant="ghost" size="lg" className="text-[var(--primary)] hover:underline">
                           <Eye className="h-4 w-4" /> 3D Seat Preview
                         </Button>
                       </Link>
@@ -280,10 +276,10 @@ export const HomePage: React.FC = () => {
                       key={item.id}
                       type="button"
                       onClick={() => setHeroIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all ${
+                      className={`h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                         idx === heroIdx % featuredCandidates.length
-                          ? 'w-9 bg-[#D6B46A]'
-                          : 'w-2.5 bg-[#343238] hover:bg-[#A7A5A1]'
+                          ? 'w-9 bg-[var(--primary)]'
+                          : 'w-2.5 bg-[var(--disabled)]/50 hover:bg-[var(--text-muted)]'
                       }`}
                       aria-label={`Feature ${item.title}`}
                     />
@@ -294,7 +290,7 @@ export const HomePage: React.FC = () => {
               <div className="hidden justify-end lg:col-span-5 lg:flex">
                 <Link
                   to={`/movies/${featured.id}`}
-                  className="group relative aspect-[2/3] w-76 overflow-hidden rounded-2xl border border-[#D6B46A]/35 bg-[#202026] shadow-cinematic transition duration-500 hover:scale-[1.02] hover:border-[#D6B46A]/70"
+                  className="group relative aspect-[2/3] w-76 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-cinematic transition duration-500 hover:scale-[1.02] hover:border-[var(--primary)]"
                 >
                   <MoviePosterImage movie={featured} />
                 </Link>
@@ -308,14 +304,17 @@ export const HomePage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-heading text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+            <h2 className="font-heading text-2xl font-bold text-[var(--text-heading)] sm:text-3xl">
               Bukhara Cinema Network
             </h2>
-            <p className="mt-1 text-xs text-[#A7A5A1] sm:text-sm">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Two premier venues in Bukhara, Uzbekistan with tailored auditorium seating layouts
             </p>
           </div>
-          <Link to="/cinemas" className="text-xs font-semibold uppercase tracking-wider text-[#D6B46A] hover:underline">
+          <Link
+            to="/cinemas"
+            className="text-sm font-semibold text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded"
+          >
             Explore Halls & Showtimes →
           </Link>
         </div>
@@ -326,53 +325,51 @@ export const HomePage: React.FC = () => {
             return (
               <div
                 key={theatre.id}
-                className={`relative flex flex-col justify-between rounded-2xl border p-6 transition ${
-                  theatre.isPremiumTier
-                    ? 'border-[#D6B46A]/65 bg-gradient-to-br from-[#202026] via-[#1B191E] to-[#261E16] shadow-goldGlow'
-                    : 'border-[#343238] bg-[#202026] hover:border-[#D6B46A]/45'
-                }`}
+                className="relative flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-cinematic transition hover:border-[var(--primary)]/50"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={theatre.isPremiumTier ? 'gold' : 'default'}>
+                    <Badge variant="default">
                       {theatre.isPremiumTier ? (
                         <>
-                          <Crown className="h-3 w-3" /> {theatre.category}
+                          <Crown className="h-3.5 w-3.5 text-[var(--primary)]" /> {theatre.category}
                         </>
                       ) : (
                         <>
-                          <Building2 className="h-3 w-3" /> {theatre.category}
+                          <Building2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />{' '}
+                          {theatre.category}
                         </>
                       )}
                     </Badge>
-                    <Badge variant="success">{theatre.status}</Badge>
+                    <Badge variant="outline">{theatre.status}</Badge>
                   </div>
 
-                  <h3 className="font-heading mt-3 text-2xl font-bold uppercase tracking-wide text-[#F5F1E8]">
+                  <h3 className="font-heading mt-3 text-2xl font-bold uppercase tracking-wide text-[var(--text-heading)]">
                     {theatre.name}
                   </h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#A7A5A1]">
-                    <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--text-muted)]">
+                    <MapPin className="h-4 w-4 text-[var(--text-muted)]" />
                     Bukhara, Uzbekistan • {theatre.address}
                   </p>
 
                   {/* Projection & Audio Specification Badges */}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="rounded-lg border border-[#D6B46A]/45 bg-[#151519] px-3 py-1 text-xs font-semibold text-[#E8D5A3]">
+                    <span className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-heading)]">
                       {theatre.projectionQuality} Projection
                     </span>
-                    <span className="rounded-lg border border-[#79A88A]/45 bg-[#151519] px-3 py-1 text-xs font-semibold text-[#79A88A]">
+                    <span className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-heading)]">
                       {theatre.audioSystem.replace('Dolby ', '')} Surround Sound
                     </span>
-                    <span className="rounded-lg border border-[#343238] bg-[#151519] px-3 py-1 text-xs text-[#A7A5A1]">
+                    <span className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--text-muted)]">
                       {theatre.screens.length} Screens
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#343238] pt-4">
-                  <span className="text-xs text-[#A7A5A1]">
-                    {theatre.screens.map((s) => `${s.rows.length}×${s.seatsPerRow}`).join(' • ')} seats
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                  <span className="text-[13px] text-[var(--text-muted)]">
+                    {theatre.screens.map((s) => `${s.rows.length}×${s.seatsPerRow}`).join(' • ')}{' '}
+                    seats
                   </span>
                   {firstShow && (
                     <Link to={`/shows/${firstShow.id}/seats`}>
@@ -440,18 +437,18 @@ export const HomePage: React.FC = () => {
 
       {/* Smart Seat Finder Spotlight */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#343238] bg-gradient-to-br from-[#151519] via-[#151519] to-[#1D2421] p-7 sm:p-11">
+        <div className="hero-tint rounded-3xl border border-[var(--border)] p-7 shadow-cinematic sm:p-11">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <Badge variant="gold">
+              <Badge variant="primary" className="uppercase font-bold">
                 <Sparkles className="h-3.5 w-3.5" /> Smart Seat Finder
               </Badge>
-              <h2 className="font-heading mt-4 text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
+              <h2 className="font-heading mt-4 text-3xl font-bold text-[var(--text-heading)] sm:text-4xl">
                 Stop Guessing Your Seat. Preview Every Row in 3D.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#A7A5A1]">
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text-body)]">
                 Compare Ark Cinema’s classic 2K hall against Kino Theatre’s grand 4K Dolby 7.1
-                auditorium with color-coded availability, aisle spacing, and interactive 3D sightlines.
+                auditorium with accessible availability, aisle spacing, and interactive 3D sightlines.
               </p>
               <div className="mt-7">
                 <Link to={featuredShowtimeId ? `/shows/${featuredShowtimeId}/seats` : '/cinemas'}>
@@ -463,17 +460,17 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-[#343238] bg-[#0B0B0D] p-5">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
                 <div className="mx-auto mb-5 w-4/5 text-center">
-                  <div className="h-2 rounded-full bg-gradient-to-r from-transparent via-[#E8D5A3]/90 to-transparent" />
-                  <span className="mt-1.5 block text-[10px] uppercase tracking-[0.3em] text-[#A7A5A1]">
+                  <div className="h-2 rounded-full bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent" />
+                  <span className="mt-2 block text-[13px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
                     4K Screen • Kino Theatre
                   </span>
                 </div>
                 <div className="space-y-1.5">
                   {[1, 2, 3, 4, 5, 6, 7].map((r) => (
                     <div key={r} className="flex items-center justify-center gap-1.5">
-                      <span className="w-5 text-[10px] text-[#A7A5A1]">R{r}</span>
+                      <span className="w-6 text-[13px] font-medium text-[var(--text-muted)]">R{r}</span>
                       {Array.from({ length: 12 }, (_, idx) => {
                         const c = idx + 1;
                         const isSelected = r === 5 && (c === 6 || c === 7);
@@ -482,16 +479,16 @@ export const HomePage: React.FC = () => {
                         return (
                           <div
                             key={c}
-                            className={`h-3.5 w-4 rounded-t-md ${
+                            className={`h-4 w-4 rounded-t-md border ${
                               c === 3 || c === 9 ? 'mr-2.5' : ''
                             } ${
                               isSelected
-                                ? 'bg-[#10B981]'
+                                ? 'border-[var(--primary)] bg-[var(--primary)]'
                                 : isOccupied
-                                ? 'bg-[#3A3A42]'
+                                ? 'border-[var(--disabled)] bg-[var(--disabled)]'
                                 : isPremium
-                                ? 'bg-[#D6B46A]'
-                                : 'bg-[#1B4D3E]'
+                                ? 'border-2 border-[var(--text-heading)] bg-[var(--surface)]'
+                                : 'border-[var(--disabled)] bg-[var(--surface)]'
                             }`}
                           />
                         );
@@ -499,18 +496,18 @@ export const HomePage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 flex flex-wrap justify-center gap-3 text-[10px] text-[#A7A5A1]">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#1B4D3E]" /> Available
+                <div className="mt-4 flex flex-wrap justify-center gap-4 text-[13px] text-[var(--text-body)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-sm border border-[var(--disabled)] bg-[var(--surface)]" /> Available
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#10B981]" /> Selected
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-sm bg-[var(--primary)]" /> Selected
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#D6B46A]" /> Premium
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-sm border-2 border-[var(--text-heading)] bg-[var(--surface)]" /> Premium
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#3A3A42]" /> Occupied
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-sm bg-[var(--disabled)]" /> Booked
                   </span>
                 </div>
               </div>

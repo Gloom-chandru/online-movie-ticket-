@@ -145,15 +145,15 @@ export const CheckoutPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Link
             to={`/shows/${showtime.id}/seats`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#343238] bg-[#202026] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#F5F1E8]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--primary)]/60 hover:text-[var(--text-heading)]"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="font-heading text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+            <h1 className="font-heading text-2xl font-bold text-[var(--text-heading)] sm:text-3xl">
               Checkout & Reservation
             </h1>
-            <p className="text-xs text-[#A7A5A1]">
+            <p className="text-[13px] text-[var(--text-muted)]">
               Bukhara, Uzbekistan • Prices calculated in Uzbekistani Som (UZS).
             </p>
           </div>
@@ -164,16 +164,16 @@ export const CheckoutPage: React.FC = () => {
       </div>
 
       {bookingError && (
-        <div className="mb-6 flex items-center gap-2 rounded-xl border border-[#701C35] bg-[#701C35]/30 px-4 py-3 text-xs text-[#F5F1E8]">
-          <AlertCircle className="h-4 w-4 shrink-0 text-[#D6B46A]" />
+        <div className="mb-6 flex items-center gap-2 rounded-xl border border-[var(--primary-hover)] bg-[var(--primary-hover)]/30 px-4 py-3 text-[13px] text-[var(--text-heading)]">
+          <AlertCircle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
           <span>{bookingError}</span>
         </div>
       )}
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <div className="flex gap-5 rounded-2xl border border-[#343238] bg-[#202026] p-5 shadow-cinematic">
-            <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-[#D6B46A]/30">
+          <div className="flex gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-cinematic">
+            <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--primary)]/30">
               <MoviePosterImage movie={movie} />
             </div>
             <div className="min-w-0 flex-1">
@@ -181,9 +181,9 @@ export const CheckoutPage: React.FC = () => {
                 <Badge variant="gold">{showtime.format}</Badge>
                 <Badge variant="outline">Bukhara, Uzbekistan</Badge>
               </div>
-              <h2 className="font-movie mt-2 text-xl font-bold text-[#F5F1E8]">{movie.title}</h2>
-              <p className="mt-1 text-xs text-[#E8D5A3]">{theatre.name}</p>
-              <p className="text-xs text-[#A7A5A1]">
+              <h2 className="font-movie mt-2 text-xl font-bold text-[var(--text-heading)]">{movie.title}</h2>
+              <p className="mt-1 text-[13px] font-semibold text-[var(--text-heading)]">{theatre.name}</p>
+              <p className="text-[13px] text-[var(--text-muted)]">
                 {screen.name} • {formatDateLabel(showtime.date)} • {showtime.time}
               </p>
 
@@ -191,7 +191,7 @@ export const CheckoutPage: React.FC = () => {
                 {bookingDraft.seats.map((s) => (
                   <span
                     key={s.id}
-                    className="rounded-lg border border-[#10B981]/50 bg-[#1B4D3E]/60 px-2.5 py-1 text-xs font-semibold text-[#D1FAE5]"
+                    className="rounded-lg border border-[var(--primary)]/35 bg-[var(--primary-soft)] px-2.5 py-1 text-[13px] font-semibold text-[var(--primary)]"
                   >
                     {s.id} ({formatSeatCategory(s.category)})
                   </span>
@@ -200,11 +200,11 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
-            <h3 className="font-heading text-xl font-bold text-[#F5F1E8]">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <h3 className="font-heading text-xl font-bold text-[var(--text-heading)]">
               Select Payment Method
             </h3>
-            <p className="mt-1 text-xs text-[#A7A5A1]">
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">
               Simulated Uzbekistan payment adapter. Raw card numbers are never stored.
             </p>
 
@@ -218,18 +218,18 @@ export const CheckoutPage: React.FC = () => {
                     onClick={() => setPaymentMethod(opt.id)}
                     className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                       active
-                        ? 'border-[#D6B46A] bg-[#D6B46A]/10'
-                        : 'border-[#343238] bg-[#202026] hover:border-[#D6B46A]/45'
+                        ? 'border-[var(--primary)] bg-[var(--primary)]/10'
+                        : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/45'
                     }`}
                   >
                     <opt.icon
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        active ? 'text-[#D6B46A]' : 'text-[#A7A5A1]'
+                        active ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'
                       }`}
                     />
                     <div>
-                      <p className="text-xs font-semibold text-[#F5F1E8]">{opt.label}</p>
-                      <p className="mt-0.5 text-[11px] text-[#A7A5A1]">{opt.subtitle}</p>
+                      <p className="text-[13px] font-semibold text-[var(--text-heading)]">{opt.label}</p>
+                      <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">{opt.subtitle}</p>
                     </div>
                   </button>
                 );
@@ -237,15 +237,15 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {(paymentMethod === 'payme' || paymentMethod === 'click') && (
-              <div className="mt-4 rounded-xl border border-[#343238] bg-[#202026] p-3.5">
-                <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
+              <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
+                <label className="mb-1.5 block text-[13px] font-medium text-[var(--primary)]">
                   Mobile Phone for {paymentMethod.toUpperCase()} (Demo)
                 </label>
                 <input
                   type="text"
                   value={walletPhone}
                   onChange={(e) => setWalletPhone(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#343238] bg-[#151519] px-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
             )}
@@ -253,12 +253,12 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6 shadow-cinematic">
-            <h3 className="font-heading text-xl font-bold text-[#F5F1E8]">Booking Summary</h3>
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-cinematic">
+            <h3 className="font-heading text-xl font-bold text-[var(--text-heading)]">Booking Summary</h3>
 
             <form onSubmit={handleApplyCoupon} className="mt-5">
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs text-[#A7A5A1]">
-                <BadgePercent className="h-3.5 w-3.5 text-[#D6B46A]" /> Privilege Code
+              <label className="mb-1.5 flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+                <BadgePercent className="h-3.5 w-3.5 text-[var(--primary)]" /> Privilege Code
               </label>
               <div className="flex gap-2">
                 <input
@@ -266,7 +266,7 @@ export const CheckoutPage: React.FC = () => {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="Try BESTVIEW20 or BUKHARA15"
-                  className="h-10 flex-1 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs uppercase text-[#F5F1E8] placeholder:normal-case placeholder:text-[#A7A5A1]/60 focus:border-[#D6B46A] focus:outline-none"
+                  className="h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] uppercase text-[var(--text-heading)] placeholder:normal-case placeholder:text-[var(--text-muted)]/60 focus:border-[var(--primary)] focus:outline-none"
                 />
                 <Button type="submit" size="sm" variant="secondary">
                   Apply
@@ -274,8 +274,8 @@ export const CheckoutPage: React.FC = () => {
               </div>
               {couponMsg && (
                 <p
-                  className={`mt-2 flex items-center gap-1.5 text-xs ${
-                    couponMsg.type === 'ok' ? 'text-[#79A88A]' : 'text-[#E8A5B5]'
+                  className={`mt-2 flex items-center gap-1.5 text-[13px] ${
+                    couponMsg.type === 'ok' ? 'text-[var(--success)]' : 'text-[var(--primary-hover)]'
                   }`}
                 >
                   {couponMsg.type === 'ok' ? (
@@ -292,7 +292,7 @@ export const CheckoutPage: React.FC = () => {
                     key={c}
                     type="button"
                     onClick={() => setCouponInput(c)}
-                    className="rounded-md border border-[#343238] bg-[#202026] px-2 py-0.5 font-mono text-[10px] text-[#E8D5A3] hover:border-[#D6B46A]"
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[13px] text-[var(--primary)] hover:border-[var(--primary)]"
                   >
                     {c}
                   </button>
@@ -300,31 +300,31 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </form>
 
-            <dl className="mt-6 space-y-3 border-t border-[#343238] pt-4 text-sm">
+            <dl className="mt-6 space-y-3 border-t border-[var(--border)] pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-[#A7A5A1]">
+                <dt className="text-[var(--text-muted)]">
                   Tickets ({bookingDraft.seats.length}{' '}
                   {bookingDraft.seats.length === 1 ? 'seat' : 'seats'})
                 </dt>
-                <dd className="text-[#F5F1E8]">{formatCurrency(subtotal)}</dd>
+                <dd className="text-[var(--text-heading)]">{formatCurrency(subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#A7A5A1]">Service Fee</dt>
-                <dd className="text-[#F5F1E8]">{formatCurrency(convenienceFee)}</dd>
+                <dt className="text-[var(--text-muted)]">Service Fee</dt>
+                <dd className="text-[var(--text-heading)]">{formatCurrency(convenienceFee)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#A7A5A1]">Tax</dt>
-                <dd className="text-[#F5F1E8]">{formatCurrency(taxes)}</dd>
+                <dt className="text-[var(--text-muted)]">Tax</dt>
+                <dd className="text-[var(--text-heading)]">{formatCurrency(taxes)}</dd>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#79A88A]">
+                <div className="flex justify-between text-[var(--success)]">
                   <dt>Privilege Discount ({appliedCoupon?.code})</dt>
                   <dd>-{formatCurrency(discount)}</dd>
                 </div>
               )}
-              <div className="flex justify-between border-t border-[#343238] pt-3 text-base font-bold">
-                <dt className="text-[#F5F1E8]">Total Payable</dt>
-                <dd className="font-movie text-xl text-[#D6B46A]">
+              <div className="flex justify-between border-t border-[var(--border)] pt-3 text-base font-bold">
+                <dt className="text-[var(--text-heading)]">Total Payable</dt>
+                <dd className="font-movie text-xl text-[var(--primary)]">
                   {formatCurrency(finalAmount)}
                 </dd>
               </div>
