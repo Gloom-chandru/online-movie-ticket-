@@ -15,28 +15,28 @@ export const MetricBarChart: React.FC<{
   const max = Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
+    <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
       <div className="mb-4">
-        <h3 className="font-display text-base font-bold text-white">{title}</h3>
-        {subtitle && <p className="text-xs text-[#A1A1AA]">{subtitle}</p>}
+        <h3 className="font-heading text-lg font-bold text-[#F5F1E8]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#A7A5A1]">{subtitle}</p>}
       </div>
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {items.map((item) => {
           const pct = Math.max(6, Math.round((item.value / max) * 100));
           return (
-            <div key={item.label} className="space-y-1">
+            <div key={item.label} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="truncate pr-2 text-[#D4D4D8]">{item.label}</span>
-                <span className="shrink-0 font-semibold text-white">
+                <span className="truncate pr-2 text-[#F5F1E8]">{item.label}</span>
+                <span className="shrink-0 font-semibold text-[#E8D5A3]">
                   {item.displayValue ?? item.value}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#111114]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#151519]">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${pct}%`,
-                    backgroundColor: item.color ?? '#E11D48',
+                    backgroundColor: item.color ?? '#D6B46A',
                   }}
                 />
               </div>
@@ -53,28 +53,28 @@ export const TrendSparkColumns: React.FC<{
   subtitle?: string;
   points: { label: string; value: number }[];
   accentHex?: string;
-}> = ({ title, subtitle, points, accentHex = '#F59E0B' }) => {
+}> = ({ title, subtitle, points, accentHex = '#D6B46A' }) => {
   const max = Math.max(1, ...points.map((p) => p.value));
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
+    <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
       <div className="mb-5">
-        <h3 className="font-display text-base font-bold text-white">{title}</h3>
-        {subtitle && <p className="text-xs text-[#A1A1AA]">{subtitle}</p>}
+        <h3 className="font-heading text-lg font-bold text-[#F5F1E8]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#A7A5A1]">{subtitle}</p>}
       </div>
       <div className="flex h-40 items-end justify-between gap-2 pt-4">
         {points.map((pt) => {
           const heightPct = Math.max(10, Math.round((pt.value / max) * 100));
           return (
             <div key={pt.label} className="flex flex-1 flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold text-[#D4D4D8]">{pt.value}</span>
-              <div className="flex h-28 w-full items-end rounded-lg bg-[#111114] p-1">
+              <span className="text-[10px] font-semibold text-[#E8D5A3]">{pt.value}</span>
+              <div className="flex h-28 w-full items-end rounded-lg border border-[#343238] bg-[#151519] p-1">
                 <div
                   className="w-full rounded-md transition-all duration-500"
                   style={{ height: `${heightPct}%`, backgroundColor: accentHex }}
                 />
               </div>
-              <span className="text-[10px] text-[#71717A]">{pt.label}</span>
+              <span className="text-[10px] text-[#A7A5A1]">{pt.label}</span>
             </div>
           );
         })}

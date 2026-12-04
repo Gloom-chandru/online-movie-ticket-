@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0%" stop-color="#050B14"/>
-      <stop offset="55%" stop-color="#0B1B2E"/>
-      <stop offset="100%" stop-color="#050507"/>
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="55%" stop-color="#181820"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
     <radialGradient id="glow1" cx="50%" cy="40%" r="55%">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="55%" stop-color="#22D3EE"/>
+      <stop offset="0%" stop-color="#D6B46A"/>
+      <stop offset="55%" stop-color="#E8D5A3"/>
       <stop offset="100%" stop-color="transparent"/>
     </radialGradient>
     <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="transparent"/>
-      <stop offset="100%" stop-color="#050507" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.97"/>
     </linearGradient>
   </defs>
   <rect width="600" height="900" fill="url(#bg)"/>
-  <circle cx="300" cy="340" r="260" fill="url(#glow1)" opacity="0.24"/>
+  <circle cx="300" cy="340" r="260" fill="url(#glow1)" opacity="0.22"/>
   
-        <circle cx="300" cy="387" r="168.00000000000003" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="10 6" opacity="0.7"/>
-        <circle cx="300" cy="387" r="126" fill="none" stroke="#3B82F6" stroke-width="2.5" opacity="0.85"/>
-        <circle cx="300" cy="387" r="72" fill="#22D3EE" opacity="0.25"/>
+        <circle cx="300" cy="378" r="162" fill="none" stroke="#D6B46A" stroke-width="1.8" stroke-dasharray="10 6" opacity="0.7"/>
+        <circle cx="300" cy="378" r="120" fill="none" stroke="#E8D5A3" stroke-width="2" opacity="0.8"/>
+        <circle cx="300" cy="378" r="66" fill="#D6B46A" opacity="0.18"/>
       
   <rect y="480" width="600" height="420" fill="url(#fadeBottom)"/>
-  <rect x="28" y="28" width="544" height="844" rx="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
-  <text x="300" y="76" text-anchor="middle" fill="#3B82F6" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="5">CINEBOOK ORIGINAL SELECTION</text>
-  <text x="300" y="710" text-anchor="middle" fill="#A1A1AA" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="4">TIME IS THE LAST FRONTIER</text>
-  <text x="300" y="768" text-anchor="middle" fill="#FAFAFA" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="2">CHRONOS DRIFT</text>
-  <line x1="210" y1="794" x2="390" y2="794" stroke="#22D3EE" stroke-width="2.5"/>
-  <text x="300" y="832" text-anchor="middle" fill="#D4D4D8" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" letter-spacing="3">A FILM BY ELENA VANCE</text>
+  <rect x="28" y="28" width="544" height="844" rx="18" fill="none" stroke="rgba(214,180,106,0.22)" stroke-width="1.2"/>
+  <text x="300" y="76" text-anchor="middle" fill="#D6B46A" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="5">CINEBOOK PREMIERE</text>
+  <text x="300" y="708" text-anchor="middle" fill="#A7A5A1" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="4">TIME IS THE LAST FRONTIER</text>
+  <text x="300" y="766" text-anchor="middle" fill="#F5F1E8" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="2">CHRONOS DRIFT</text>
+  <line x1="210" y1="794" x2="390" y2="794" stroke="#D6B46A" stroke-width="2"/>
+  <text x="300" y="832" text-anchor="middle" fill="#E8D5A3" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" letter-spacing="3">A FILM BY ELENA VANCE</text>
 </svg>

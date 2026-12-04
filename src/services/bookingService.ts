@@ -10,7 +10,7 @@ import { BookedSeatSummary, Booking, Coupon, PaymentMethod } from '@/types';
  * Replace with transactional PostgreSQL + Prisma booking endpoints.
  */
 
-const STORAGE_BOOKINGS_KEY = 'cinebook_bookings_v1';
+const STORAGE_BOOKINGS_KEY = 'cinebook_bookings_v2';
 const STORAGE_COUPONS_KEY = 'cinebook_coupons_v1';
 
 function getInitializedBookings(): Booking[] {
@@ -94,7 +94,7 @@ export const bookingService = {
     showtimeId: string;
     movieId: string;
     movieTitle: string;
-    moviePoster: string;
+    moviePoster: string | null;
     theatreId: string;
     theatreName: string;
     screenName: string;

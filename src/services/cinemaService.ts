@@ -1,25 +1,25 @@
 import { MOCK_CITIES } from '@/data/mockCities';
-import { MOCK_MOVIES } from '@/data/mockMovies';
-import { generateInitialShowtimes, MOCK_THEATRES } from '@/data/mockTheatres';
+import { generateCityScopedShowtimes, MOCK_THEATRES } from '@/data/mockTheatres';
+import { REAL_MOVIES_CATALOG } from '@/data/realMoviesCatalog';
 import { readStorage, writeStorage } from '@/services/storage';
 import { City, Movie, Screen, SeatCategory, Showtime, Theatre } from '@/types';
 
 /**
- * Cinema Service Layer (Mock implementation)
- * -----------------------------------------
- * Replace these functions with REST/GraphQL calls to Node.js + Express + Prisma API
- * and Socket.IO subscriptions for live seat occupancy updates.
+ * Cinema Service Layer
+ * --------------------
+ * Keeps real movie metadata cleanly separated from theatre/showtime inventory.
+ * Uses v3 storage keys to reflect the verified real movie catalog & 10-city theatre map.
  */
 
-const STORAGE_MOVIES_KEY = 'cinebook_movies_v2';
-const STORAGE_THEATRES_KEY = 'cinebook_theatres_v1';
-const STORAGE_SHOWTIMES_KEY = 'cinebook_showtimes_v1';
+const STORAGE_MOVIES_KEY = 'cinebook_movies_v3';
+const STORAGE_THEATRES_KEY = 'cinebook_theatres_v3';
+const STORAGE_SHOWTIMES_KEY = 'cinebook_showtimes_v3';
 
 function getInitializedMovies(): Movie[] {
   const cached = readStorage<Movie[] | null>(STORAGE_MOVIES_KEY, null);
   if (cached && cached.length > 0) return cached;
-  writeStorage(STORAGE_MOVIES_KEY, MOCK_MOVIES);
-  return MOCK_MOVIES;
+  writeStorage(STORAGE_MOVIES_KEY, REAL_MOVIES_CATALOG);
+  return REAL_MOVIES_CATALOG;
 }
 
 function getInitializedTheatres(): Theatre[] {
@@ -32,12 +32,10 @@ function getInitializedTheatres(): Theatre[] {
 function getInitializedShowtimes(): Showtime[] {
   const cached = readStorage<Showtime[] | null>(STORAGE_SHOWTIMES_KEY, null);
   const todayStr = new Date().toISOString().slice(0, 10);
-  // Regenerate showtimes if none cached or if cached dates are stale
   if (cached && cached.length > 0 && cached.some((s) => s.date === todayStr)) {
     return cached;
   }
-  const movies = getInitializedMovies().filter((m) => m.status === 'now_showing');
-  const fresh = generateInitialShowtimes(movies.map((m) => m.id));
+  const fresh = generateCityScopedShowtimes(getInitializedMovies());
   writeStorage(STORAGE_SHOWTIMES_KEY, fresh);
   return fresh;
 }
@@ -49,6 +47,14 @@ export const cinemaService = {
 
   getMovies(): Movie[] {
     return getInitializedMovies();
+  },
+
+  mergeLiveMovies(liveMovies: Movie[]): Movie[] {
+    if (liveMovies.length === 0) return getInitializedMovies();
+    const base = getInitializedMovies();
+    const seenTitles = new Set(base.map((m) => m.title.toLowerCase()));
+    const extras = liveMovies.filter((lm) => !seenTitles.has(lm.title.toLowerCase()));
+    return [...base, ...extras];
   },
 
   getMovieById(id: string): Movie | undefined {
@@ -154,16 +160,6 @@ export const cinemaService = {
   createShowtime(showtime: Showtime): Showtime[] {
     const list = getInitializedShowtimes();
     const updated = [showtime, ...list];
-    writeStorage(STORAGE_SHOWTIMES_KEY, updated);
-    return updated;
-  },
-
-  updateShowtimePrices(
-    showtimeId: string,
-    prices: Record<SeatCategory, number>
-  ): Showtime[] {
-    const list = getInitializedShowtimes();
-    const updated = list.map((s) => (s.id === showtimeId ? { ...s, prices } : s));
     writeStorage(STORAGE_SHOWTIMES_KEY, updated);
     return updated;
   },

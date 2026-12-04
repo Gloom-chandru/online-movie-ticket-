@@ -59,7 +59,6 @@ export const SmartSeatFinderPage: React.FC = () => {
     return ids;
   }, [recommendations]);
 
-  // Initialize comparison defaults & initial 3D focus seat from Best Overall recommendation
   useEffect(() => {
     if (seats.length === 0) return;
     const available = seats.filter((s) => s.state === 'available');
@@ -69,9 +68,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       recommendations[1]?.seats[0] ??
       available[Math.min(10, available.length - 1)];
 
-    if (bestOverall && !focusedSeatId) {
-      setFocusedSeatId(bestOverall.id);
-    }
+    if (bestOverall && !focusedSeatId) setFocusedSeatId(bestOverall.id);
     if (bestOverall && !compareA) setCompareA(bestOverall.id);
     if (altRec && !compareB) setCompareB(altRec.id);
   }, [seats, recommendations, focusedSeatId, compareA, compareB]);
@@ -82,7 +79,7 @@ export const SmartSeatFinderPage: React.FC = () => {
         <EmptyState
           icon={<Film className="h-6 w-6" />}
           title="Showtime unavailable"
-          description="This showtime could not be found. Please choose another theatre or date."
+          description="This screening could not be found. Please choose another theatre or date."
           action={
             <Link to="/movies">
               <Button>Browse Movies</Button>
@@ -114,11 +111,9 @@ export const SmartSeatFinderPage: React.FC = () => {
     if (seat.state !== 'available') return;
     setLimitNotice(null);
     setSelectedSeatIds((prev) => {
-      if (prev.includes(seat.id)) {
-        return prev.filter((sid) => sid !== seat.id);
-      }
+      if (prev.includes(seat.id)) return prev.filter((sid) => sid !== seat.id);
       if (prev.length >= MAX_SELECTABLE_SEATS) {
-        setLimitNotice(`Maximum ${MAX_SELECTABLE_SEATS} seats allowed per booking.`);
+        setLimitNotice(`Maximum ${MAX_SELECTABLE_SEATS} seats allowed per reservation.`);
         return prev;
       }
       return [...prev, seat.id];
@@ -148,46 +143,49 @@ export const SmartSeatFinderPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 pb-28 sm:px-6 lg:px-8">
       {/* Top Show Context Bar */}
-      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#111114] p-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#343238] bg-[#151519] p-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
           <Link
             to={`/movies/${movie.id}/theatres`}
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#18181F] text-[#A1A1AA] hover:text-white"
+            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#343238] bg-[#202026] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#F5F1E8]"
             aria-label="Back to showtimes"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-lg font-bold text-white sm:text-xl">
+              <h1 className="font-movie text-lg font-bold text-[#F5F1E8] sm:text-xl">
                 {movie.title}
               </h1>
-              <Badge variant="primary">{showtime.format}</Badge>
+              <Badge variant="burgundy">{showtime.format}</Badge>
               <Badge variant="outline">{showtime.language}</Badge>
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A1A1AA]">
-              <span className="inline-flex items-center gap-1 text-white">
-                <MapPin className="h-3.5 w-3.5 text-[#E11D48]" />
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A7A5A1]">
+              <span className="inline-flex items-center gap-1 text-[#F5F1E8]">
+                <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
                 {theatre.name}
               </span>
               <span>•</span>
               <span>{screen.name}</span>
               <span>•</span>
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-[#F59E0B]" />
-                {formatDateLabel(showtime.date)} at <strong className="text-white">{showtime.time}</strong>
+                <Calendar className="h-3.5 w-3.5 text-[#D6B46A]" />
+                {formatDateLabel(showtime.date)} at{' '}
+                <strong className="text-[#E8D5A3]">{showtime.time}</strong>
               </span>
             </p>
           </div>
         </div>
 
-        {/* View Mode Toggle: [2D MAP] [3D VIEW] [SPLIT VIEW] */}
-        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#18181F] p-1">
+        {/* View Mode Toggle */}
+        <div className="flex items-center gap-1 rounded-xl border border-[#343238] bg-[#202026] p-1">
           <button
             type="button"
             onClick={() => setViewMode('2d')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === '2d' ? 'bg-[#E11D48] text-white' : 'text-[#A1A1AA] hover:text-white'
+              viewMode === '2d'
+                ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                : 'text-[#A7A5A1] hover:text-[#F5F1E8]'
             }`}
           >
             <Grid2X2 className="h-3.5 w-3.5" /> 2D MAP
@@ -196,7 +194,9 @@ export const SmartSeatFinderPage: React.FC = () => {
             type="button"
             onClick={() => setViewMode('3d')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === '3d' ? 'bg-[#E11D48] text-white' : 'text-[#A1A1AA] hover:text-white'
+              viewMode === '3d'
+                ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                : 'text-[#A7A5A1] hover:text-[#F5F1E8]'
             }`}
           >
             <Eye className="h-3.5 w-3.5" /> 3D VIEW
@@ -205,7 +205,9 @@ export const SmartSeatFinderPage: React.FC = () => {
             type="button"
             onClick={() => setViewMode('split')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === 'split' ? 'bg-[#E11D48] text-white' : 'text-[#A1A1AA] hover:text-white'
+              viewMode === 'split'
+                ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                : 'text-[#A7A5A1] hover:text-[#F5F1E8]'
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" /> SPLIT VIEW
@@ -213,7 +215,7 @@ export const SmartSeatFinderPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Smart Seat Finder Recommendations */}
+      {/* Recommendations */}
       <div className="mb-6">
         <SmartSeatPanel
           groupSize={groupSize}
@@ -231,17 +233,13 @@ export const SmartSeatFinderPage: React.FC = () => {
       </div>
 
       {limitNotice && (
-        <div className="mb-4 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-2.5 text-xs font-medium text-[#FBBF24]">
+        <div className="mb-4 rounded-xl border border-[#D6B46A]/50 bg-[#D6B46A]/10 px-4 py-2.5 text-xs font-medium text-[#E8D5A3]">
           {limitNotice}
         </div>
       )}
 
-      {/* Main Split Area: Left = 2D Seat Map, Right = 3D Cinema Seat Preview */}
-      <div
-        className={`grid gap-6 ${
-          viewMode === 'split' ? 'lg:grid-cols-12' : 'grid-cols-1'
-        }`}
-      >
+      {/* Split 2D / 3D Canvas */}
+      <div className={`grid gap-6 ${viewMode === 'split' ? 'lg:grid-cols-12' : 'grid-cols-1'}`}>
         {(viewMode === 'split' || viewMode === '2d') && (
           <div className={viewMode === 'split' ? 'lg:col-span-6' : ''}>
             <SeatMap2D
@@ -276,7 +274,7 @@ export const SmartSeatFinderPage: React.FC = () => {
         )}
       </div>
 
-      {/* Seat Comparison Module */}
+      {/* Seat Comparison */}
       <div className="mt-6">
         <SeatComparisonPanel
           seats={seats}
@@ -295,31 +293,33 @@ export const SmartSeatFinderPage: React.FC = () => {
       </div>
 
       {/* Sticky Bottom Booking Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/10 bg-[#111114]/95 px-4 py-3 backdrop-blur-xl">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#343238] bg-[#151519]/95 px-4 py-3.5 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 sm:px-2">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E11D48]/15 text-[#E11D48]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D6B46A]/40 bg-[#202026] text-[#D6B46A]">
               <Ticket className="h-5 w-5" />
             </div>
             <div>
               {selectedSeats.length === 0 ? (
                 <>
-                  <p className="text-sm font-semibold text-white">No seats selected yet</p>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Pick seats on the 2D/3D map or apply a Smart Recommendation above
+                  <p className="text-sm font-semibold text-[#F5F1E8]">No seats selected yet</p>
+                  <p className="text-xs text-[#A7A5A1]">
+                    Select seats on the 2D/3D map or apply a Smart Recommendation above
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-[#F5F1E8]">
                     {selectedSeats.length} {selectedSeats.length === 1 ? 'Seat' : 'Seats'}:{' '}
-                    <span className="text-[#F59E0B]">
+                    <span className="text-[#D6B46A]">
                       {selectedSeats.map((s) => s.id).join(', ')}
                     </span>
                   </p>
-                  <p className="text-xs text-[#A1A1AA]">
+                  <p className="text-xs text-[#A7A5A1]">
                     Ticket Subtotal:{' '}
-                    <span className="font-semibold text-[#22C55E]">{formatCurrency(subtotal)}</span>
+                    <span className="font-semibold text-[#79A88A]">
+                      {formatCurrency(subtotal)}
+                    </span>
                   </p>
                 </>
               )}
@@ -329,11 +329,11 @@ export const SmartSeatFinderPage: React.FC = () => {
           <div className="flex items-center gap-2">
             {selectedSeats.length === 0 && recommendations[0] && (
               <Button
-                variant="gold"
+                variant="secondary"
                 size="md"
                 onClick={() => handleApplyRecommendation(recommendations[0])}
               >
-                <Sparkles className="h-4 w-4" /> Auto-Pick Best Seats (
+                <Sparkles className="h-4 w-4 text-[#D6B46A]" /> Auto-Pick Best Seats (
                 {recommendations[0].seats.map((s) => s.id).join(', ')})
               </Button>
             )}

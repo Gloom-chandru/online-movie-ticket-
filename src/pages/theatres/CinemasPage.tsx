@@ -19,11 +19,13 @@ export const CinemasPage: React.FC = () => {
   const movies = useMemo(() => cinemaService.getMovies(), [dataVersion]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-3xl font-bold text-white">Partner Cinemas</h1>
-          <p className="mt-1 text-sm text-[#A1A1AA]">
+          <h1 className="font-heading text-3xl font-bold text-[#F5F1E8] sm:text-4xl">
+            Partner Cinemas
+          </h1>
+          <p className="mt-1.5 text-sm text-[#A7A5A1]">
             Explore IMAX Laser, Dolby Atmos, and 4DX auditoriums with interactive 3D seat previews.
           </p>
         </div>
@@ -54,18 +56,20 @@ export const CinemasPage: React.FC = () => {
           return (
             <div
               key={theatre.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#18181F] p-6"
+              className="flex flex-col justify-between rounded-2xl border border-[#343238] bg-[#202026] p-6 transition hover:border-[#D6B46A]/45"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <Badge variant="outline" className="mb-2">
+                    <Badge variant="gold" className="mb-2.5">
                       <Building2 className="h-3 w-3" /> {cityName} • {theatre.screens.length}{' '}
                       {theatre.screens.length === 1 ? 'Screen' : 'Screens'}
                     </Badge>
-                    <h2 className="font-display text-xl font-bold text-white">{theatre.name}</h2>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                      <MapPin className="h-3.5 w-3.5 text-[#E11D48]" />
+                    <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
+                      {theatre.name}
+                    </h2>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#A7A5A1]">
+                      <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
                       {theatre.address} ({theatre.distanceKm} km)
                     </p>
                   </div>
@@ -75,7 +79,7 @@ export const CinemasPage: React.FC = () => {
                   {theatre.facilities.map((f) => (
                     <span
                       key={f}
-                      className="rounded-lg bg-[#111114] px-2.5 py-1 text-[11px] text-[#D4D4D8]"
+                      className="rounded-lg border border-[#343238] bg-[#151519] px-2.5 py-1 text-[11px] text-[#E8D5A3]"
                     >
                       {f}
                     </span>
@@ -83,9 +87,9 @@ export const CinemasPage: React.FC = () => {
                 </div>
 
                 {shows.length > 0 && (
-                  <div className="mt-5 border-t border-white/10 pt-4">
-                    <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                      Upcoming Shows
+                  <div className="mt-5 border-t border-[#343238] pt-4">
+                    <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A7A5A1]">
+                      Upcoming Screenings
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {shows.map((sh) => {
@@ -94,17 +98,17 @@ export const CinemasPage: React.FC = () => {
                           <Link
                             key={sh.id}
                             to={`/shows/${sh.id}/seats`}
-                            className="flex items-center justify-between rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs transition hover:border-[#E11D48]/50"
+                            className="flex items-center justify-between rounded-xl border border-[#343238] bg-[#151519] px-3 py-2.5 text-xs transition hover:border-[#D6B46A]/60"
                           >
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-white">
+                              <p className="font-movie truncate font-semibold text-[#F5F1E8]">
                                 {mv?.title ?? 'Feature Film'}
                               </p>
-                              <p className="text-[11px] text-[#A1A1AA]">
+                              <p className="text-[11px] text-[#A7A5A1]">
                                 {sh.time} • {sh.format}
                               </p>
                             </div>
-                            <span className="ml-2 shrink-0 font-semibold text-[#22C55E]">
+                            <span className="ml-2 shrink-0 font-semibold text-[#79A88A]">
                               {formatCurrency(sh.prices.silver)}
                             </span>
                           </Link>
@@ -115,20 +119,20 @@ export const CinemasPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-[#343238] pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedCityId(theatre.cityId);
                     setShowAllCities(false);
                   }}
-                  className="text-xs font-medium text-[#A1A1AA] hover:text-white"
+                  className="text-xs font-medium text-[#A7A5A1] transition hover:text-[#F5F1E8]"
                 >
                   Set {cityName} as active city
                 </button>
                 {shows[0] && (
                   <Link to={`/shows/${shows[0].id}/seats`}>
-                    <Button size="sm" variant="gold">
+                    <Button size="sm">
                       <Sparkles className="h-3.5 w-3.5" /> Inspect 3D Auditorium
                     </Button>
                   </Link>

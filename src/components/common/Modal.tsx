@@ -39,20 +39,20 @@ export const Modal: React.FC<ModalProps> = ({
     >
       <div
         className={cn(
-          'relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#111114] shadow-cinematic',
+          'relative w-full overflow-hidden rounded-2xl border border-[#343238] bg-[#151519] shadow-cinematic',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || subtitle) && (
-          <div className="flex items-start justify-between border-b border-white/10 px-6 py-4">
+          <div className="flex items-start justify-between border-b border-[#343238] px-6 py-4">
             <div>
-              {title && <h3 className="font-display text-lg font-semibold text-white">{title}</h3>}
-              {subtitle && <p className="mt-0.5 text-xs text-[#A1A1AA]">{subtitle}</p>}
+              {title && <h3 className="font-heading text-lg font-semibold text-[#F5F1E8]">{title}</h3>}
+              {subtitle && <p className="mt-0.5 text-xs text-[#A7A5A1]">{subtitle}</p>}
             </div>
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#A1A1AA] transition hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-[#A7A5A1] transition hover:bg-[#29292F] hover:text-[#F5F1E8]"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -62,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
         {!title && !subtitle && (
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 z-10 rounded-lg bg-black/60 p-1.5 text-[#A1A1AA] transition hover:bg-black/80 hover:text-white"
+            className="absolute right-4 top-4 z-10 rounded-lg bg-[#0B0B0D]/80 p-1.5 text-[#A7A5A1] transition hover:bg-[#202026] hover:text-[#F5F1E8]"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />

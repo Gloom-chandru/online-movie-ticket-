@@ -4,7 +4,13 @@ export type SeatCategory = 'silver' | 'gold' | 'premium' | 'recliner';
 
 export type SeatState = 'available' | 'selected' | 'occupied' | 'locked' | 'unavailable';
 
-export type MovieStatus = 'now_showing' | 'coming_soon';
+export type MovieStatus = 'now_showing' | 'upcoming' | 'streaming';
+
+export type StreamingAvailabilityType =
+  | 'subscription'
+  | 'rental'
+  | 'purchase'
+  | 'free_with_ads';
 
 export type ShowtimeStatus = 'available' | 'filling_fast' | 'sold_out';
 
@@ -27,7 +33,7 @@ export type PaymentMethod =
 export interface CastMember {
   name: string;
   role: string;
-  accentColor: string;
+  profileUrl?: string | null;
 }
 
 export interface MovieReview {
@@ -39,32 +45,58 @@ export interface MovieReview {
   verified: boolean;
 }
 
+export interface StreamingListing {
+  provider: string;
+  region: 'IN';
+  availabilityType: StreamingAvailabilityType;
+  officialUrl: string;
+  verifiedIN: boolean;
+  lastVerifiedAt: string;
+}
+
 export interface Movie {
   id: string;
+  tmdbId?: number;
   title: string;
+  originalTitle: string;
   tagline: string;
   synopsis: string;
+  industry: 'Indian' | 'International';
   genres: string[];
   language: string;
   availableLanguages: string[];
-  rating: number;
-  votesCount: string;
-  durationMinutes: number;
-  releaseDate: string;
-  certificate: 'U' | 'UA' | 'A';
+  dubbedLanguages: string[];
+  /** Verified rating when supplied by TMDB/IMDb; null when live API is unconfigured */
+  rating: number | null;
+  ratingSource?: 'TMDB' | 'IMDb';
+  votesCount: string | null;
+  durationMinutes: number | null;
+  /** ISO YYYY-MM-DD when officially confirmed; null means Release Date TBA */
+  releaseDate: string | null;
+  releaseDateConfirmed: boolean;
+  releaseYear: number | null;
+  certificate: string | null;
   status: MovieStatus;
+  isRerelease?: boolean;
   trending?: boolean;
   recommended?: boolean;
   formats: string[];
-  director: string;
+  director: string | null;
+  productionCompanies: string[];
   cast: CastMember[];
-  trailerDuration: string;
-  trailerHighlights: string[];
-  posterUrl: string;
-  backdropUrl: string;
+  trailerYoutubeKey: string | null;
+  trailerOfficialUrl: string | null;
+  posterUrl: string | null;
+  backdropUrl: string | null;
   accentHex: string;
   popularityScore: number;
+  /** Cities where valid theatrical inventory exists */
+  theatricalCities: string[];
+  streamingIN: StreamingListing[];
+  similarMovieIds: string[];
   reviews: MovieReview[];
+  lastUpdatedAt: string;
+  dataSource: 'TMDB_LIVE' | 'VERIFIED_REFERENCE';
 }
 
 export interface City {
@@ -126,15 +158,10 @@ export interface Seat {
   category: SeatCategory;
   price: number;
   state: SeatState;
-  /** Normalized horizontal offset from center: -1 (far left) to +1 (far right) */
   normalizedX: number;
-  /** Normalized depth from screen: 0 (front row) to 1 (back row) */
   normalizedZ: number;
-  /** Physical distance from screen in meters (representative auditorium model) */
   distanceMeters: number;
-  /** Viewing angle off screen center axis in degrees */
   viewingAngleDeg: number;
-  /** Lateral offset from screen center in meters */
   lateralOffsetMeters: number;
 }
 
@@ -194,7 +221,7 @@ export interface Booking {
   showtimeId: string;
   movieId: string;
   movieTitle: string;
-  moviePoster: string;
+  moviePoster: string | null;
   theatreId: string;
   theatreName: string;
   screenName: string;
@@ -224,4 +251,12 @@ export interface OfferItem {
   badge: string;
   validUntil: string;
   accentHex: string;
+}
+
+export interface MovieReminder {
+  movieId: string;
+  movieTitle: string;
+  releaseDate: string | null;
+  language: string;
+  createdAt: string;
 }

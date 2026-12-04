@@ -16,6 +16,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/Feedback';
+import { MoviePosterImage } from '@/components/movie/MovieArtwork';
 import { useApp } from '@/context/AppContext';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
@@ -140,19 +141,21 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
             to={`/shows/${showtime.id}/seats`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#18181F] text-[#A1A1AA] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#343238] bg-[#202026] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#F5F1E8]"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="font-display text-2xl font-bold text-white">Checkout & Payment</h1>
-            <p className="text-xs text-[#A1A1AA]">
-              Review your seats and complete your simulated test booking.
+            <h1 className="font-heading text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+              Checkout & Reservation
+            </h1>
+            <p className="text-xs text-[#A7A5A1]">
+              Review your curated seats and complete your simulated test booking.
             </p>
           </div>
         </div>
@@ -162,22 +165,20 @@ export const CheckoutPage: React.FC = () => {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left Panel: Ticket & Show Summary + Payment Methods */}
+        {/* Left Panel */}
         <div className="space-y-6 lg:col-span-7">
-          <div className="flex gap-4 rounded-2xl border border-white/10 bg-[#18181F] p-5">
-            <img
-              src={movie.posterUrl}
-              alt={movie.title}
-              className="h-32 w-24 shrink-0 rounded-xl object-cover"
-            />
+          <div className="flex gap-5 rounded-2xl border border-[#343238] bg-[#202026] p-5 shadow-cinematic">
+            <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-[#D6B46A]/30">
+              <MoviePosterImage movie={movie} />
+            </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="primary">{showtime.format}</Badge>
+                <Badge variant="burgundy">{showtime.format}</Badge>
                 <Badge variant="outline">{showtime.language}</Badge>
               </div>
-              <h2 className="mt-2 font-display text-xl font-bold text-white">{movie.title}</h2>
-              <p className="mt-1 text-xs text-[#D4D4D8]">{theatre.name}</p>
-              <p className="text-xs text-[#A1A1AA]">
+              <h2 className="font-movie mt-2 text-xl font-bold text-[#F5F1E8]">{movie.title}</h2>
+              <p className="mt-1 text-xs text-[#E8D5A3]">{theatre.name}</p>
+              <p className="text-xs text-[#A7A5A1]">
                 {screen.name} • {formatDateLabel(showtime.date)} • {showtime.time}
               </p>
 
@@ -185,7 +186,7 @@ export const CheckoutPage: React.FC = () => {
                 {bookingDraft.seats.map((s) => (
                   <span
                     key={s.id}
-                    className="rounded-lg border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-2.5 py-1 text-xs font-semibold text-white"
+                    className="rounded-lg border border-[#D6B46A]/50 bg-[#D6B46A]/15 px-2.5 py-1 text-xs font-semibold text-[#E8D5A3]"
                   >
                     {s.id} ({formatSeatCategory(s.category)})
                   </span>
@@ -195,13 +196,15 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           {/* Payment Methods */}
-          <div className="rounded-2xl border border-white/10 bg-[#111114] p-5">
-            <h3 className="font-display text-lg font-bold text-white">Select Payment Method</h3>
-            <p className="mt-1 text-xs text-[#A1A1AA]">
-              Razorpay-ready adapter. Raw card credentials are never collected or stored in frontend state.
+          <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
+            <h3 className="font-heading text-xl font-bold text-[#F5F1E8]">
+              Select Payment Method
+            </h3>
+            <p className="mt-1 text-xs text-[#A7A5A1]">
+              Minimal Razorpay-ready adapter. Raw card credentials are never collected or stored.
             </p>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {PAYMENT_OPTIONS.map((opt) => {
                 const active = paymentMethod === opt.id;
                 return (
@@ -211,18 +214,18 @@ export const CheckoutPage: React.FC = () => {
                     onClick={() => setPaymentMethod(opt.id)}
                     className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                       active
-                        ? 'border-[#E11D48] bg-[#E11D48]/10'
-                        : 'border-white/10 bg-[#18181F] hover:border-white/25'
+                        ? 'border-[#D6B46A] bg-[#D6B46A]/10'
+                        : 'border-[#343238] bg-[#202026] hover:border-[#D6B46A]/45'
                     }`}
                   >
                     <opt.icon
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        active ? 'text-[#E11D48]' : 'text-[#A1A1AA]'
+                        active ? 'text-[#D6B46A]' : 'text-[#A7A5A1]'
                       }`}
                     />
                     <div>
-                      <p className="text-xs font-semibold text-white">{opt.label}</p>
-                      <p className="mt-0.5 text-[11px] text-[#A1A1AA]">{opt.subtitle}</p>
+                      <p className="text-xs font-semibold text-[#F5F1E8]">{opt.label}</p>
+                      <p className="mt-0.5 text-[11px] text-[#A7A5A1]">{opt.subtitle}</p>
                     </div>
                   </button>
                 );
@@ -232,38 +235,38 @@ export const CheckoutPage: React.FC = () => {
             {(paymentMethod === 'upi' ||
               paymentMethod === 'gpay' ||
               paymentMethod === 'phonepe') && (
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#18181F] p-3.5">
-                <label className="mb-1.5 block text-xs font-medium text-[#D4D4D8]">
+              <div className="mt-4 rounded-xl border border-[#343238] bg-[#202026] p-3.5">
+                <label className="mb-1.5 block text-xs font-medium text-[#E8D5A3]">
                   UPI ID (Demo)
                 </label>
                 <input
                   type="text"
                   value={upiHandle}
                   onChange={(e) => setUpiHandle(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-white/10 bg-[#111114] px-3 text-xs text-white focus:border-[#E11D48] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#343238] bg-[#151519] px-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
                 />
               </div>
             )}
 
             {(paymentMethod === 'credit_card' || paymentMethod === 'debit_card') && (
-              <div className="mt-4 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 text-xs text-[#FDE68A]">
+              <div className="mt-4 rounded-xl border border-[#D6B46A]/35 bg-[#D6B46A]/10 p-3.5 text-xs text-[#E8D5A3]">
                 Hosted Razorpay tokenized card sheet will open in production. Clicking{' '}
-                <strong>Confirm Simulated Booking</strong> runs a safe test transaction without
-                collecting card numbers.
+                <strong>Pay Now</strong> runs a safe test transaction without collecting card
+                numbers.
               </div>
             )}
           </div>
         </div>
 
-        {/* Right Panel: Fare Breakdown + Coupon */}
+        {/* Right Panel: Summary */}
         <div className="lg:col-span-5">
-          <div className="rounded-2xl border border-white/10 bg-[#111114] p-6">
-            <h3 className="font-display text-lg font-bold text-white">Order Summary</h3>
+          <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6 shadow-cinematic">
+            <h3 className="font-heading text-xl font-bold text-[#F5F1E8]">Booking Summary</h3>
 
             {/* Coupon Box */}
-            <form onSubmit={handleApplyCoupon} className="mt-4">
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                <BadgePercent className="h-3.5 w-3.5 text-[#F59E0B]" /> Promo Code
+            <form onSubmit={handleApplyCoupon} className="mt-5">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs text-[#A7A5A1]">
+                <BadgePercent className="h-3.5 w-3.5 text-[#D6B46A]" /> Privilege Code
               </label>
               <div className="flex gap-2">
                 <input
@@ -271,7 +274,7 @@ export const CheckoutPage: React.FC = () => {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="Try BESTVIEW20 or CINE100"
-                  className="h-10 flex-1 rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs uppercase text-white placeholder:normal-case placeholder:text-[#71717A] focus:border-[#E11D48] focus:outline-none"
+                  className="h-10 flex-1 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs uppercase text-[#F5F1E8] placeholder:normal-case placeholder:text-[#A7A5A1]/60 focus:border-[#D6B46A] focus:outline-none"
                 />
                 <Button type="submit" size="sm" variant="secondary">
                   Apply
@@ -280,7 +283,7 @@ export const CheckoutPage: React.FC = () => {
               {couponMsg && (
                 <p
                   className={`mt-2 flex items-center gap-1.5 text-xs ${
-                    couponMsg.type === 'ok' ? 'text-[#22C55E]' : 'text-[#EF4444]'
+                    couponMsg.type === 'ok' ? 'text-[#79A88A]' : 'text-[#E8A5B5]'
                   }`}
                 >
                   {couponMsg.type === 'ok' ? (
@@ -291,13 +294,13 @@ export const CheckoutPage: React.FC = () => {
                   {couponMsg.text}
                 </p>
               )}
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {['BESTVIEW20', 'CINE100', 'IMAX25'].map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setCouponInput(c)}
-                    className="rounded-md border border-white/10 bg-[#18181F] px-2 py-0.5 font-mono text-[10px] text-[#D4D4D8] hover:border-[#F59E0B]"
+                    className="rounded-md border border-[#343238] bg-[#202026] px-2 py-0.5 font-mono text-[10px] text-[#E8D5A3] hover:border-[#D6B46A]"
                   >
                     {c}
                   </button>
@@ -306,31 +309,31 @@ export const CheckoutPage: React.FC = () => {
             </form>
 
             {/* Totals */}
-            <dl className="mt-6 space-y-3 border-t border-white/10 pt-4 text-sm">
+            <dl className="mt-6 space-y-3 border-t border-[#343238] pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-[#A1A1AA]">
+                <dt className="text-[#A7A5A1]">
                   Ticket Subtotal ({bookingDraft.seats.length}{' '}
                   {bookingDraft.seats.length === 1 ? 'seat' : 'seats'})
                 </dt>
-                <dd className="text-white">{formatCurrency(subtotal)}</dd>
+                <dd className="text-[#F5F1E8]">{formatCurrency(subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#A1A1AA]">Convenience Fee</dt>
-                <dd className="text-white">{formatCurrency(convenienceFee)}</dd>
+                <dt className="text-[#A7A5A1]">Concierge & Convenience Fee</dt>
+                <dd className="text-[#F5F1E8]">{formatCurrency(convenienceFee)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#A1A1AA]">GST & Booking Taxes</dt>
-                <dd className="text-white">{formatCurrency(taxes)}</dd>
+                <dt className="text-[#A7A5A1]">GST & Taxes</dt>
+                <dd className="text-[#F5F1E8]">{formatCurrency(taxes)}</dd>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#22C55E]">
-                  <dt>Coupon Discount ({appliedCoupon?.code})</dt>
+                <div className="flex justify-between text-[#79A88A]">
+                  <dt>Privilege Discount ({appliedCoupon?.code})</dt>
                   <dd>-{formatCurrency(discount)}</dd>
                 </div>
               )}
-              <div className="flex justify-between border-t border-white/10 pt-3 text-base font-bold">
-                <dt className="text-white">Total Payable</dt>
-                <dd className="font-display text-xl text-[#F59E0B]">
+              <div className="flex justify-between border-t border-[#343238] pt-3 text-base font-bold">
+                <dt className="text-[#F5F1E8]">Total Payable</dt>
+                <dd className="font-movie text-xl text-[#D6B46A]">
                   {formatCurrency(finalAmount)}
                 </dd>
               </div>
@@ -344,7 +347,7 @@ export const CheckoutPage: React.FC = () => {
             >
               {processing ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Processing Test Payment...
+                  <Loader2 className="h-4 w-4 animate-spin" /> Confirming Reservation...
                 </>
               ) : (
                 <>
@@ -353,7 +356,7 @@ export const CheckoutPage: React.FC = () => {
               )}
             </Button>
 
-            <p className="mt-3 text-center text-[11px] text-[#71717A]">
+            <p className="mt-3 text-center text-[11px] text-[#A7A5A1]/75">
               Simulated booking confirmation for frontend evaluation. No real charge occurs.
             </p>
           </div>

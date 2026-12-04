@@ -26,12 +26,6 @@ const SCREEN_Z = -4.8;
 
 function getSeat3DPosition(seat: Seat, screen: Screen): [number, number, number] {
   const centerCol = (screen.seatsPerRow + 1) / 2;
-  let aisleShift = 0;
-  screen.aisleAfterCols.forEach((aisleCol) => {
-    if (seat.col > aisleCol) aisleShift += 0.55;
-    else aisleShift -= 0.25;
-  });
-  // Keep symmetrical centering
   const totalAisleWidth = screen.aisleAfterCols.length * 0.55;
   const rawX = (seat.col - centerCol) * SEAT_PITCH_X;
   const passedAisles = screen.aisleAfterCols.filter((c) => seat.col > c).length;
@@ -49,42 +43,37 @@ function createScreenTexture(movie: Movie, screenFormat: string): THREE.CanvasTe
 
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 1024, 512);
-    grad.addColorStop(0, '#070913');
-    grad.addColorStop(0.5, '#190C1C');
-    grad.addColorStop(1, '#080B14');
+    grad.addColorStop(0, '#0B0B0D');
+    grad.addColorStop(0.5, '#1D1418');
+    grad.addColorStop(1, '#0B0B0D');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Radial cinematic glow
-    const rad = ctx.createRadialGradient(512, 230, 30, 512, 230, 380);
-    rad.addColorStop(0, movie.accentHex || '#E11D48');
-    rad.addColorStop(0.45, 'rgba(225, 29, 72, 0.28)');
-    rad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+    const rad = ctx.createRadialGradient(512, 235, 30, 512, 235, 390);
+    rad.addColorStop(0, 'rgba(214, 180, 106, 0.38)');
+    rad.addColorStop(0.5, 'rgba(112, 28, 53, 0.3)');
+    rad.addColorStop(1, 'rgba(11, 11, 13, 0)');
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Horizon ring
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(214, 180, 106, 0.65)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(512, 235, 290, 60, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(512, 235, 290, 58, -0.08, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Cinema format label
-    ctx.fillStyle = '#F59E0B';
-    ctx.font = 'bold 20px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#D6B46A';
+    ctx.font = '600 18px Inter, Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`CINEBOOK • ${screenFormat.toUpperCase()} PREVIEW`, 512, 165);
+    ctx.fillText(`CINEBOOK LUXURY • ${screenFormat.toUpperCase()}`, 512, 165);
 
-    // Movie Title
-    ctx.fillStyle = '#FAFAFA';
-    ctx.font = 'bold 58px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#F5F1E8';
+    ctx.font = 'bold 54px Inter, Arial, sans-serif';
     ctx.fillText(movie.title.toUpperCase(), 512, 252);
 
-    // Tagline
-    ctx.fillStyle = '#D4D4D8';
-    ctx.font = '24px Inter, Arial, sans-serif';
-    ctx.fillText(movie.tagline, 512, 308);
+    ctx.fillStyle = '#E8D5A3';
+    ctx.font = '22px Georgia, serif';
+    ctx.fillText(movie.tagline || `${movie.language} • ${movie.genres.join(' / ')}`, 512, 308);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -110,23 +99,19 @@ const CinemaScreenMesh: React.FC<{ movie: Movie; screen: Screen }> = ({ movie, s
 
   return (
     <group position={[0, screenCenterY, SCREEN_Z]}>
-      {/* Dark proscenium border */}
       <mesh position={[0, 0, -0.08]}>
         <boxGeometry args={[screenWidth + 0.9, screenHeight + 0.7, 0.14]} />
-        <meshStandardMaterial color="#0A0A0D" roughness={0.85} />
+        <meshStandardMaterial color="#151519" roughness={0.85} />
       </mesh>
-      {/* Illuminated cinema screen */}
       <mesh>
         <planeGeometry args={[screenWidth, screenHeight]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
-      {/* Stage floor apron below screen */}
       <mesh position={[0, -screenCenterY + 0.18, 0.9]}>
         <boxGeometry args={[screenWidth + 2, 0.36, 1.8]} />
-        <meshStandardMaterial color="#121218" roughness={0.8} />
+        <meshStandardMaterial color="#151519" roughness={0.85} />
       </mesh>
-      {/* Subtle screen bounce light */}
-      <pointLight position={[0, 0, 2.5]} intensity={1.8} distance={22} color={movie.accentHex} />
+      <pointLight position={[0, 0, 2.5]} intensity={1.7} distance={24} color="#D6B46A" />
     </group>
   );
 };
@@ -151,19 +136,18 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
   const [hovered, setHovered] = useState(false);
 
   const color = useMemo(() => {
-    if (isSelected) return '#3B82F6';
-    if (isFocused) return '#F59E0B';
-    if (seat.state === 'occupied') return '#3A3A44';
-    if (seat.state === 'locked' || seat.state === 'unavailable') return '#991B1B';
-    if (isRecommended) return '#F59E0B';
-    if (seat.category === 'recliner') return '#D97706';
-    if (seat.category === 'premium') return '#16A34A';
-    return '#22C55E';
+    if (isSelected) return '#D6B46A'; // Champagne Gold Selected
+    if (isFocused) return '#E8D5A3'; // Soft Champagne Focused
+    if (seat.state === 'occupied') return '#2F2F36'; // Gray Occupied
+    if (seat.state === 'locked' || seat.state === 'unavailable') return '#241B1E';
+    if (seat.category === 'recliner' || seat.category === 'premium') return '#701C35'; // Deep Burgundy Premium
+    if (isRecommended) return '#98BFA5';
+    return '#79A88A'; // Muted Green Available
   }, [isSelected, isFocused, seat.state, seat.category, isRecommended]);
 
   const isRecliner = seat.category === 'recliner';
   const width = isRecliner ? 0.68 : 0.56;
-  const emissiveIntensity = isSelected || isFocused || hovered ? 0.42 : isRecommended ? 0.18 : 0.04;
+  const emissiveIntensity = isSelected || isFocused || hovered ? 0.42 : isRecommended ? 0.14 : 0.04;
 
   return (
     <group
@@ -184,14 +168,14 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Seat cushion */}
+      {/* Seat Cushion */}
       <mesh position={[0, 0.22, 0]} castShadow>
         <boxGeometry args={[width, 0.14, 0.52]} />
         <meshStandardMaterial
           color={color}
           emissive={color}
           emissiveIntensity={emissiveIntensity}
-          roughness={0.55}
+          roughness={0.5}
         />
       </mesh>
       {/* Backrest */}
@@ -201,24 +185,24 @@ const SeatMesh: React.FC<SeatMeshProps> = ({
           color={color}
           emissive={color}
           emissiveIntensity={emissiveIntensity}
-          roughness={0.55}
+          roughness={0.5}
         />
       </mesh>
-      {/* Left & Right armrests */}
+      {/* Armrests */}
       <mesh position={[-width / 2 - 0.04, 0.34, 0.02]}>
         <boxGeometry args={[0.07, 0.1, 0.48]} />
-        <meshStandardMaterial color="#18181F" roughness={0.7} />
+        <meshStandardMaterial color="#151519" roughness={0.7} />
       </mesh>
       <mesh position={[width / 2 + 0.04, 0.34, 0.02]}>
         <boxGeometry args={[0.07, 0.1, 0.48]} />
-        <meshStandardMaterial color="#18181F" roughness={0.7} />
+        <meshStandardMaterial color="#151519" roughness={0.7} />
       </mesh>
 
-      {/* Beacon ring above focused seat */}
-      {isFocused && (
-        <mesh position={[0, 1.05, 0]}>
-          <sphereGeometry args={[0.09, 16, 16]} />
-          <meshBasicMaterial color="#FBBF24" />
+      {/* Gold recommendation / focus indicator */}
+      {(isFocused || (isRecommended && seat.state === 'available')) && (
+        <mesh position={[0, isFocused ? 1.05 : 0.96, 0]}>
+          <sphereGeometry args={[isFocused ? 0.09 : 0.045, 16, 16]} />
+          <meshBasicMaterial color={isFocused ? '#E8D5A3' : '#D6B46A'} />
         </mesh>
       )}
     </group>
@@ -284,7 +268,6 @@ const CameraRig: React.FC<CameraRigProps> = ({
       maxDistance={30}
       maxPolarAngle={Math.PI / 2 - 0.04}
       onStart={() => {
-        // Yield immediate control back to the user as soon as they drag/zoom
         isAnimating.current = false;
       }}
     />
@@ -305,12 +288,12 @@ class WebGLErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#09090B] p-6 text-center">
-          <Camera className="mb-3 h-8 w-8 text-[#E11D48]" />
-          <p className="font-display text-base font-semibold text-white">
+        <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[#343238] bg-[#0B0B0D] p-6 text-center">
+          <Camera className="mb-3 h-8 w-8 text-[#D6B46A]" />
+          <p className="font-heading text-lg font-semibold text-[#F5F1E8]">
             3D WebGL Context Unavailable
           </p>
-          <p className="mt-1 max-w-sm text-xs text-[#A1A1AA]">
+          <p className="mt-1 max-w-sm text-xs text-[#A7A5A1]">
             Your current browser or hardware acceleration mode cannot initialize WebGL. You can
             still select and compare seats in the 2D Smart Seat Map.
           </p>
@@ -358,9 +341,9 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
   }, [selectedSeatIds, compareSeatIds, focusedSeat]);
 
   return (
-    <div className="relative flex h-full min-h-[430px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]">
+    <div className="relative flex h-full min-h-[430px] flex-col overflow-hidden rounded-2xl border border-[#343238] bg-[#0B0B0D]">
       {/* Top 3D Controls Bar */}
-      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#111114]/90 px-4 py-2.5 backdrop-blur">
+      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#343238] bg-[#151519]/95 px-4 py-2.5 backdrop-blur">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -371,8 +354,8 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
             disabled={!focusedSeat}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
               cameraMode === 'seat'
-                ? 'bg-[#E11D48] text-white'
-                : 'bg-[#18181F] text-[#A1A1AA] hover:text-white disabled:opacity-40'
+                ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                : 'bg-[#202026] text-[#A7A5A1] hover:text-[#F5F1E8] disabled:opacity-40'
             }`}
           >
             <Eye className="h-3.5 w-3.5" /> Seat View
@@ -385,8 +368,8 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
               cameraMode === 'overview'
-                ? 'bg-[#E11D48] text-white'
-                : 'bg-[#18181F] text-[#A1A1AA] hover:text-white'
+                ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                : 'bg-[#202026] text-[#A7A5A1] hover:text-[#F5F1E8]'
             }`}
           >
             <Camera className="h-3.5 w-3.5" /> Hall Orbit
@@ -394,17 +377,17 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
           <button
             type="button"
             onClick={() => setResetTrigger((n) => n + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#18181F] px-2.5 py-1.5 text-xs text-[#D4D4D8] hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#343238] bg-[#202026] px-2.5 py-1.5 text-xs text-[#F5F1E8] hover:border-[#D6B46A]/60"
             title="Reset camera position"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset
+            <RotateCcw className="h-3.5 w-3.5 text-[#D6B46A]" /> Reset
           </button>
         </div>
 
-        {/* Quick seat camera switcher */}
+        {/* Quick POV Switcher */}
         {quickSwitchIds.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-[#71717A]">POV:</span>
+            <span className="text-[11px] text-[#A7A5A1]">POV:</span>
             {quickSwitchIds.map((id) => (
               <button
                 key={id}
@@ -415,8 +398,8 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
                 }}
                 className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
                   focusedSeat?.id === id && cameraMode === 'seat'
-                    ? 'bg-[#F59E0B] text-[#09090B]'
-                    : 'bg-[#18181F] text-[#D4D4D8] hover:bg-white/10'
+                    ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                    : 'border border-[#343238] bg-[#202026] text-[#F5F1E8] hover:border-[#D6B46A]/60'
                 }`}
               >
                 {id}
@@ -431,9 +414,9 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
         <WebGLErrorBoundary>
           <Suspense
             fallback={
-              <div className="flex h-full min-h-[360px] items-center justify-center gap-2 text-xs text-[#A1A1AA]">
-                <Loader2 className="h-5 w-5 animate-spin text-[#E11D48]" />
-                Initializing 3D Auditorium...
+              <div className="flex h-full min-h-[360px] items-center justify-center gap-2 text-xs text-[#A7A5A1]">
+                <Loader2 className="h-5 w-5 animate-spin text-[#D6B46A]" />
+                Initializing Luxury 3D Auditorium...
               </div>
             }
           >
@@ -443,39 +426,38 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
               camera={{ position: [0, 7.2, totalDepth + 2], fov: 52, near: 0.1, far: 100 }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
             >
-              <color attach="background" args={['#060609']} />
-              <fog attach="fog" args={['#060609', 18, 42]} />
+              <color attach="background" args={['#08080A']} />
+              <fog attach="fog" args={['#08080A', 18, 42]} />
 
-              <ambientLight intensity={0.48} />
-              <directionalLight position={[6, 12, 8]} intensity={0.75} color="#FAFAFA" />
-              <pointLight position={[0, ceilingHeight - 1, 6]} intensity={0.85} color="#F59E0B" />
+              <ambientLight intensity={0.45} color="#F5F1E8" />
+              <directionalLight position={[6, 12, 8]} intensity={0.7} color="#E8D5A3" />
+              <pointLight position={[0, ceilingHeight - 1, 6]} intensity={0.85} color="#D6B46A" />
 
-              {/* Cinema Screen */}
               <CinemaScreenMesh movie={movie} screen={screen} />
 
               {/* Auditorium Floor */}
               <mesh position={[0, 0, totalDepth / 2 - 4.5]} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[auditoriumWidth, totalDepth + 4]} />
-                <meshStandardMaterial color="#0D0D12" roughness={0.92} />
+                <meshStandardMaterial color="#0B0B0D" roughness={0.92} />
               </mesh>
 
-              {/* Left & Right Acoustic Side Walls */}
+              {/* Acoustic Side Walls */}
               <mesh position={[-auditoriumWidth / 2, ceilingHeight / 2, totalDepth / 2 - 4.5]}>
                 <boxGeometry args={[0.25, ceilingHeight, totalDepth + 4]} />
-                <meshStandardMaterial color="#111117" roughness={0.9} />
+                <meshStandardMaterial color="#151519" roughness={0.9} />
               </mesh>
               <mesh position={[auditoriumWidth / 2, ceilingHeight / 2, totalDepth / 2 - 4.5]}>
                 <boxGeometry args={[0.25, ceilingHeight, totalDepth + 4]} />
-                <meshStandardMaterial color="#111117" roughness={0.9} />
+                <meshStandardMaterial color="#151519" roughness={0.9} />
               </mesh>
 
               {/* Ceiling */}
               <mesh position={[0, ceilingHeight, totalDepth / 2 - 4.5]}>
                 <boxGeometry args={[auditoriumWidth, 0.25, totalDepth + 4]} />
-                <meshStandardMaterial color="#0A0A0E" roughness={0.95} />
+                <meshStandardMaterial color="#0B0B0D" roughness={0.95} />
               </mesh>
 
-              {/* Stepped Row Risers + Warm Aisle Light Strips */}
+              {/* Stepped Risers + Champagne Gold Step Lighting */}
               {screen.rows.map((rowLabel, rowIndex) => (
                 <group
                   key={rowLabel}
@@ -489,9 +471,8 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
                         ROW_STEP_Z - 0.08,
                       ]}
                     />
-                    <meshStandardMaterial color="#14141B" roughness={0.88} />
+                    <meshStandardMaterial color="#151519" roughness={0.88} />
                   </mesh>
-                  {/* Warm amber step strip */}
                   <mesh
                     position={[
                       0,
@@ -499,13 +480,13 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
                       -(ROW_STEP_Z - 0.08) / 2,
                     ]}
                   >
-                    <boxGeometry args={[auditoriumWidth - 2.6, 0.025, 0.04]} />
-                    <meshBasicMaterial color="#F59E0B" />
+                    <boxGeometry args={[auditoriumWidth - 2.6, 0.022, 0.04]} />
+                    <meshBasicMaterial color="#D6B46A" />
                   </mesh>
                 </group>
               ))}
 
-              {/* Individual Interactive 3D Seats */}
+              {/* Individual Seats */}
               {seats.map((seat) => (
                 <SeatMesh
                   key={seat.id}
@@ -528,31 +509,31 @@ export const CinemaAuditorium3D: React.FC<CinemaAuditorium3DProps> = ({
           </Suspense>
         </WebGLErrorBoundary>
 
-        {/* Bottom HUD Overlay */}
+        {/* Bottom HUD */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2">
           {focusedSeat ? (
-            <div className="pointer-events-auto rounded-xl border border-white/15 bg-black/80 px-3.5 py-2.5 backdrop-blur-md">
+            <div className="pointer-events-auto rounded-xl border border-[#D6B46A]/35 bg-[#0B0B0D]/85 px-3.5 py-2.5 backdrop-blur-md">
               <div className="flex items-center gap-2">
-                <span className="font-display text-sm font-bold text-white">
+                <span className="font-movie text-sm font-bold text-[#F5F1E8]">
                   Row {focusedSeat.row} • Seat {focusedSeat.col}
                 </span>
-                <span className="rounded bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
+                <span className="rounded border border-[#D6B46A]/40 bg-[#D6B46A]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E8D5A3]">
                   {formatSeatCategory(focusedSeat.category)}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-[#D4D4D8]">
+              <p className="mt-0.5 text-[11px] text-[#A7A5A1]">
                 Approx. {focusedSeat.distanceMeters}m from screen • {focusedSeat.viewingAngleDeg}°
                 angle
               </p>
             </div>
           ) : (
-            <div className="pointer-events-auto rounded-xl border border-white/10 bg-black/75 px-3 py-2 text-[11px] text-[#D4D4D8] backdrop-blur">
-              Drag to rotate • Scroll to zoom • Click any green seat in 3D to preview its view
+            <div className="pointer-events-auto rounded-xl border border-[#343238] bg-[#0B0B0D]/80 px-3 py-2 text-[11px] text-[#F5F1E8] backdrop-blur">
+              Drag to rotate • Scroll to zoom • Click any seat in 3D to preview its view
             </div>
           )}
 
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/75 px-2.5 py-1.5 text-[10px] text-[#A1A1AA] backdrop-blur">
-            <Info className="h-3 w-3 text-[#F59E0B]" />
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-[#343238] bg-[#0B0B0D]/80 px-2.5 py-1.5 text-[10px] text-[#A7A5A1] backdrop-blur">
+            <Info className="h-3 w-3 text-[#D6B46A]" />
             Representative 3D visualization (not an exact physical theatre scan)
           </div>
         </div>

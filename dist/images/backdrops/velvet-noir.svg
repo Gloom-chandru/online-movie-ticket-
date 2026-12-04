@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0D0711"/>
-      <stop offset="50%" stop-color="#230C1B"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#1F1117"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
     <radialGradient id="glow1" cx="65%" cy="42%" r="50%">
-      <stop offset="0%" stop-color="#A855F7"/>
-      <stop offset="45%" stop-color="#E11D48"/>
+      <stop offset="0%" stop-color="#701C35"/>
+      <stop offset="45%" stop-color="#D6B46A"/>
       <stop offset="100%" stop-color="transparent"/>
     </radialGradient>
     <linearGradient id="leftVignette" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#09090B" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#09090B" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#09090B" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0.94"/>
+      <stop offset="55%" stop-color="#0B0B0D" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.72"/>
     </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
-  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.3"/>
+  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.26"/>
   <g transform="translate(300, 0)">
     
-        <rect x="540" y="307" width="44" height="190" fill="#E11D48" opacity="0.25"/>
-        <rect x="595" y="257" width="56" height="240" fill="#A855F7" opacity="0.28"/>
-        <rect x="662" y="292" width="48" height="205" fill="#E11D48" opacity="0.22"/>
-        <rect x="720" y="332" width="40" height="165" fill="#FAFAFA" opacity="0.1"/>
-        <circle cx="625" cy="237" r="182.00000000000003" fill="#E11D48" opacity="0.35"/>
+        <rect x="540" y="298" width="44" height="190" fill="#701C35" opacity="0.32"/>
+        <rect x="595" y="248" width="56" height="240" fill="#D6B46A" opacity="0.24"/>
+        <rect x="662" y="283" width="48" height="205" fill="#701C35" opacity="0.26"/>
+        <rect x="720" y="323" width="40" height="165" fill="#F5F1E8" opacity="0.08"/>
+        <circle cx="625" cy="228" r="169" fill="#D6B46A" opacity="0.28"/>
       
   </g>
   <rect width="1600" height="900" fill="url(#leftVignette)"/>

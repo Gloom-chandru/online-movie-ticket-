@@ -1,9 +1,17 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
+import { movieDataService, TmdbSyncState } from '@/services/movieDataService';
 import { readStorage, removeStorage, writeStorage } from '@/services/storage';
-import { BookedSeatSummary, City, Movie, User } from '@/types';
+import { BookedSeatSummary, City, Movie, MovieReminder, User } from '@/types';
 
 export interface BookingDraft {
   showtimeId: string;
@@ -32,13 +40,19 @@ interface AppContextValue {
   setBookingDraft: (draft: BookingDraft | null) => void;
   dataVersion: number;
   refreshData: () => void;
+  movies: Movie[];
+  tmdbStatus: TmdbSyncState;
+  refreshMoviesCatalog: (force?: boolean) => Promise<void>;
+  reminders: MovieReminder[];
+  isMovieReminded: (movieId: string) => boolean;
+  toggleMovieReminder: (movie: Movie) => boolean;
   trailerMovie: Movie | null;
   openTrailer: (movie: Movie) => void;
   closeTrailer: () => void;
 }
 
-const CITY_STORAGE_KEY = 'cinebook_city_v1';
-const DRAFT_STORAGE_KEY = 'cinebook_booking_draft_v1';
+const CITY_STORAGE_KEY = 'cinebook_city_v2';
+const DRAFT_STORAGE_KEY = 'cinebook_booking_draft_v2';
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
@@ -53,11 +67,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [dataVersion, setDataVersion] = useState(0);
   const [trailerMovie, setTrailerMovie] = useState<Movie | null>(null);
+  const [liveMovies, setLiveMovies] = useState<Movie[]>([]);
+  const [tmdbStatus, setTmdbStatus] = useState<TmdbSyncState>({
+    tmdbConnected: false,
+    loading: false,
+    lastSyncedAt: null,
+    error: null,
+    region: 'IN',
+  });
+  const [reminders, setReminders] = useState<MovieReminder[]>(() =>
+    movieDataService.getReminders()
+  );
 
   const selectedCity = useMemo(
     () => cities.find((c) => c.id === cityId) ?? cities[0],
     [cities, cityId]
   );
+
+  const movies = useMemo(() => {
+    const base = cinemaService.getMovies();
+    if (liveMovies.length === 0) return base;
+    const seen = new Set(base.map((m) => m.title.toLowerCase()));
+    const extras = liveMovies.filter((lm) => !seen.has(lm.title.toLowerCase()));
+    return [...base, ...extras];
+  }, [liveMovies, dataVersion]);
+
+  const refreshMoviesCatalog = useCallback(async (force = false) => {
+    setTmdbStatus((prev) => ({ ...prev, loading: true, error: null }));
+    const { movies: fetched, state } = await movieDataService.fetchLiveTmdbCatalog(force);
+    setLiveMovies(fetched);
+    setTmdbStatus(state);
+  }, []);
+
+  useEffect(() => {
+    void refreshMoviesCatalog(false);
+  }, [refreshMoviesCatalog]);
 
   const setSelectedCityId = useCallback((id: string) => {
     setCityId(id);
@@ -124,10 +168,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setUser(null);
   }, []);
 
+  const isMovieReminded = useCallback(
+    (movieId: string) => reminders.some((r) => r.movieId === movieId),
+    [reminders]
+  );
+
+  const toggleMovieReminder = useCallback((movie: Movie) => {
+    const { reminders: next, added } = movieDataService.toggleReminder(movie);
+    setReminders(next);
+    return added;
+  }, []);
+
   const openTrailer = useCallback((movie: Movie) => setTrailerMovie(movie), []);
   const closeTrailer = useCallback(() => setTrailerMovie(null), []);
 
-  // Ensure initial bookings are seeded in localStorage
   useMemo(() => {
     bookingService.getAllBookings();
   }, []);
@@ -149,6 +203,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setBookingDraft,
         dataVersion,
         refreshData,
+        movies,
+        tmdbStatus,
+        refreshMoviesCatalog,
+        reminders,
+        isMovieReminded,
+        toggleMovieReminder,
         trailerMovie,
         openTrailer,
         closeTrailer,

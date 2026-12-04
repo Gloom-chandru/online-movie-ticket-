@@ -19,7 +19,7 @@ import { formatCurrency, formatDateLabel, formatDuration } from '@/utils/format'
 
 export const MovieTheatresPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { selectedCity, dataVersion } = useApp();
+  const { selectedCity, cities, setSelectedCityId, dataVersion } = useApp();
   const dates = useMemo(() => getUpcomingDates(4), []);
 
   const [selectedDate, setSelectedDate] = useState(dates[0]);
@@ -104,30 +104,31 @@ export const MovieTheatresPage: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Top Movie & City Summary */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      {/* Top Summary */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#343238] pb-6">
         <div className="flex items-center gap-4">
           <Link
             to={`/movies/${movie.id}`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#18181F] text-[#A1A1AA] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#343238] bg-[#202026] text-[#A7A5A1] transition hover:border-[#D6B46A]/60 hover:text-[#F5F1E8]"
             aria-label="Back to movie details"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+              <h1 className="font-movie text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
                 {movie.title}
               </h1>
               <Badge variant="outline">{movie.certificate}</Badge>
-              <Badge variant="primary">{selectedCity.name}</Badge>
+              <Badge variant="gold">{selectedCity.name}</Badge>
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A1A1AA]">
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A7A5A1]">
               <span>{movie.genres.join(' • ')}</span>
               <span>•</span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> {formatDuration(movie.durationMinutes)}
+                <Clock className="h-3.5 w-3.5 text-[#D6B46A]" />{' '}
+                {movie.durationMinutes ? formatDuration(movie.durationMinutes) : 'Runtime TBA'}
               </span>
             </p>
           </div>
@@ -136,8 +137,8 @@ export const MovieTheatresPage: React.FC = () => {
 
       {/* Date Selector */}
       <div className="mb-6 flex flex-wrap items-center gap-2.5">
-        <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
-          <Calendar className="h-4 w-4 text-[#E11D48]" /> Date:
+        <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#A7A5A1]">
+          <Calendar className="h-4 w-4 text-[#D6B46A]" /> Date:
         </span>
         {dates.map((d) => {
           const active = d === selectedDate;
@@ -148,8 +149,8 @@ export const MovieTheatresPage: React.FC = () => {
               onClick={() => setSelectedDate(d)}
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 active
-                  ? 'bg-[#E11D48] text-white shadow-glow'
-                  : 'border border-white/10 bg-[#18181F] text-[#D4D4D8] hover:border-white/25'
+                  ? 'bg-[#D6B46A] text-[#0B0B0D] shadow-goldGlow'
+                  : 'border border-[#343238] bg-[#202026] text-[#F5F1E8] hover:border-[#D6B46A]/50'
               }`}
             >
               {formatDateLabel(d)}
@@ -158,14 +159,14 @@ export const MovieTheatresPage: React.FC = () => {
         })}
       </div>
 
-      {/* Theatre & Showtime Filters */}
-      <div className="mb-8 grid gap-4 rounded-2xl border border-white/10 bg-[#111114] p-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Filters */}
+      <div className="mb-8 grid gap-4 rounded-2xl border border-[#343238] bg-[#151519] p-4 sm:grid-cols-2 lg:grid-cols-5">
         <div>
-          <label className="mb-1 block text-[11px] text-[#A1A1AA]">Show Time</label>
+          <label className="mb-1 block text-[11px] text-[#A7A5A1]">Show Time</label>
           <select
             value={timeSlot}
             onChange={(e) => setTimeSlot(e.target.value as typeof timeSlot)}
-            className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white focus:border-[#E11D48] focus:outline-none"
+            className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
           >
             <option value="all">All Day</option>
             <option value="morning">Morning (Before 12 PM)</option>
@@ -176,11 +177,11 @@ export const MovieTheatresPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] text-[#A1A1AA]">Cinema Format</label>
+          <label className="mb-1 block text-[11px] text-[#A7A5A1]">Cinema Format</label>
           <select
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value)}
-            className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white focus:border-[#E11D48] focus:outline-none"
+            className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8] focus:border-[#D6B46A] focus:outline-none"
           >
             <option value="ALL">All Formats</option>
             {movie.formats.map((f) => (
@@ -192,7 +193,7 @@ export const MovieTheatresPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] text-[#A1A1AA]">
+          <label className="mb-1 block text-[11px] text-[#A7A5A1]">
             Max Base Price: {formatCurrency(maxPrice)}
           </label>
           <input
@@ -202,12 +203,12 @@ export const MovieTheatresPage: React.FC = () => {
             step={50}
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
-            className="mt-2 w-full accent-[#E11D48]"
+            className="mt-2 w-full accent-[#D6B46A]"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] text-[#A1A1AA]">
+          <label className="mb-1 block text-[11px] text-[#A7A5A1]">
             Distance: Within {maxDistance} km
           </label>
           <input
@@ -217,20 +218,20 @@ export const MovieTheatresPage: React.FC = () => {
             step={1}
             value={maxDistance}
             onChange={(e) => setMaxDistance(Number(e.target.value))}
-            className="mt-2 w-full accent-[#E11D48]"
+            className="mt-2 w-full accent-[#D6B46A]"
           />
         </div>
 
         <div className="flex items-end">
-          <label className="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white">
+          <label className="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]">
             <span className="inline-flex items-center gap-1.5">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#E11D48]" /> Hide Sold Out
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#D6B46A]" /> Hide Sold Out
             </span>
             <input
               type="checkbox"
               checked={onlyAvailable}
               onChange={(e) => setOnlyAvailable(e.target.checked)}
-              className="accent-[#E11D48]"
+              className="accent-[#D6B46A]"
             />
           </label>
         </div>
@@ -240,20 +241,37 @@ export const MovieTheatresPage: React.FC = () => {
       {groupedShows.length === 0 ? (
         <EmptyState
           icon={<MapPin className="h-6 w-6" />}
-          title="No showtimes match your filters"
-          description={`Try adjusting your time window, format, or distance in ${selectedCity.name}, or switch to another date.`}
+          title={`No showtimes in ${selectedCity.name}`}
+          description={
+            movie.theatricalCities.length > 0 && !movie.theatricalCities.includes(selectedCity.id)
+              ? `${movie.title} currently has active theatrical inventory in: ${movie.theatricalCities
+                  .map((cid) => cities.find((c) => c.id === cid)?.name ?? cid)
+                  .join(', ')}.`
+              : `Try adjusting your time window, format, or distance in ${selectedCity.name}, or switch to another date.`
+          }
           action={
-            <Button
-              onClick={() => {
-                setTimeSlot('all');
-                setFormatFilter('ALL');
-                setMaxPrice(600);
-                setMaxDistance(15);
-                setOnlyAvailable(false);
-              }}
-            >
-              Reset Theatre Filters
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              {movie.theatricalCities[0] &&
+                !movie.theatricalCities.includes(selectedCity.id) && (
+                  <Button onClick={() => setSelectedCityId(movie.theatricalCities[0])}>
+                    Switch to{' '}
+                    {cities.find((c) => c.id === movie.theatricalCities[0])?.name ??
+                      movie.theatricalCities[0]}
+                  </Button>
+                )}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTimeSlot('all');
+                  setFormatFilter('ALL');
+                  setMaxPrice(600);
+                  setMaxDistance(15);
+                  setOnlyAvailable(false);
+                }}
+              >
+                Reset Theatre Filters
+              </Button>
+            </div>
           }
         />
       ) : (
@@ -261,18 +279,18 @@ export const MovieTheatresPage: React.FC = () => {
           {groupedShows.map(({ theatre, shows }) => (
             <div
               key={theatre.id}
-              className="rounded-2xl border border-white/10 bg-[#18181F] p-5 transition hover:border-white/20"
+              className="rounded-2xl border border-[#343238] bg-[#202026] p-5 transition hover:border-[#D6B46A]/45"
             >
-              <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 md:flex-row md:items-center">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#343238] pb-4 md:flex-row md:items-center">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-white">{theatre.name}</h2>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A1A1AA]">
+                  <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">{theatre.name}</h2>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A7A5A1]">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-[#E11D48]" />
+                      <MapPin className="h-3.5 w-3.5 text-[#D6B46A]" />
                       {theatre.address}
                     </span>
                     <span>•</span>
-                    <span className="text-white">{theatre.distanceKm} km away</span>
+                    <span className="text-[#F5F1E8]">{theatre.distanceKm} km away</span>
                   </p>
                 </div>
 
@@ -280,7 +298,7 @@ export const MovieTheatresPage: React.FC = () => {
                   {theatre.facilities.map((fac) => (
                     <span
                       key={fac}
-                      className="rounded-lg border border-white/10 bg-[#111114] px-2.5 py-1 text-[11px] text-[#D4D4D8]"
+                      className="rounded-lg border border-[#343238] bg-[#151519] px-2.5 py-1 text-[11px] text-[#E8D5A3]"
                     >
                       {fac}
                     </span>
@@ -294,10 +312,10 @@ export const MovieTheatresPage: React.FC = () => {
                   const isFilling = show.status === 'filling_fast';
 
                   const chipStyle = isSoldOut
-                    ? 'cursor-not-allowed border-white/10 bg-white/5 text-[#71717A] opacity-60'
+                    ? 'cursor-not-allowed border-[#343238] bg-[#151519] text-[#A7A5A1]/50 opacity-60'
                     : isFilling
-                    ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FBBF24] hover:bg-[#F59E0B]/20'
-                    : 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#4ADE80] hover:bg-[#22C55E]/20';
+                    ? 'border-[#D6B46A]/55 bg-[#D6B46A]/10 text-[#E8D5A3] hover:bg-[#D6B46A]/20'
+                    : 'border-[#79A88A]/45 bg-[#79A88A]/10 text-[#79A88A] hover:border-[#D6B46A] hover:text-[#E8D5A3]';
 
                   const statusText = isSoldOut
                     ? 'Sold Out'
@@ -306,10 +324,10 @@ export const MovieTheatresPage: React.FC = () => {
                     : `Available • ${availableCount} seats`;
 
                   const content = (
-                    <div className={`min-w-[140px] rounded-xl border px-3.5 py-2.5 transition ${chipStyle}`}>
+                    <div className={`min-w-[148px] rounded-xl border px-3.5 py-2.5 transition ${chipStyle}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-sm font-bold">{show.time}</span>
-                        <span className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-medium">
+                        <span className="font-movie text-sm font-bold">{show.time}</span>
+                        <span className="rounded bg-[#0B0B0D]/60 px-1.5 py-0.5 text-[10px] font-medium">
                           {show.format}
                         </span>
                       </div>
@@ -330,12 +348,12 @@ export const MovieTheatresPage: React.FC = () => {
                 })}
               </div>
 
-              <div className="mt-4 flex items-center justify-between text-xs text-[#A1A1AA]">
+              <div className="mt-4 flex items-center justify-between text-xs text-[#A7A5A1]">
                 <span>Select a showtime to launch Smart Seat Finder & 3D Preview</span>
                 {shows[0] && (
                   <Link
                     to={`/shows/${shows[0].show.id}/seats`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#F59E0B] hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-[#D6B46A] hover:underline"
                   >
                     <Sparkles className="h-3.5 w-3.5" /> Best Available Seats
                   </Link>

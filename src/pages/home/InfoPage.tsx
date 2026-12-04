@@ -17,7 +17,7 @@ const INFO_CONTENT: Record<
       },
       {
         heading: 'Built for Modern Cinemas',
-        body: 'Our platform bridges movie discovery, theatre partner inventory, and digital QR ticketing in a dark, distraction-free interface.',
+        body: 'Our platform bridges curated cinema discovery, theatre partner inventory, and digital QR ticketing in a refined, distraction-free dark interface.',
       },
     ],
   },
@@ -26,8 +26,8 @@ const INFO_CONTENT: Record<
     subtitle: '24/7 Concierge & Partner Onboarding',
     sections: [
       {
-        heading: 'Customer Support',
-        body: 'Email support@cinebook.demo or call +91 44 4000 8899 for assistance with bookings, refunds, or digital tickets.',
+        heading: 'Customer Concierge',
+        body: 'Email concierge@cinebook.demo or call +91 44 4000 8899 for assistance with bookings, refunds, or digital passes.',
       },
       {
         heading: 'Theatre Partnerships',
@@ -45,7 +45,7 @@ const INFO_CONTENT: Record<
       },
       {
         heading: 'Can I cancel a booking?',
-        body: 'Upcoming tickets can be cancelled from your Profile > My Bookings dashboard up to 2 hours prior to showtime.',
+        body: 'Upcoming reservations can be cancelled from your Profile > My Bookings dashboard up to 2 hours prior to showtime.',
       },
     ],
   },
@@ -94,18 +94,18 @@ export const InfoPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-white/10 bg-[#111114] p-6 sm:p-10">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E11D48]/15 text-[#E11D48]">
+      <div className="rounded-3xl border border-[#343238] bg-[#151519] p-6 sm:p-10">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D6B46A]/40 bg-[#202026] text-[#D6B46A]">
           <Icon className="h-6 w-6" />
         </div>
-        <h1 className="mt-4 font-display text-3xl font-bold text-white">{content.title}</h1>
-        <p className="mt-1 text-sm text-[#A1A1AA]">{content.subtitle}</p>
+        <h1 className="font-heading mt-4 text-3xl font-bold text-[#F5F1E8]">{content.title}</h1>
+        <p className="mt-1 text-sm text-[#A7A5A1]">{content.subtitle}</p>
 
-        <div className="mt-8 space-y-6">
+        <div className="mt-8 space-y-5">
           {content.sections.map((sec) => (
-            <div key={sec.heading} className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
-              <h2 className="font-display text-lg font-semibold text-white">{sec.heading}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#D4D4D8]">{sec.body}</p>
+            <div key={sec.heading} className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
+              <h2 className="font-heading text-lg font-semibold text-[#E8D5A3]">{sec.heading}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#F5F1E8]/90">{sec.body}</p>
             </div>
           ))}
         </div>

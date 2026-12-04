@@ -26,7 +26,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <EmptyState
-          icon={<ShieldAlert className="h-6 w-6" />}
+          icon={<ShieldAlert className="h-6 w-6 text-[#D6B46A]" />}
           title="Role access restricted"
           description={`You are signed in as ${user.role}. This workspace requires ${allowedRoles.join(
             ' or '

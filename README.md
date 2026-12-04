@@ -1,39 +1,30 @@
-# CineBook — AI-Powered Movie Discovery, Smart Seat Recommendation & Online Ticket Booking
+# CineBook — Real Movie Discovery, Smart Seat Recommendation & Online Ticket Booking
 
 > *"Don't Just Book a Seat. Experience the Best View."*
 
-CineBook combines intelligent seat sightline scoring, an interactive 3D cinema auditorium preview, and a full-stack-ready movie ticket booking workflow.
+CineBook pairs a Midnight Onyx + Champagne Gold + Deep Burgundy luxury cinema experience with real Indian & international movie discovery, India-specific OTT availability, city-scoped theatrical showtimes, Smart Seat Finder, and an interactive 3D auditorium preview.
 
-## Signature Features
+## Real Movie & TMDB Architecture
 
-- **Smart Seat Finder (`src/utils/seatRecommendation.ts`)**: Evaluates every available seat on Centre Alignment (30%), Ideal Screen Distance (25%), Horizontal Viewing Angle (20%), Group Seating (15%), and Price Preference (10%) to generate **BEST OVERALL**, **BEST VALUE**, and **PREMIUM EXPERIENCE** recommendations plus side-by-side seat comparison.
-- **Interactive 3D Cinema Auditorium (`src/components/3d/CinemaAuditorium3D.tsx`)**: Built with Three.js, React Three Fiber, and Drei. Supports orbiting, zooming, clicking 3D seats, switching between Seat POV and Hall Orbit cameras, and comparing two seats' perspectives. *(Labeled clearly as a representative auditorium visualization.)*
-- **Complete Public Discovery & Booking Flow**: Homepage carousels, `/movies` search & filters, `/movies/:id` cast/reviews/trailer modal, `/movies/:id/theatres` showtime selection, `/shows/:id/seats` split 2D/3D seat picker, `/checkout` with coupon validation, and `/booking/:id/success` with generated QR code passes (`qrcode.react`) and downloadable tickets.
-- **Role-Based Dashboards**:
-  - **User Dashboard (`/profile`)**: Overview, Upcoming/Completed/Cancelled bookings, QR modal, ticket download, cancellation with seat release, and profile settings.
-  - **Admin Dashboard (`/admin`)**: KPIs, trend & occupancy charts, CRUD for movies, theatres, screen/seat tiers, showtimes, bookings, users, and coupons.
-  - **Theatre Partner Portal (`/partner`)**: Strictly scoped to the partner's assigned theatre for screens, pricing, showtimes, bookings, and occupancy analytics.
+- **Database Schema ([prisma/schema.prisma](prisma/schema.prisma))**: Normalized PostgreSQL + Prisma schema (`movies`, `genres`, `movie_genres`, `movie_languages`, `people`, `movie_cast`, `streaming_providers`, `movie_streaming`, `theatrical_releases`) keeping movie metadata cleanly separated from theatre inventory.
+- **Server-Side TMDB Proxy ([server/tmdbServer.mjs](server/tmdbServer.mjs))**:
+  - Reads `TMDB_API_KEY` / `TMDB_ACCESS_TOKEN` from `.env` (never exposed in client bundles).
+  - Configures `region=IN` & `watch_region=IN` by default.
+  - Exposes `/api/movies/health`, `/api/movies/now-playing`, `/api/movies/upcoming`, `/api/movies/popular`, `/api/movies/discover`, `/api/movies/search`, and `/api/movies/:tmdbId`.
+  - Includes TTL caching, `429` retry handling, and periodic background refreshes.
+- **Centralized Frontend Data Service ([src/services/movieDataService.ts](src/services/movieDataService.ts))**:
+  - Connects to `/api/movies/*` when TMDB credentials are configured.
+  - Falls back gracefully to a verified real film catalog ([src/data/realMoviesCatalog.ts](src/data/realMoviesCatalog.ts)) without inventing ratings, release dates, or unverified OTT/theatre claims.
+  - Includes natural-language smart search parsing and persistent "Notify Me" release reminders.
 
-## Mock Services & Backend Integration Boundaries
-
-All data and state persistence currently use cleanly separated service adapters in `src/services/` backed by `localStorage`:
-
-- `src/services/cinemaService.ts` → Replace with Node.js + Express + PostgreSQL/Prisma API & Socket.IO real-time seat lock channels.
-- `src/services/authService.ts` → Replace with JWT & Google OAuth endpoints.
-- `src/services/bookingService.ts` → Replace with transactional Prisma booking & coupon validation endpoints.
-- `src/services/paymentService.ts` → Replace with Razorpay order creation & Checkout SDK (never store raw card credentials on client).
-
-## Demo Credentials & Promo Codes
-
-- **Moviegoer (`USER`)**: `aarav@cinebook.demo` / `Password@123`
-- **Platform Admin (`ADMIN`)**: `admin@cinebook.demo` / `Password@123`
-- **Theatre Partner (`THEATRE_PARTNER`)**: `partner@cinebook.demo` / `Password@123`
-- **Promo Codes**: `BESTVIEW20`, `CINE100`, `FIRSTBOOK`, `IMAX25`
-
-## Scripts
+## Setup & Scripts
 
 ```bash
+cp .env.example .env
+# Add your TMDB_API_KEY or TMDB_ACCESS_TOKEN in .env
+
 npm install
-npm run dev
-npm run build
+npm run server   # Starts server-side TMDB proxy on port 5174
+npm run dev      # Starts Vite frontend on port 5173 (proxies /api -> 5174)
+npm run build    # TypeScript check + production build
 ```

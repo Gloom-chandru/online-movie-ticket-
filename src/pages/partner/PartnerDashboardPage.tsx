@@ -52,7 +52,6 @@ export const PartnerDashboardPage: React.FC = () => {
     [partnerTheatreId, dataVersion]
   );
 
-  // Scoped forms
   const [selectedScreenId, setSelectedScreenId] = useState(theatre?.screens[0]?.id ?? '');
   const [newShowMovieId, setNewShowMovieId] = useState(movies[0]?.id ?? '');
   const [newShowTime, setNewShowTime] = useState('18:30');
@@ -129,13 +128,15 @@ export const PartnerDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-12">
-        <aside className="rounded-2xl border border-white/10 bg-[#111114] p-4 lg:col-span-3 lg:self-start">
-          <div className="border-b border-white/10 pb-4">
-            <Badge variant="primary">THEATRE PARTNER PORTAL</Badge>
-            <h1 className="mt-2 font-display text-lg font-bold text-white">{theatre.name}</h1>
-            <p className="text-xs text-[#A1A1AA]">{theatre.area}</p>
+        <aside className="rounded-2xl border border-[#343238] bg-[#151519] p-4 lg:col-span-3 lg:self-start">
+          <div className="border-b border-[#343238] pb-4">
+            <Badge variant="burgundy">PARTNER PORTAL</Badge>
+            <h1 className="font-heading mt-2 text-lg font-bold text-[#F5F1E8]">
+              {theatre.name}
+            </h1>
+            <p className="text-xs text-[#A7A5A1]">{theatre.area}</p>
           </div>
 
           <nav className="mt-4 space-y-1">
@@ -149,11 +150,11 @@ export const PartnerDashboardPage: React.FC = () => {
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
                   tab === item.id
-                    ? 'bg-[#E11D48]/15 font-semibold text-white'
-                    : 'text-[#A1A1AA] hover:bg-white/5 hover:text-white'
+                    ? 'border border-[#D6B46A]/40 bg-[#D6B46A]/15 font-semibold text-[#E8D5A3]'
+                    : 'text-[#A7A5A1] hover:bg-[#202026] hover:text-[#F5F1E8]'
                 }`}
               >
-                <item.icon className="h-4 w-4 text-[#E11D48]" />
+                <item.icon className="h-4 w-4 text-[#D6B46A]" />
                 {item.label}
               </button>
             ))}
@@ -164,41 +165,41 @@ export const PartnerDashboardPage: React.FC = () => {
           {tab === 'profile' && (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
-                  <span className="text-xs text-[#A1A1AA]">Active Screens</span>
-                  <p className="mt-2 font-display text-3xl font-bold text-white">
+                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
+                  <span className="text-xs text-[#A7A5A1]">Active Screens</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[#F5F1E8]">
                     {theatre.screens.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
-                  <span className="text-xs text-[#A1A1AA]">Venue Revenue</span>
-                  <p className="mt-2 font-display text-3xl font-bold text-[#F59E0B]">
+                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
+                  <span className="text-xs text-[#A7A5A1]">Venue Revenue</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[#D6B46A]">
                     {formatCurrency(partnerRevenue)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#18181F] p-5">
-                  <span className="text-xs text-[#A1A1AA]">Average Occupancy</span>
-                  <p className="mt-2 font-display text-3xl font-bold text-[#22C55E]">
+                <div className="rounded-2xl border border-[#343238] bg-[#202026] p-5">
+                  <span className="text-xs text-[#A7A5A1]">Average Occupancy</span>
+                  <p className="font-movie mt-2 text-3xl font-bold text-[#79A88A]">
                     {avgOccupancy}%
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#111114] p-6">
-                <h2 className="font-display text-xl font-bold text-white">
+              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-6">
+                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
                   Theatre Profile (Scoped Access)
                 </h2>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
+                <p className="mt-1 text-xs text-[#A7A5A1]">
                   Partner accounts only access their assigned cinema inventory and settlements.
                 </p>
                 <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                  <div className="rounded-xl border border-white/10 bg-[#18181F] p-4">
-                    <span className="text-xs text-[#71717A]">Address</span>
-                    <p className="mt-1 text-white">{theatre.address}</p>
+                  <div className="rounded-xl border border-[#343238] bg-[#202026] p-4">
+                    <span className="text-xs text-[#A7A5A1]">Address</span>
+                    <p className="mt-1 text-[#F5F1E8]">{theatre.address}</p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-[#18181F] p-4">
-                    <span className="text-xs text-[#71717A]">Supported Formats</span>
-                    <p className="mt-1 text-white">{theatre.formats.join(' • ')}</p>
+                  <div className="rounded-xl border border-[#343238] bg-[#202026] p-4">
+                    <span className="text-xs text-[#A7A5A1]">Supported Formats</span>
+                    <p className="mt-1 text-[#E8D5A3]">{theatre.formats.join(' • ')}</p>
                   </div>
                 </div>
               </div>
@@ -206,9 +207,9 @@ export const PartnerDashboardPage: React.FC = () => {
           )}
 
           {tab === 'screens' && (
-            <div className="rounded-2xl border border-white/10 bg-[#111114] p-5">
+            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-display text-xl font-bold text-white">
+                <h2 className="font-heading text-xl font-bold text-[#F5F1E8]">
                   Screens & Seating Layout
                 </h2>
                 <Button size="sm" onClick={handleAddScreen}>
@@ -224,8 +225,8 @@ export const PartnerDashboardPage: React.FC = () => {
                     onClick={() => setSelectedScreenId(sc.id)}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
                       activeScreen?.id === sc.id
-                        ? 'bg-[#E11D48] text-white'
-                        : 'border border-white/10 bg-[#18181F] text-[#D4D4D8]'
+                        ? 'bg-[#D6B46A] text-[#0B0B0D]'
+                        : 'border border-[#343238] bg-[#202026] text-[#F5F1E8]'
                     }`}
                   >
                     <Monitor className="h-3.5 w-3.5" /> {sc.name}
@@ -238,9 +239,9 @@ export const PartnerDashboardPage: React.FC = () => {
                   {activeScreen.rows.map((r) => (
                     <div
                       key={r}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#18181F] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-[#343238] bg-[#202026] px-3 py-2 text-xs"
                     >
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-[#F5F1E8]">
                         Row {r} ({activeScreen.seatsPerRow} seats)
                       </span>
                       <select
@@ -252,7 +253,7 @@ export const PartnerDashboardPage: React.FC = () => {
                           });
                           refreshData();
                         }}
-                        className="rounded-lg border border-white/10 bg-[#111114] px-2 py-1 text-xs text-[#F59E0B]"
+                        className="rounded-lg border border-[#343238] bg-[#151519] px-2 py-1 text-xs text-[#D6B46A]"
                       >
                         <option value="silver">Silver</option>
                         <option value="gold">Gold</option>
@@ -270,16 +271,16 @@ export const PartnerDashboardPage: React.FC = () => {
             <div className="space-y-6">
               <form
                 onSubmit={handleCreatePartnerShow}
-                className="rounded-2xl border border-white/10 bg-[#111114] p-5"
+                className="rounded-2xl border border-[#343238] bg-[#151519] p-5"
               >
-                <h2 className="font-display text-lg font-bold text-white">
+                <h2 className="font-heading text-lg font-bold text-[#F5F1E8]">
                   Create Showtime & Ticket Pricing
                 </h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   <select
                     value={newShowMovieId}
                     onChange={(e) => setNewShowMovieId(e.target.value)}
-                    className="h-10 rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                   >
                     {movies.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -290,7 +291,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   <select
                     value={activeScreen?.id ?? ''}
                     onChange={(e) => setSelectedScreenId(e.target.value)}
-                    className="h-10 rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                   >
                     {theatre.screens.map((sc) => (
                       <option key={sc.id} value={sc.id}>
@@ -302,45 +303,45 @@ export const PartnerDashboardPage: React.FC = () => {
                     type="time"
                     value={newShowTime}
                     onChange={(e) => setNewShowTime(e.target.value)}
-                    className="h-10 rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                    className="h-10 rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                   />
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A1A1AA]">Silver (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Silver (₹)</label>
                     <input
                       type="number"
                       value={silverPrice}
                       onChange={(e) => setSilverPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A1A1AA]">Gold (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Gold (₹)</label>
                     <input
                       type="number"
                       value={goldPrice}
                       onChange={(e) => setGoldPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A1A1AA]">Premium (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Premium (₹)</label>
                     <input
                       type="number"
                       value={premiumPrice}
                       onChange={(e) => setPremiumPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] text-[#A1A1AA]">Recliner (₹)</label>
+                    <label className="mb-1 block text-[10px] text-[#A7A5A1]">Recliner (₹)</label>
                     <input
                       type="number"
                       value={reclinerPrice}
                       onChange={(e) => setReclinerPrice(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-white/10 bg-[#18181F] px-3 text-xs text-white"
+                      className="h-9 w-full rounded-xl border border-[#343238] bg-[#202026] px-3 text-xs text-[#F5F1E8]"
                     />
                   </div>
                 </div>
@@ -350,8 +351,8 @@ export const PartnerDashboardPage: React.FC = () => {
                 </Button>
               </form>
 
-              <div className="rounded-2xl border border-white/10 bg-[#111114] p-5">
-                <h3 className="mb-3 font-display text-base font-bold text-white">
+              <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+                <h3 className="font-heading mb-3 text-base font-bold text-[#F5F1E8]">
                   Scheduled Shows ({showtimes.length})
                 </h3>
                 <div className="space-y-2">
@@ -360,15 +361,17 @@ export const PartnerDashboardPage: React.FC = () => {
                     return (
                       <div
                         key={s.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#18181F] px-4 py-2.5 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#343238] bg-[#202026] px-4 py-2.5 text-xs"
                       >
                         <div>
-                          <span className="font-semibold text-white">{mv?.title}</span>
-                          <span className="ml-2 text-[#A1A1AA]">
+                          <span className="font-movie font-semibold text-[#F5F1E8]">
+                            {mv?.title}
+                          </span>
+                          <span className="ml-2 text-[#A7A5A1]">
                             {s.date} • {s.time} ({s.format})
                           </span>
                         </div>
-                        <span className="text-[#22C55E]">
+                        <span className="text-[#79A88A]">
                           ₹{s.prices.silver} – ₹{s.prices.recliner}
                         </span>
                       </div>
@@ -380,27 +383,27 @@ export const PartnerDashboardPage: React.FC = () => {
           )}
 
           {tab === 'bookings' && (
-            <div className="rounded-2xl border border-white/10 bg-[#111114] p-5">
-              <h2 className="mb-4 font-display text-xl font-bold text-white">
+            <div className="rounded-2xl border border-[#343238] bg-[#151519] p-5">
+              <h2 className="font-heading mb-4 text-xl font-bold text-[#F5F1E8]">
                 {theatre.name} Bookings
               </h2>
               {bookings.length === 0 ? (
-                <p className="text-sm text-[#A1A1AA]">No bookings recorded for this theatre yet.</p>
+                <p className="text-sm text-[#A7A5A1]">No bookings recorded for this theatre yet.</p>
               ) : (
                 <div className="space-y-2.5">
                   {bookings.map((b) => (
                     <div
                       key={b.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#18181F] px-4 py-3 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#343238] bg-[#202026] px-4 py-3 text-xs"
                     >
                       <div>
-                        <span className="font-mono font-bold text-white">{b.bookingRef}</span>
-                        <span className="ml-2 text-[#D4D4D8]">{b.movieTitle}</span>
-                        <span className="ml-2 text-[#F59E0B]">
+                        <span className="font-mono font-bold text-[#E8D5A3]">{b.bookingRef}</span>
+                        <span className="ml-2 text-[#F5F1E8]">{b.movieTitle}</span>
+                        <span className="ml-2 text-[#D6B46A]">
                           Seats: {b.seats.map((s) => s.id).join(', ')}
                         </span>
                       </div>
-                      <span className="font-semibold text-[#22C55E]">
+                      <span className="font-semibold text-[#79A88A]">
                         {formatCurrency(b.totalAmount)}
                       </span>
                     </div>
@@ -424,6 +427,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   { label: 'Sat', value: 420 },
                   { label: 'Sun', value: 395 },
                 ]}
+                accentHex="#D6B46A"
               />
               <MetricBarChart
                 title="Occupancy by Screen"
@@ -432,7 +436,7 @@ export const PartnerDashboardPage: React.FC = () => {
                   label: sc.name,
                   value: Math.min(95, avgOccupancy + idx * 9),
                   displayValue: `${Math.min(95, avgOccupancy + idx * 9)}%`,
-                  color: '#22C55E',
+                  color: '#79A88A',
                 }))}
               />
             </div>

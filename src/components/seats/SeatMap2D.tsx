@@ -36,10 +36,16 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
 
   const hoveredBreakdown = useMemo(() => {
     if (!hoveredSeat) return null;
-    return scoreSeat(hoveredSeat, seats, screen, showtime, preference, Math.max(1, selectedSeatIds.length));
+    return scoreSeat(
+      hoveredSeat,
+      seats,
+      screen,
+      showtime,
+      preference,
+      Math.max(1, selectedSeatIds.length)
+    );
   }, [hoveredSeat, seats, screen, showtime, preference, selectedSeatIds.length]);
 
-  // Group rows by category from back (Recliner) down toward Screen (Silver)
   const sections = useMemo(() => {
     const grouped: { category: SeatCategory; price: number; rows: string[] }[] = [];
     const reversedRows = [...screen.rows].reverse();
@@ -63,98 +69,100 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
     const isRecommended = recommendedSeatIds.has(seat.id);
     const isPremiumTier = seat.category === 'premium' || seat.category === 'recliner';
 
+    // Champagne Gold Selected Seats
     if (isSelected) {
-      return 'bg-[#3B82F6] border-[#60A5FA] text-white shadow-[0_0_12px_rgba(59,130,246,0.65)] scale-105';
+      return 'bg-[#D6B46A] border-[#E8D5A3] text-[#0B0B0D] font-bold shadow-[0_0_14px_rgba(214,180,106,0.55)] scale-105';
     }
+    // Gray Occupied Seats
     if (seat.state === 'occupied') {
-      return 'bg-[#272730] border-[#3F3F46] text-[#52525B] cursor-not-allowed';
+      return 'bg-[#29292F] border-[#343238] text-[#A7A5A1]/35 cursor-not-allowed';
     }
+    // Locked / Unavailable
     if (seat.state === 'locked' || seat.state === 'unavailable') {
-      return 'bg-[#EF4444]/20 border-[#EF4444]/50 text-[#F87171] cursor-not-allowed';
+      return 'bg-[#202026] border-[#701C35]/50 text-[#A7A5A1]/40 line-through cursor-not-allowed';
     }
-    if (isRecommended) {
-      return 'bg-[#22C55E]/25 border-[#F59E0B] text-[#FBBF24] ring-1 ring-[#F59E0B]/70 hover:bg-[#22C55E]/40';
-    }
+    // Burgundy Premium Seats (with Gold ring if Recommended)
     if (isPremiumTier) {
-      return `bg-[#F59E0B]/15 border-[#F59E0B]/55 text-[#FDE68A] hover:bg-[#22C55E]/30 hover:border-[#22C55E] ${
-        isFocused ? 'ring-2 ring-white' : ''
-      }`;
+      return `bg-[#701C35]/75 border-${isRecommended ? '[#D6B46A]' : '[#8D2645]'} text-[#F5F1E8] hover:bg-[#8A2342] hover:border-[#D6B46A] ${
+        isRecommended ? 'ring-1 ring-[#D6B46A]/85' : ''
+      } ${isFocused ? 'ring-2 ring-[#E8D5A3]' : ''}`;
     }
-    return `bg-[#22C55E]/18 border-[#22C55E]/55 text-[#86EFAC] hover:bg-[#22C55E]/35 hover:text-white ${
-      isFocused ? 'ring-2 ring-white' : ''
-    }`;
+    // Muted Green Available Seats (with Gold ring if Recommended)
+    return `bg-[#79A88A]/22 border-${isRecommended ? '[#D6B46A]' : '[#79A88A]/60'} text-[#F5F1E8] hover:bg-[#79A88A]/40 hover:border-[#E8D5A3] ${
+      isRecommended ? 'ring-1 ring-[#D6B46A]/85' : ''
+    } ${isFocused ? 'ring-2 ring-[#E8D5A3]' : ''}`;
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-white/10 bg-[#111114] p-4 sm:p-5">
-      {/* Legend */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#D4D4D8]">
+    <div className="flex flex-col rounded-2xl border border-[#343238] bg-[#151519] p-4 sm:p-5">
+      {/* Luxury Legend */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#343238] pb-3.5">
+        <div className="flex flex-wrap items-center gap-3.5 text-[11px] text-[#F5F1E8]/90">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-[#22C55E]/70 bg-[#22C55E]/25" />
+            <span className="h-3 w-3 rounded border border-[#79A88A]/70 bg-[#79A88A]/30" />
             Available
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-[#60A5FA] bg-[#3B82F6]" />
+            <span className="h-3 w-3 rounded border border-[#E8D5A3] bg-[#D6B46A]" />
             Selected
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-[#3F3F46] bg-[#272730]" />
+            <span className="h-3 w-3 rounded border border-[#8D2645] bg-[#701C35]" />
+            Premium (Burgundy)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded border border-[#343238] bg-[#29292F]" />
             Occupied
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-[#F59E0B]/70 bg-[#F59E0B]/20" />
-            Premium / Recommended
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-[#EF4444]/60 bg-[#EF4444]/25" />
-            Locked / Unavailable
+            <span className="h-3 w-3 rounded border border-[#D6B46A] bg-transparent ring-1 ring-[#D6B46A]" />
+            Recommended
           </span>
         </div>
 
-        <span className="text-[11px] text-[#A1A1AA]">
-          Max {maxSeats} seats • {selectedSeatIds.length}/{maxSeats} selected
+        <span className="text-[11px] text-[#A7A5A1]">
+          Max {maxSeats} seats • <span className="text-[#D6B46A]">{selectedSeatIds.length}/{maxSeats}</span> selected
         </span>
       </div>
 
-      {/* Hover Seat Telemetry */}
-      <div className="mb-4 flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#18181F] px-3.5 py-2 text-xs">
+      {/* Hover Telemetry */}
+      <div className="mb-4 flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-[#343238] bg-[#202026] px-3.5 py-2 text-xs">
         {hoveredSeat && hoveredBreakdown ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display font-bold text-white">Seat {hoveredSeat.id}</span>
-              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase text-[#F59E0B]">
+              <span className="font-movie font-bold text-[#F5F1E8]">Seat {hoveredSeat.id}</span>
+              <span className="rounded border border-[#D6B46A]/35 bg-[#151519] px-1.5 py-0.5 text-[10px] uppercase text-[#E8D5A3]">
                 {formatSeatCategory(hoveredSeat.category)}
               </span>
-              <span className="text-[#22C55E] font-semibold">
+              <span className="font-semibold text-[#79A88A]">
                 {formatCurrency(hoveredSeat.price)}
               </span>
-              <span className="hidden text-[#A1A1AA] sm:inline">
+              <span className="hidden text-[#A7A5A1] sm:inline">
                 • {hoveredSeat.distanceMeters}m from screen • {hoveredSeat.viewingAngleDeg}° angle
               </span>
             </div>
-            <span className="shrink-0 font-semibold text-[#F59E0B]">
+            <span className="shrink-0 font-semibold text-[#D6B46A]">
               View Score: {hoveredBreakdown.totalScore}/100
             </span>
           </>
         ) : (
-          <div className="flex items-center gap-2 text-[#A1A1AA]">
-            <Info className="h-3.5 w-3.5 text-[#E11D48]" />
+          <div className="flex items-center gap-2 text-[#A7A5A1]">
+            <Info className="h-3.5 w-3.5 text-[#D6B46A]" />
             <span>Hover any seat for sightline score & price, or click to select & preview in 3D.</span>
           </div>
         )}
       </div>
 
-      {/* Scrollable Seat Grid */}
+      {/* Scrollable Auditorium Map */}
       <div className="overflow-x-auto pb-2">
         <div className="mx-auto min-w-[540px] max-w-[680px] space-y-5">
           {sections.map((section) => (
             <div key={section.category} className="space-y-2">
-              <div className="flex items-center justify-between border-b border-white/5 pb-1 text-[11px]">
-                <span className="font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  {formatSeatCategory(section.category)} Class
+              <div className="flex items-center justify-between border-b border-[#343238] pb-1 text-[11px]">
+                <span className="font-semibold uppercase tracking-[0.18em] text-[#A7A5A1]">
+                  {formatSeatCategory(section.category)} Suite
                 </span>
-                <span className="font-semibold text-white">{formatCurrency(section.price)}</span>
+                <span className="font-semibold text-[#E8D5A3]">{formatCurrency(section.price)}</span>
               </div>
 
               <div className="space-y-1.5">
@@ -165,7 +173,7 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
 
                   return (
                     <div key={rowLabel} className="flex items-center justify-center gap-1.5">
-                      <span className="w-5 text-center text-[11px] font-semibold text-[#71717A]">
+                      <span className="w-5 text-center text-[11px] font-semibold text-[#A7A5A1]">
                         {rowLabel}
                       </span>
 
@@ -195,7 +203,7 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
                               >
                                 {seat.col}
                                 {recommendedSeatIds.has(seat.id) && !selectedSet.has(seat.id) && (
-                                  <Sparkles className="absolute -right-1 -top-1 h-2.5 w-2.5 text-[#F59E0B]" />
+                                  <Sparkles className="absolute -right-1 -top-1 h-2.5 w-2.5 text-[#D6B46A]" />
                                 )}
                               </button>
                               {hasAisle && <div className="w-4 sm:w-5" aria-hidden="true" />}
@@ -204,7 +212,7 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
                         })}
                       </div>
 
-                      <span className="w-5 text-center text-[11px] font-semibold text-[#71717A]">
+                      <span className="w-5 text-center text-[11px] font-semibold text-[#A7A5A1]">
                         {rowLabel}
                       </span>
                     </div>
@@ -216,9 +224,9 @@ export const SeatMap2D: React.FC<SeatMap2DProps> = ({
 
           {/* Screen Orientation Footer */}
           <div className="pt-6 text-center">
-            <div className="mx-auto h-2.5 w-4/5 rounded-b-full bg-gradient-to-r from-transparent via-white/85 to-transparent cinema-screen-glow" />
-            <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A1A1AA]">
-              <Eye className="h-3.5 w-3.5 text-[#E11D48]" /> All Eyes This Way • {screen.format} Screen ({screen.screenWidthMeters}m)
+            <div className="mx-auto h-2 w-4/5 rounded-b-full bg-gradient-to-r from-transparent via-[#E8D5A3]/85 to-transparent cinema-screen-glow" />
+            <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A7A5A1]">
+              <Eye className="h-3.5 w-3.5 text-[#D6B46A]" /> All Eyes This Way • {screen.format} Screen ({screen.screenWidthMeters}m)
             </p>
           </div>
         </div>

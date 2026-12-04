@@ -1,4 +1,4 @@
-import { Screen, SeatCategory, Showtime, Theatre } from '@/types';
+import { Movie, Screen, SeatCategory, Showtime, Theatre } from '@/types';
 
 const STANDARD_ROW_CATEGORIES: Record<string, SeatCategory> = {
   A: 'silver',
@@ -76,7 +76,7 @@ export const MOCK_THEATRES: Theatre[] = [
     address: 'Velachery Main Rd, Indira Gandhi Nagar, Chennai',
     distanceKm: 3.4,
     formats: ['IMAX 2D', 'Dolby Atmos', '4DX', '2D'],
-    facilities: ['4K Laser', 'Dolby Atmos', 'Recliners', 'Valet Parking', 'Gourmet F&B'],
+    facilities: ['4K Laser', 'Dolby Atmos', 'Recliners', 'Valet Parking'],
     partnerId: 'partner-chennai-1',
     screens: [
       createStandardScreen('scr-chn-1', 'pvr-luxe-chennai', 'Audi 01 • IMAX Laser', 'IMAX 2D'),
@@ -90,26 +90,12 @@ export const MOCK_THEATRES: Theatre[] = [
     area: 'Royapettah',
     address: '8, Thiru-Vi-Ka Rd, Royapettah, Chennai',
     distanceKm: 5.1,
-    formats: ['Dolby Atmos', '2D', '3D'],
-    facilities: ['Dolby Atmos', 'Signature Popcorn', 'Wheelchair Access', 'EV Charging'],
+    formats: ['Dolby Atmos', '2D'],
+    facilities: ['Dolby Atmos', 'Wheelchair Access', 'EV Charging'],
     partnerId: 'partner-chennai-2',
     screens: [
       createStandardScreen('scr-chn-3', 'sathyam-royapettah', 'Sathyam Main Screen', 'Dolby Atmos'),
       createBoutiqueScreen('scr-chn-4', 'sathyam-royapettah', 'Studio 5', '2D'),
-    ],
-  },
-  {
-    id: 'inox-marina-chennai',
-    name: 'INOX Insignia Marina Mall',
-    cityId: 'chennai',
-    area: 'OMR Egattur',
-    address: 'Old Mahabalipuram Rd, Egattur, Chennai',
-    distanceKm: 8.6,
-    formats: ['4DX', 'Dolby Atmos', '2D'],
-    facilities: ['4DX Motion', 'Recliners', 'Lounge Seating', 'Parking'],
-    partnerId: 'partner-chennai-1',
-    screens: [
-      createStandardScreen('scr-chn-5', 'inox-marina-chennai', 'Audi 01 • 4DX', '4DX'),
     ],
   },
   {
@@ -128,17 +114,18 @@ export const MOCK_THEATRES: Theatre[] = [
     ],
   },
   {
-    id: 'inox-garuda-bengaluru',
-    name: 'INOX Megaplex Garuda',
-    cityId: 'bengaluru',
-    area: 'MG Road',
-    address: 'Magrath Rd, Ashok Nagar, Bengaluru',
-    distanceKm: 2.1,
-    formats: ['Dolby Atmos', '4DX', '2D'],
-    facilities: ['Dolby Atmos', '4K Projection', 'Metro Connected'],
-    partnerId: 'partner-blr-1',
+    id: 'amb-cinemas-hyd',
+    name: 'AMB Cinemas Gachibowli',
+    cityId: 'hyderabad',
+    area: 'Gachibowli',
+    address: 'Sarath City Capital Mall, Kondapur, Hyderabad',
+    distanceKm: 4.7,
+    formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
+    facilities: ['Laser 4K', 'Dolby Atmos', 'VIP Lounges', 'Parking'],
+    partnerId: 'partner-hyd-1',
     screens: [
-      createStandardScreen('scr-blr-3', 'inox-garuda-bengaluru', 'Screen 01 • Atmos', 'Dolby Atmos'),
+      createStandardScreen('scr-hyd-1', 'amb-cinemas-hyd', 'Screen 01 • Laser Atmos', 'Dolby Atmos'),
+      createBoutiqueScreen('scr-hyd-2', 'amb-cinemas-hyd', 'Screen 02 • Classic', '2D'),
     ],
   },
   {
@@ -157,17 +144,33 @@ export const MOCK_THEATRES: Theatre[] = [
     ],
   },
   {
-    id: 'amb-cinemas-hyd',
-    name: 'AMB Cinemas Gachibowli',
-    cityId: 'hyderabad',
-    area: 'Gachibowli',
-    address: 'Sarath City Capital Mall, Kondapur, Hyderabad',
-    distanceKm: 4.7,
-    formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
-    facilities: ['Laser 4K', 'Dolby Atmos', 'VIP Lounges', 'Parking'],
-    partnerId: 'partner-hyd-1',
+    id: 'pvr-select-delhi',
+    name: 'PVR Director’s Cut Select Citywalk',
+    cityId: 'delhi',
+    area: 'Saket',
+    address: 'Select Citywalk Mall, Saket District Centre, New Delhi',
+    distanceKm: 4.5,
+    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
+    facilities: ['IMAX Laser', 'Dolby Atmos', 'Butler Service', 'Valet'],
+    partnerId: 'partner-del-1',
     screens: [
-      createStandardScreen('scr-hyd-1', 'amb-cinemas-hyd', 'Screen 01 • Laser Atmos', 'Dolby Atmos'),
+      createStandardScreen('scr-del-1', 'pvr-select-delhi', 'Audi 01 • IMAX', 'IMAX 2D'),
+      createBoutiqueScreen('scr-del-2', 'pvr-select-delhi', 'Audi 02 • 2D', '2D'),
+    ],
+  },
+  {
+    id: 'inox-bund-pune',
+    name: 'INOX Insignia Bund Garden',
+    cityId: 'pune',
+    area: 'Bund Garden',
+    address: 'Bund Garden Rd, Sangamvadi, Pune',
+    distanceKm: 3.8,
+    formats: ['Dolby Atmos', 'IMAX 2D', '2D'],
+    facilities: ['4K Laser', 'Recliners', 'Valet Parking'],
+    partnerId: 'partner-pun-1',
+    screens: [
+      createStandardScreen('scr-pun-1', 'inox-bund-pune', 'Insignia Screen 01', 'Dolby Atmos'),
+      createBoutiqueScreen('scr-pun-2', 'inox-bund-pune', 'Screen 02 • 2D', '2D'),
     ],
   },
   {
@@ -185,17 +188,47 @@ export const MOCK_THEATRES: Theatre[] = [
     ],
   },
   {
-    id: 'pvr-select-delhi',
-    name: 'PVR Director’s Cut Select Citywalk',
-    cityId: 'delhi',
-    area: 'Saket',
-    address: 'Select Citywalk Mall, Saket District Centre, New Delhi',
-    distanceKm: 4.5,
+    id: 'broadway-coimbatore',
+    name: 'Broadway Cinemas IMAX',
+    cityId: 'coimbatore',
+    area: 'Avinashi Road',
+    address: 'Off Avinashi Rd, Goldwins, Coimbatore',
+    distanceKm: 5.4,
     formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
-    facilities: ['IMAX Laser', 'Dolby Atmos', 'Butler Service', 'Valet'],
-    partnerId: 'partner-del-1',
+    facilities: ['IMAX Laser', 'Dolby Atmos', 'Parking'],
+    partnerId: 'partner-cbe-1',
     screens: [
-      createStandardScreen('scr-del-1', 'pvr-select-delhi', 'Audi 01 • IMAX', 'IMAX 2D'),
+      createStandardScreen('scr-cbe-1', 'broadway-coimbatore', 'Audi 01 • Atmos', 'Dolby Atmos'),
+      createBoutiqueScreen('scr-cbe-2', 'broadway-coimbatore', 'Audi 02 • 2D', '2D'),
+    ],
+  },
+  {
+    id: 'inox-southcity-kolkata',
+    name: 'INOX South City Mall',
+    cityId: 'kolkata',
+    area: 'Prince Anwar Shah Rd',
+    address: '375, Prince Anwar Shah Rd, Jadavpur, Kolkata',
+    distanceKm: 4.3,
+    formats: ['IMAX 2D', 'Dolby Atmos', '2D'],
+    facilities: ['IMAX', '4K Projection', 'Parking'],
+    partnerId: 'partner-kol-1',
+    screens: [
+      createStandardScreen('scr-kol-1', 'inox-southcity-kolkata', 'IMAX Laser', 'IMAX 2D'),
+      createBoutiqueScreen('scr-kol-2', 'inox-southcity-kolkata', 'Audi 02 • 2D', '2D'),
+    ],
+  },
+  {
+    id: 'pvr-acropolis-ahmedabad',
+    name: 'PVR Acropolis Mall',
+    cityId: 'ahmedabad',
+    area: 'Thaltej',
+    address: 'Sarkhej - Gandhinagar Hwy, Thaltej, Ahmedabad',
+    distanceKm: 4.9,
+    formats: ['Dolby Atmos', '4DX', '2D'],
+    facilities: ['Dolby Atmos', '4K Projection', 'Parking'],
+    partnerId: 'partner-amd-1',
+    screens: [
+      createStandardScreen('scr-amd-1', 'pvr-acropolis-ahmedabad', 'Audi 01 • Atmos', 'Dolby Atmos'),
     ],
   },
 ];
@@ -238,7 +271,6 @@ function generateShowSeatsState(
     for (let col = 1; col <= screen.seatsPerRow; col++) {
       const seatId = `${row}${col}`;
       const r = nextRand();
-      // Keep a good mix of center & side seats open so Smart Seat Finder always finds great seats
       const isSweetSpot = ['F', 'G', 'H', 'I'].includes(row) && col >= 5 && col <= 10;
       const effectiveThreshold = isSweetSpot ? occupancyRatio * 0.58 : occupancyRatio;
 
@@ -256,23 +288,30 @@ function generateShowSeatsState(
 }
 
 const SHOW_SLOTS = [
-  { time: '10:15', factor: 0.85, occ: 0.25 },
-  { time: '13:45', factor: 0.95, occ: 0.36 },
-  { time: '17:15', factor: 1.0, occ: 0.52 },
-  { time: '20:30', factor: 1.15, occ: 0.64 },
+  { time: '10:30', factor: 0.85, occ: 0.25 },
+  { time: '14:00', factor: 0.95, occ: 0.36 },
+  { time: '17:30', factor: 1.0, occ: 0.52 },
+  { time: '20:45', factor: 1.15, occ: 0.64 },
   { time: '22:45', factor: 1.0, occ: 0.3 },
 ];
 
-export function generateInitialShowtimes(movieIds: string[]): Showtime[] {
+/**
+ * Generates showtime inventory ONLY for movies currently showing in that city.
+ * Never invents theatrical tickets for upcoming/streaming-only movies or unsupported cities.
+ */
+export function generateCityScopedShowtimes(movies: Movie[]): Showtime[] {
   const dates = getUpcomingDates(4);
   const showtimes: Showtime[] = [];
+  const nowShowing = movies.filter((m) => m.status === 'now_showing');
 
   MOCK_THEATRES.forEach((theatre) => {
+    const cityMovies = nowShowing.filter((m) => m.theatricalCities.includes(theatre.cityId));
+    if (cityMovies.length === 0) return;
+
     theatre.screens.forEach((screen, sIdx) => {
       dates.forEach((date, dIdx) => {
-        // Assign 3-4 movies per screen across slots
         SHOW_SLOTS.forEach((slot, slotIdx) => {
-          const movieId = movieIds[(sIdx + slotIdx + dIdx) % movieIds.length];
+          const movie = cityMovies[(sIdx + slotIdx + dIdx) % cityMovies.length];
           const id = `show-${theatre.id}-${screen.id}-${date}-${slot.time.replace(':', '')}`;
           const formatPremium = screen.format.includes('IMAX')
             ? 140
@@ -300,13 +339,13 @@ export function generateInitialShowtimes(movieIds: string[]): Showtime[] {
 
           showtimes.push({
             id,
-            movieId,
+            movieId: movie.id,
             theatreId: theatre.id,
             screenId: screen.id,
             date,
             time: slot.time,
             format: screen.format,
-            language: slotIdx % 2 === 0 ? 'English' : 'Tamil',
+            language: movie.language,
             prices: {
               silver: baseSilver,
               gold: baseGold,

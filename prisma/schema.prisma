@@ -1,0 +1,151 @@
+// CineBook Scalable Movie Discovery & Booking Schema (PostgreSQL + Prisma)
+// Keeps real movie metadata cleanly separated from city-based theatrical inventory.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MovieStatus {
+  NOW_SHOWING
+  UPCOMING
+  STREAMING
+  ARCHIVED
+}
+
+enum LanguageType {
+  ORIGINAL
+  DUBBED
+  SUBTITLE
+}
+
+enum StreamingAvailabilityType {
+  SUBSCRIPTION
+  RENTAL
+  PURCHASE
+  FREE_WITH_ADS
+}
+
+model Movie {
+  id                   String              @id @default(cuid())
+  tmdbId               Int                 @unique @map("tmdb_id")
+  title                String
+  originalTitle        String              @map("original_title")
+  overview             String
+  posterPath           String?             @map("poster_path")
+  backdropPath         String?             @map("backdrop_path")
+  originalLanguage     String              @map("original_language")
+  releaseDate          DateTime?           @map("release_date")
+  releaseDateConfirmed Boolean             @default(false) @map("release_date_confirmed")
+  runtime              Int?
+  rating               Float?
+  certification        String?
+  movieStatus          MovieStatus         @default(NOW_SHOWING) @map("movie_status")
+  lastUpdatedAt        DateTime            @updatedAt @map("last_updated_at")
+
+  genres               MovieGenre[]
+  languages            MovieLanguage[]
+  cast                 MovieCast[]
+  streaming            MovieStreaming[]
+  theatricalReleases   TheatricalRelease[]
+
+  @@map("movies")
+}
+
+model Genre {
+  id     Int          @id
+  name   String       @unique
+  movies MovieGenre[]
+
+  @@map("genres")
+}
+
+model MovieGenre {
+  movieId String @map("movie_id")
+  genreId Int    @map("genre_id")
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+  @@map("movie_genres")
+}
+
+model MovieLanguage {
+  id           String       @id @default(cuid())
+  movieId      String       @map("movie_id")
+  languageCode String       @map("language_code")
+  languageName String       @map("language_name")
+  languageType LanguageType @map("language_type")
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, languageCode, languageType])
+  @@map("movie_languages")
+}
+
+model Person {
+  id          Int         @id
+  name        String
+  profilePath String?     @map("profile_path")
+  credits     MovieCast[]
+
+  @@map("people")
+}
+
+model MovieCast {
+  id            String @id @default(cuid())
+  movieId       String @map("movie_id")
+  personId      Int    @map("person_id")
+  characterName String @map("character_name")
+  roleType      String @default("CAST") @map("role_type")
+  billingOrder  Int    @default(0) @map("billing_order")
+
+  movie  Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, personId, characterName])
+  @@map("movie_cast")
+}
+
+model StreamingProvider {
+  id           Int              @id
+  providerName String           @unique @map("provider_name")
+  logoUrl      String?          @map("logo_url")
+  listings     MovieStreaming[]
+
+  @@map("streaming_providers")
+}
+
+model MovieStreaming {
+  id               String                    @id @default(cuid())
+  movieId          String                    @map("movie_id")
+  providerId       Int                       @map("provider_id")
+  region           String                    @default("IN")
+  availabilityType StreamingAvailabilityType @map("availability_type")
+  officialUrl      String?                   @map("official_url")
+  lastVerifiedAt   DateTime                  @default(now()) @map("last_verified_at")
+
+  movie    Movie             @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  provider StreamingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, providerId, region, availabilityType])
+  @@map("movie_streaming")
+}
+
+model TheatricalRelease {
+  id                 String    @id @default(cuid())
+  movieId            String    @map("movie_id")
+  city               String
+  releaseDate        DateTime? @map("release_date")
+  availabilityStatus String    @map("availability_status")
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, city])
+  @@map("theatrical_releases")
+}

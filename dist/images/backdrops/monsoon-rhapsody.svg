@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#061019"/>
-      <stop offset="50%" stop-color="#151224"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#141B18"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
     <radialGradient id="glow1" cx="65%" cy="42%" r="50%">
-      <stop offset="0%" stop-color="#E11D48"/>
-      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="0%" stop-color="#79A88A"/>
+      <stop offset="45%" stop-color="#D6B46A"/>
       <stop offset="100%" stop-color="transparent"/>
     </radialGradient>
     <linearGradient id="leftVignette" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#09090B" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#09090B" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#09090B" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0.94"/>
+      <stop offset="55%" stop-color="#0B0B0D" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.72"/>
     </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
-  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.3"/>
+  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.26"/>
   <g transform="translate(300, 0)">
     
-        <circle cx="650" cy="367" r="234" fill="#E11D48" opacity="0.25"/>
-        <path d="M0 407 Q 325 347, 650 407 T 1300 407 L 1300 900 L 0 900 Z" fill="#38BDF8" opacity="0.18"/>
-        <path d="M0 442 Q 390 392, 780 442 T 1300 442 L 1300 900 L 0 900 Z" fill="#E11D48" opacity="0.22"/>
+        <circle cx="650" cy="358" r="221.00000000000003" fill="#D6B46A" opacity="0.22"/>
+        <path d="M0 398 Q 325 338, 650 398 T 1300 398 L 1300 900 L 0 900 Z" fill="#79A88A" opacity="0.16"/>
+        <path d="M0 433 Q 390 383, 780 433 T 1300 433 L 1300 900 L 0 900 Z" fill="#D6B46A" opacity="0.2"/>
       
   </g>
   <rect width="1600" height="900" fill="url(#leftVignette)"/>
