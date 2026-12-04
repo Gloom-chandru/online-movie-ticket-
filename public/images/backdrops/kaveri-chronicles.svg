@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#120C06"/>
+      <stop offset="50%" stop-color="#271708"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="65%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <linearGradient id="leftVignette" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#09090B" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#09090B" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0.7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1060" cy="390" r="460" fill="url(#glow1)" opacity="0.3"/>
+  <g transform="translate(300, 0)">
+    
+        <circle cx="650" cy="387" r="312" fill="#F59E0B" opacity="0.18"/>
+        <path d="M 550 437 L 575 347 L 625 392 L 650 312 L 675 392 L 725 347 L 750 437 Z" fill="none" stroke="#F59E0B" stroke-width="3" opacity="0.9"/>
+      
+  </g>
+  <rect width="1600" height="900" fill="url(#leftVignette)"/>
+</svg>

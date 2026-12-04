@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#120C06"/>
+      <stop offset="55%" stop-color="#271708"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="transparent"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <circle cx="300" cy="340" r="260" fill="url(#glow1)" opacity="0.24"/>
+  
+        <circle cx="300" cy="387" r="144" fill="#F59E0B" opacity="0.18"/>
+        <path d="M 200 437 L 225 347 L 275 392 L 300 312 L 325 392 L 375 347 L 400 437 Z" fill="none" stroke="#F59E0B" stroke-width="3" opacity="0.9"/>
+      
+  <rect y="480" width="600" height="420" fill="url(#fadeBottom)"/>
+  <rect x="28" y="28" width="544" height="844" rx="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+  <text x="300" y="76" text-anchor="middle" fill="#D97706" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="5">CINEBOOK ORIGINAL SELECTION</text>
+  <text x="300" y="710" text-anchor="middle" fill="#A1A1AA" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="4">FORGED IN GOLD AND THUNDER</text>
+  <text x="300" y="768" text-anchor="middle" fill="#FAFAFA" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="2">THE KAVERI EMPIRE</text>
+  <line x1="210" y1="794" x2="390" y2="794" stroke="#F59E0B" stroke-width="2.5"/>
+  <text x="300" y="832" text-anchor="middle" fill="#D4D4D8" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" letter-spacing="3">A FILM BY MANI SUNDARAM</text>
+</svg>
