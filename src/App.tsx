@@ -13,7 +13,6 @@ import { NotFoundPage } from '@/pages/home/NotFoundPage';
 import { OffersPage } from '@/pages/home/OffersPage';
 import { MovieDetailsPage } from '@/pages/movies/MovieDetailsPage';
 import { MoviesPage } from '@/pages/movies/MoviesPage';
-import { PartnerDashboardPage } from '@/pages/partner/PartnerDashboardPage';
 import { ProfileDashboardPage } from '@/pages/profile/ProfileDashboardPage';
 import { SmartSeatFinderPage } from '@/pages/seats/SmartSeatFinderPage';
 import { CinemasPage } from '@/pages/theatres/CinemasPage';
@@ -59,7 +58,7 @@ export function App() {
             <Route
               path="/profile"
               element={
-                <ProtectedRoute allowedRoles={['USER', 'ADMIN', 'THEATRE_PARTNER']}>
+                <ProtectedRoute allowedRoles={['USER', 'ADMIN']}>
                   <ProfileDashboardPage />
                 </ProtectedRoute>
               }
@@ -67,7 +66,7 @@ export function App() {
             <Route
               path="/profile/bookings"
               element={
-                <ProtectedRoute allowedRoles={['USER', 'ADMIN', 'THEATRE_PARTNER']}>
+                <ProtectedRoute allowedRoles={['USER', 'ADMIN']}>
                   <ProfileDashboardPage />
                 </ProtectedRoute>
               }
@@ -75,7 +74,7 @@ export function App() {
             <Route
               path="/profile/settings"
               element={
-                <ProtectedRoute allowedRoles={['USER', 'ADMIN', 'THEATRE_PARTNER']}>
+                <ProtectedRoute allowedRoles={['USER', 'ADMIN']}>
                   <ProfileDashboardPage />
                 </ProtectedRoute>
               }
@@ -130,29 +129,11 @@ export function App() {
                 </ProtectedRoute>
               }
             />
-
-            {/* Theatre Partner Dashboard */}
             <Route
-              path="/partner"
+              path="/admin/payments"
               element={
-                <ProtectedRoute allowedRoles={['THEATRE_PARTNER', 'ADMIN']}>
-                  <PartnerDashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/partner/shows"
-              element={
-                <ProtectedRoute allowedRoles={['THEATRE_PARTNER', 'ADMIN']}>
-                  <PartnerDashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/partner/reports"
-              element={
-                <ProtectedRoute allowedRoles={['THEATRE_PARTNER', 'ADMIN']}>
-                  <PartnerDashboardPage />
+                <ProtectedRoute allowedRoles={['ADMIN']}>
+                  <AdminDashboardPage />
                 </ProtectedRoute>
               }
             />

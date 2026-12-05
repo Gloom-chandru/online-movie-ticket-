@@ -13,8 +13,8 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const styles: Record<NonNullable<BadgeProps['variant']>, string> = {
     default: 'bg-[#F8FAFC] text-[var(--text-heading)] border border-[var(--border)]',
-    primary: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/35 font-bold',
-    gold: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/35 font-bold',
+    primary: 'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/35 font-bold',
+    gold: 'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/35 font-bold',
     burgundy: 'bg-[var(--primary)] text-[var(--surface)] border border-[var(--primary)] font-bold',
     success: 'bg-[#ECFDF5] text-[var(--success)] border border-[var(--success)]/30 font-semibold',
     warning: 'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/30 font-semibold',

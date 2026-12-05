@@ -22,6 +22,7 @@ import { Modal } from '@/components/common/Modal';
 import { useApp } from '@/context/AppContext';
 import { downloadDigitalTicket } from '@/pages/booking/BookingSuccessPage';
 import { bookingService } from '@/services/bookingService';
+import { paymentService } from '@/services/paymentService';
 import { Booking } from '@/types';
 import { formatCurrency, formatDateLabel, getInitials } from '@/utils/format';
 
@@ -74,9 +75,14 @@ export const ProfileDashboardPage: React.FC = () => {
     return bookingService.getBookingsByUser(user.id);
   }, [user, dataVersion]);
 
-  const upcomingBookings = bookings.filter((b) => b.bookingStatus === 'UPCOMING');
+  const upcomingBookings = bookings.filter((b) =>
+    ['UPCOMING', 'CONFIRMED', 'PENDING_PAYMENT'].includes(b.bookingStatus)
+  );
   const completedBookings = bookings.filter((b) => b.bookingStatus === 'COMPLETED');
-  const cancelledBookings = bookings.filter((b) => b.bookingStatus === 'CANCELLED');
+  const cancelledBookings = bookings.filter((b) =>
+    ['CANCELLED', 'EXPIRED', 'REFUND_PENDING', 'REFUNDED'].includes(b.bookingStatus)
+  );
+  const [refundMsg, setRefundMsg] = useState<string | null>(null);
   const upcomingMovies = useMemo(
     () => movies.filter((m) => m.status === 'upcoming'),
     [movies]
@@ -84,9 +90,21 @@ export const ProfileDashboardPage: React.FC = () => {
 
   if (!user) return null;
 
-  const handleCancelBooking = (bookingId: string) => {
-    bookingService.cancelBooking(bookingId);
-    refreshData();
+  const handleCancelBooking = async (b: Booking) => {
+    const res = await paymentService.requestRefund(b.id, 'Customer requested cancellation');
+    if (res.ok) {
+      bookingService.applyRefundStatus(
+        b.id,
+        res.refund.refundStatus === 'COMPLETED' ? 'REFUNDED' : 'REFUND_PENDING',
+        res.refund.cancellationFee > 0 ? 'PARTIALLY_REFUNDED' : 'REFUNDED'
+      );
+      setRefundMsg(
+        `Cancellation processed (${res.refund.refundReference}): Refund ${formatCurrency(
+          res.refund.refundAmount
+        )} (Fee: ${formatCurrency(res.refund.cancellationFee)}) — Status: ${res.refund.refundStatus}.`
+      );
+      refreshData();
+    }
   };
 
   const handleSaveSettings = (e: React.FormEvent) => {
@@ -112,9 +130,9 @@ export const ProfileDashboardPage: React.FC = () => {
 
   const renderBookingCard = (b: Booking) => {
     const statusBadge =
-      b.bookingStatus === 'UPCOMING'
+      b.bookingStatus === 'UPCOMING' || b.bookingStatus === 'CONFIRMED'
         ? 'success'
-        : b.bookingStatus === 'COMPLETED'
+        : b.bookingStatus === 'COMPLETED' || b.bookingStatus === 'PENDING_PAYMENT'
         ? 'gold'
         : 'danger';
 
@@ -169,9 +187,9 @@ export const ProfileDashboardPage: React.FC = () => {
           <Button size="sm" variant="outline" onClick={() => downloadDigitalTicket(b)}>
             <Download className="h-3.5 w-3.5" /> Download
           </Button>
-          {b.bookingStatus === 'UPCOMING' && (
-            <Button size="sm" variant="danger" onClick={() => handleCancelBooking(b.id)}>
-              <XCircle className="h-3.5 w-3.5" /> Cancel
+          {(b.bookingStatus === 'UPCOMING' || b.bookingStatus === 'CONFIRMED') && (
+            <Button size="sm" variant="danger" onClick={() => void handleCancelBooking(b)}>
+              <XCircle className="h-3.5 w-3.5" /> Cancel & Refund
             </Button>
           )}
         </div>
@@ -285,6 +303,12 @@ export const ProfileDashboardPage: React.FC = () => {
 
           {(activeTab === 'bookings' || activeTab === 'history') && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              {refundMsg && (
+                <div className="mb-4 flex items-center gap-2 rounded-xl border border-[var(--success)]/35 bg-[#ECFDF5] px-3.5 py-2.5 text-[13px] font-medium text-[var(--success)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{refundMsg}</span>
+                </div>
+              )}
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
                   {activeTab === 'history' ? 'Full Booking History' : 'My Bookings'}

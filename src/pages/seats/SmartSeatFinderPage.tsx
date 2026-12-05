@@ -23,6 +23,7 @@ import { SeatMap2D } from '@/components/seats/SeatMap2D';
 import { SmartSeatPanel } from '@/components/seats/SmartSeatPanel';
 import { useApp } from '@/context/AppContext';
 import { cinemaService } from '@/services/cinemaService';
+import { paymentService } from '@/services/paymentService';
 import { Seat, SeatPreference, SeatRecommendation } from '@/types';
 import { formatCurrency, formatDateLabel } from '@/utils/format';
 import { buildAuditoriumSeats, getSeatRecommendations } from '@/utils/seatRecommendation';
@@ -32,7 +33,7 @@ const MAX_SELECTABLE_SEATS = 6;
 export const SmartSeatFinderPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { setBookingDraft, dataVersion } = useApp();
+  const { user, setBookingDraft, dataVersion } = useApp();
 
   const bundle = useMemo(() => (id ? cinemaService.getShowtimeById(id) : null), [id, dataVersion]);
 
@@ -129,8 +130,23 @@ export const SmartSeatFinderPage: React.FC = () => {
     if (rec.seats[0]) setFocusedSeatId(rec.seats[0].id);
   };
 
-  const handleProceedToCheckout = () => {
-    if (selectedSeats.length === 0) return;
+  const [lockingSeats, setLockingSeats] = useState(false);
+
+  const handleProceedToCheckout = async () => {
+    if (selectedSeats.length === 0 || lockingSeats) return;
+    setLimitNotice(null);
+    setLockingSeats(true);
+    const lockRes = await paymentService.lockSeats(
+      showtime.id,
+      selectedSeats.map((s) => s.id),
+      user?.id ?? 'user-demo-1',
+      10
+    );
+    setLockingSeats(false);
+    if (!lockRes.ok) {
+      setLimitNotice(lockRes.error);
+      return;
+    }
     setBookingDraft({
       showtimeId: showtime.id,
       seats: selectedSeats.map((s) => ({
@@ -138,6 +154,8 @@ export const SmartSeatFinderPage: React.FC = () => {
         category: s.category,
         price: s.price,
       })),
+      lockId: lockRes.lock.id,
+      lockExpiresAt: lockRes.lock.expiresAt,
     });
     navigate('/checkout');
   };
@@ -224,7 +242,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       </div>
 
       {/* Recommendations */}
-      <div className="mb-6">
+      <div className="mb-6 min-w-0">
         <SmartSeatPanel
           groupSize={groupSize}
           onGroupSizeChange={setGroupSize}
@@ -241,7 +259,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       </div>
 
       {limitNotice && (
-        <div className="mb-4 rounded-xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--primary)]">
+        <div className="mb-4 rounded-xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--primary-hover)]">
           {limitNotice}
         </div>
       )}
@@ -249,7 +267,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       {/* Split 2D / 3D Canvas */}
       <div className={`grid gap-6 ${viewMode === 'split' ? 'lg:grid-cols-12' : 'grid-cols-1'}`}>
         {(viewMode === 'split' || viewMode === '2d') && (
-          <div className={viewMode === 'split' ? 'lg:col-span-6' : ''}>
+          <div className={viewMode === 'split' ? 'min-w-0 lg:col-span-6' : 'min-w-0'}>
             <SeatMap2D
               screen={screen}
               showtime={showtime}
@@ -266,7 +284,7 @@ export const SmartSeatFinderPage: React.FC = () => {
         )}
 
         {(viewMode === 'split' || viewMode === '3d') && (
-          <div className={viewMode === 'split' ? 'lg:col-span-6 min-h-[500px]' : 'min-h-[560px]'}>
+          <div className={viewMode === 'split' ? 'min-w-0 lg:col-span-6 min-h-[500px]' : 'min-w-0 min-h-[560px]'}>
             <CinemaAuditorium3D
               movie={movie}
               screen={screen}
@@ -283,7 +301,7 @@ export const SmartSeatFinderPage: React.FC = () => {
       </div>
 
       {/* Seat Comparison */}
-      <div className="mt-6">
+      <div className="mt-6 min-w-0">
         <SeatComparisonPanel
           seats={seats}
           screen={screen}
@@ -347,10 +365,11 @@ export const SmartSeatFinderPage: React.FC = () => {
             )}
             <Button
               size="lg"
-              disabled={selectedSeats.length === 0}
-              onClick={handleProceedToCheckout}
+              disabled={selectedSeats.length === 0 || lockingSeats}
+              onClick={() => void handleProceedToCheckout()}
             >
-              Continue to Checkout <ArrowRight className="h-4 w-4" />
+              {lockingSeats ? 'Locking Seats...' : 'Continue to Checkout'}{' '}
+              <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </div>

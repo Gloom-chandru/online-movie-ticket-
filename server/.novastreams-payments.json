@@ -1,0 +1,205 @@
+{
+  "seatLocks": [
+    {
+      "id": "lock_1796408987508_izz7",
+      "showId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-04-1100",
+      "seatIds": [
+        "R6-7",
+        "R6-8"
+      ],
+      "userId": "user-demo-1",
+      "expiresAt": "2026-12-04T18:39:47.508Z",
+      "lockStatus": "CONVERTED",
+      "createdAt": "2026-12-04T18:29:47.508Z"
+    },
+    {
+      "id": "lock_1796408919158_kbyi",
+      "showId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-04-1100",
+      "seatIds": [
+        "R7-7",
+        "R7-8"
+      ],
+      "userId": "user-demo-1",
+      "expiresAt": "2026-12-04T18:38:39.158Z",
+      "lockStatus": "CONVERTED",
+      "createdAt": "2026-12-04T18:28:39.158Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": "pay_1796409015868_ghmp",
+      "bookingId": "bk-1796408997594",
+      "bookingRef": "NS-BUK-3823",
+      "customerName": "Timur Rakhimov",
+      "customerEmail": "timur@novastreams.uz",
+      "customerPhone": "+998 90 123 45 67",
+      "provider": "uzum",
+      "paymentMethod": "uzum_bank",
+      "providerTransactionId": "UZUM_TX_MX9BJNSS",
+      "idempotencyKey": "idem_bk-1796408997594_uzum_uzum_bank_106000",
+      "amount": 106000,
+      "currency": "UZS",
+      "paymentStatus": "SUCCESS",
+      "sandboxMode": true,
+      "hostedCheckoutUrl": "/checkout?tx=pay_1796409015868_ghmp&ref=NS-BUK-3823&provider=uzum&method=uzum_bank",
+      "createdAt": "2026-12-04T18:30:15.868Z",
+      "updatedAt": "2026-12-05T05:23:13.009Z",
+      "events": [
+        {
+          "id": "pe_1796448193009_0p3z",
+          "paymentId": "pay_1796409015868_ghmp",
+          "eventType": "SERVER_VERIFY_SUCCESS",
+          "providerReference": "UZUM_TX_MX9BJNSS",
+          "verificationStatus": "SUCCESS",
+          "eventPayload": "{\"verified\":true,\"status\":\"SUCCESS\",\"providerReference\":\"UZUM_TX_MX9BJNSS\",\"reason\":\"Uzum Bank Merchant API verified transaction UZUM_TX_MX9BJNSS for 1,06,000 UZS.\"}",
+          "createdAt": "2026-12-05T05:23:13.009Z"
+        },
+        {
+          "id": "pe_1796409015868_ou4b",
+          "paymentId": "pay_1796409015868_ghmp",
+          "eventType": "PAYMENT_CREATED",
+          "providerReference": "UZUM_TX_MX9BJNSS",
+          "verificationStatus": "INITIATED",
+          "eventPayload": "{\"provider\":\"uzum\",\"method\":\"uzum_bank\",\"amount\":106000,\"currency\":\"UZS\"}",
+          "createdAt": "2026-12-04T18:30:15.868Z"
+        }
+      ]
+    },
+    {
+      "id": "pay_1796408997608_46r5",
+      "bookingId": "bk-1796408997594",
+      "bookingRef": "NS-BUK-3823",
+      "customerName": "Timur Rakhimov",
+      "customerEmail": "timur@novastreams.uz",
+      "customerPhone": "+998 90 123 45 67",
+      "provider": "octo",
+      "paymentMethod": "visa",
+      "providerTransactionId": "OCTO_TX_MX9BJ9PK",
+      "idempotencyKey": "idem_bk-1796408997594_octo_visa_106000",
+      "amount": 106000,
+      "currency": "UZS",
+      "paymentStatus": "FAILED",
+      "sandboxMode": true,
+      "hostedCheckoutUrl": "/checkout?tx=pay_1796408997608_46r5&ref=NS-BUK-3823&provider=octo&method=visa",
+      "createdAt": "2026-12-04T18:29:57.608Z",
+      "updatedAt": "2026-12-04T18:30:05.569Z",
+      "events": [
+        {
+          "id": "pe_1796409005569_46j5",
+          "paymentId": "pay_1796408997608_46r5",
+          "eventType": "SERVER_VERIFY_FAILED",
+          "providerReference": "OCTO_TX_MX9BJ9PK",
+          "verificationStatus": "FAILED",
+          "eventPayload": "{\"verified\":false,\"status\":\"FAILED\",\"reason\":\"Octo by Octobank sandbox declined authorization (simulated insufficient funds / card limit).\"}",
+          "createdAt": "2026-12-04T18:30:05.569Z"
+        },
+        {
+          "id": "pe_1796408997608_0bbs",
+          "paymentId": "pay_1796408997608_46r5",
+          "eventType": "PAYMENT_CREATED",
+          "providerReference": "OCTO_TX_MX9BJ9PK",
+          "verificationStatus": "INITIATED",
+          "eventPayload": "{\"provider\":\"octo\",\"method\":\"visa\",\"amount\":106000,\"currency\":\"UZS\"}",
+          "createdAt": "2026-12-04T18:29:57.608Z"
+        }
+      ],
+      "failureMessage": "Octo by Octobank sandbox declined authorization (simulated insufficient funds / card limit)."
+    },
+    {
+      "id": "pay_1796408929668_nhwt",
+      "bookingId": "bk-1796408929653",
+      "bookingRef": "NS-BUK-6338",
+      "customerName": "Timur Rakhimov",
+      "customerEmail": "timur@novastreams.uz",
+      "customerPhone": "+998 90 123 45 67",
+      "provider": "uzum",
+      "paymentMethod": "uzcard",
+      "providerTransactionId": "UZUM_TX_MX9BHTAC",
+      "idempotencyKey": "idem_bk-1796408929653_uzum_uzcard_106000",
+      "amount": 106000,
+      "currency": "UZS",
+      "paymentStatus": "SUCCESS",
+      "sandboxMode": true,
+      "hostedCheckoutUrl": "/checkout?tx=pay_1796408929668_nhwt&ref=NS-BUK-6338&provider=uzum&method=uzcard",
+      "createdAt": "2026-12-04T18:28:49.668Z",
+      "updatedAt": "2026-12-04T18:29:30.652Z",
+      "events": [
+        {
+          "id": "pe_1796408970652_9bmd",
+          "paymentId": "pay_1796408929668_nhwt",
+          "eventType": "SERVER_VERIFY_SUCCESS",
+          "providerReference": "UZUM_TX_MX9BHTAC",
+          "verificationStatus": "SUCCESS",
+          "eventPayload": "{\"verified\":true,\"status\":\"SUCCESS\",\"providerReference\":\"UZUM_TX_MX9BHTAC\",\"reason\":\"Uzum Bank Merchant API verified transaction UZUM_TX_MX9BHTAC for 1,06,000 UZS.\"}",
+          "createdAt": "2026-12-04T18:29:30.652Z"
+        },
+        {
+          "id": "pe_1796408929668_grnz",
+          "paymentId": "pay_1796408929668_nhwt",
+          "eventType": "PAYMENT_CREATED",
+          "providerReference": "UZUM_TX_MX9BHTAC",
+          "verificationStatus": "INITIATED",
+          "eventPayload": "{\"provider\":\"uzum\",\"method\":\"uzcard\",\"amount\":106000,\"currency\":\"UZS\"}",
+          "createdAt": "2026-12-04T18:28:49.668Z"
+        }
+      ]
+    }
+  ],
+  "refunds": [],
+  "paymentEvents": [
+    {
+      "id": "pe_1796448193009_0p3z",
+      "paymentId": "pay_1796409015868_ghmp",
+      "eventType": "SERVER_VERIFY_SUCCESS",
+      "providerReference": "UZUM_TX_MX9BJNSS",
+      "verificationStatus": "SUCCESS",
+      "eventPayload": "{\"verified\":true,\"status\":\"SUCCESS\",\"providerReference\":\"UZUM_TX_MX9BJNSS\",\"reason\":\"Uzum Bank Merchant API verified transaction UZUM_TX_MX9BJNSS for 1,06,000 UZS.\"}",
+      "createdAt": "2026-12-05T05:23:13.009Z"
+    },
+    {
+      "id": "pe_1796409015868_ou4b",
+      "paymentId": "pay_1796409015868_ghmp",
+      "eventType": "PAYMENT_CREATED",
+      "providerReference": "UZUM_TX_MX9BJNSS",
+      "verificationStatus": "INITIATED",
+      "eventPayload": "{\"provider\":\"uzum\",\"method\":\"uzum_bank\",\"amount\":106000,\"currency\":\"UZS\"}",
+      "createdAt": "2026-12-04T18:30:15.868Z"
+    },
+    {
+      "id": "pe_1796409005569_46j5",
+      "paymentId": "pay_1796408997608_46r5",
+      "eventType": "SERVER_VERIFY_FAILED",
+      "providerReference": "OCTO_TX_MX9BJ9PK",
+      "verificationStatus": "FAILED",
+      "eventPayload": "{\"verified\":false,\"status\":\"FAILED\",\"reason\":\"Octo by Octobank sandbox declined authorization (simulated insufficient funds / card limit).\"}",
+      "createdAt": "2026-12-04T18:30:05.569Z"
+    },
+    {
+      "id": "pe_1796408997608_0bbs",
+      "paymentId": "pay_1796408997608_46r5",
+      "eventType": "PAYMENT_CREATED",
+      "providerReference": "OCTO_TX_MX9BJ9PK",
+      "verificationStatus": "INITIATED",
+      "eventPayload": "{\"provider\":\"octo\",\"method\":\"visa\",\"amount\":106000,\"currency\":\"UZS\"}",
+      "createdAt": "2026-12-04T18:29:57.608Z"
+    },
+    {
+      "id": "pe_1796408970652_9bmd",
+      "paymentId": "pay_1796408929668_nhwt",
+      "eventType": "SERVER_VERIFY_SUCCESS",
+      "providerReference": "UZUM_TX_MX9BHTAC",
+      "verificationStatus": "SUCCESS",
+      "eventPayload": "{\"verified\":true,\"status\":\"SUCCESS\",\"providerReference\":\"UZUM_TX_MX9BHTAC\",\"reason\":\"Uzum Bank Merchant API verified transaction UZUM_TX_MX9BHTAC for 1,06,000 UZS.\"}",
+      "createdAt": "2026-12-04T18:29:30.652Z"
+    },
+    {
+      "id": "pe_1796408929668_grnz",
+      "paymentId": "pay_1796408929668_nhwt",
+      "eventType": "PAYMENT_CREATED",
+      "providerReference": "UZUM_TX_MX9BHTAC",
+      "verificationStatus": "INITIATED",
+      "eventPayload": "{\"provider\":\"uzum\",\"method\":\"uzcard\",\"amount\":106000,\"currency\":\"UZS\"}",
+      "createdAt": "2026-12-04T18:28:49.668Z"
+    }
+  ]
+}

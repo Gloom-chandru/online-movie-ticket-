@@ -14,7 +14,6 @@ datasource db {
 enum UserRole {
   USER
   ADMIN
-  THEATRE_PARTNER
 }
 
 enum MovieStatus {
@@ -50,14 +49,42 @@ enum SeatStatusEnum {
 }
 
 enum BookingStatusEnum {
+  PENDING_PAYMENT
+  CONFIRMED
   UPCOMING
   COMPLETED
   CANCELLED
+  EXPIRED
+  REFUND_PENDING
+  REFUNDED
 }
 
 enum PaymentStatusEnum {
+  CREATED
+  PENDING
+  PROCESSING
+  SUCCESS
   PAID
+  FAILED
+  CANCELLED
   REFUNDED
+  PARTIALLY_REFUNDED
+  EXPIRED
+}
+
+enum SeatLockStatusEnum {
+  ACTIVE
+  RELEASED
+  EXPIRED
+  CONVERTED
+}
+
+enum RefundStatusEnum {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
 }
 
 // ==========================================
@@ -154,6 +181,7 @@ model Seat {
   theatre      Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
   screen       Screen        @relation(fields: [screenId], references: [id], onDelete: Cascade)
   bookingSeats BookingSeat[]
+  seatLocks    SeatLock[]
 
   @@unique([screenId, rowNumber, seatNumber])
   @@map("seats")
@@ -289,16 +317,17 @@ model TheatricalRelease {
 // ==========================================
 
 model User {
-  id               String    @id @default(cuid())
+  id               String     @id @default(cuid())
   name             String
-  email            String    @unique
+  email            String     @unique
   phone            String?
-  passwordHash     String?   @map("password_hash")
-  role             UserRole  @default(USER)
-  cityId           String    @default("bukhara") @map("city_id")
-  partnerTheatreId String?   @map("partner_theatre_id")
-  createdAt        DateTime  @default(now()) @map("created_at")
+  countryCode      String     @default("+998") @map("country_code")
+  passwordHash     String?    @map("password_hash")
+  role             UserRole   @default(USER)
+  cityId           String     @default("bukhara") @map("city_id")
+  createdAt        DateTime   @default(now()) @map("created_at")
   bookings         Booking[]
+  seatLocks        SeatLock[]
 
   @@map("users")
 }
@@ -323,6 +352,7 @@ model Show {
   movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
   bookings     Booking[]
   bookingSeats BookingSeat[]
+  seatLocks    SeatLock[]
 
   @@unique([screenId, showDate, showTime])
   @@map("shows")
@@ -334,6 +364,9 @@ model Booking {
   userId         String            @map("user_id")
   showId         String            @map("show_id")
   theatreId      String            @map("theatre_id")
+  customerName   String?           @map("customer_name")
+  customerEmail  String?           @map("customer_email")
+  customerPhone  String?           @map("customer_phone")
   subtotal       Int
   convenienceFee Int               @map("convenience_fee")
   taxes          Int
@@ -342,15 +375,16 @@ model Booking {
   totalAmount    Int               @map("total_amount")
   currency       String            @default("UZS")
   paymentMethod  String            @map("payment_method")
-  paymentStatus  PaymentStatusEnum @default(PAID) @map("payment_status")
-  bookingStatus  BookingStatusEnum @default(UPCOMING) @map("booking_status")
+  paymentStatus  PaymentStatusEnum @default(PENDING) @map("payment_status")
+  bookingStatus  BookingStatusEnum @default(PENDING_PAYMENT) @map("booking_status")
   qrPayload      String            @map("qr_payload")
   createdAt      DateTime          @default(now()) @map("created_at")
 
-  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  show    Show          @relation(fields: [showId], references: [id], onDelete: Cascade)
-  theatre Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
-  seats   BookingSeat[]
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  show     Show          @relation(fields: [showId], references: [id], onDelete: Cascade)
+  theatre  Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  seats    BookingSeat[]
+  payments Payment[]
 
   @@map("bookings")
 }
@@ -369,4 +403,71 @@ model BookingSeat {
   // Prevents double booking the same seat for the same show at the DB level
   @@unique([showId, seatId])
   @@map("booking_seats")
+}
+
+model SeatLock {
+  id         String             @id @default(cuid())
+  showId     String             @map("show_id")
+  seatId     String             @map("seat_id")
+  userId     String             @map("user_id")
+  expiresAt  DateTime           @map("expires_at")
+  lockStatus SeatLockStatusEnum @default(ACTIVE) @map("lock_status")
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  show Show @relation(fields: [showId], references: [id], onDelete: Cascade)
+  seat Seat @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([showId, seatId, lockStatus])
+  @@map("seat_locks")
+}
+
+model Payment {
+  id                    String            @id @default(cuid())
+  bookingId             String            @map("booking_id")
+  provider              String
+  paymentMethod         String            @map("payment_method")
+  providerTransactionId String?           @map("provider_transaction_id")
+  idempotencyKey        String            @unique @map("idempotency_key")
+  amount                Int
+  currency              String            @default("UZS")
+  paymentStatus         PaymentStatusEnum @default(CREATED) @map("payment_status")
+  failureMessage        String?           @map("failure_message")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+
+  booking Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  refunds Refund[]
+  events  PaymentEvent[]
+
+  @@map("payments")
+}
+
+model Refund {
+  id              String           @id @default(cuid())
+  paymentId       String           @map("payment_id")
+  refundAmount    Int              @map("refund_amount")
+  cancellationFee Int              @default(0) @map("cancellation_fee")
+  refundReference String           @unique @map("refund_reference")
+  reason          String?
+  refundStatus    RefundStatusEnum @default(REQUESTED) @map("refund_status")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@map("refunds")
+}
+
+model PaymentEvent {
+  id                 String   @id @default(cuid())
+  paymentId          String   @map("payment_id")
+  eventType          String   @map("event_type")
+  providerReference  String?  @map("provider_reference")
+  verificationStatus String   @map("verification_status")
+  eventPayload       String   @map("event_payload")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@map("payment_events")
 }

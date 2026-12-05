@@ -87,8 +87,23 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/info/public-offer" className="transition hover:text-[var(--primary)]">
+                  Public Offer
+                </Link>
+              </li>
+              <li>
+                <Link to="/info/payment-policy" className="transition hover:text-[var(--primary)]">
+                  Payment Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/info/refund-policy" className="transition hover:text-[var(--primary)]">
+                  Refund & Cancellation
+                </Link>
+              </li>
+              <li>
                 <Link to="/info/terms" className="transition hover:text-[var(--primary)]">
-                  Terms of Service
+                  Terms & Conditions
                 </Link>
               </li>
               <li>

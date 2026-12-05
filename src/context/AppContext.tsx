@@ -6,37 +6,46 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { TRANSLATIONS, TranslationDictionary } from '@/i18n/translations';
 import { BUKHARA_LOCATION } from '@/data/mockCities';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
 import { movieDataService, TmdbSyncState } from '@/services/movieDataService';
 import { readStorage, removeStorage, writeStorage } from '@/services/storage';
-import { BookedSeatSummary, City, Movie, MovieReminder, User } from '@/types';
+import { BookedSeatSummary, City, Movie, MovieReminder, SupportedLocale, User } from '@/types';
 
 export interface BookingDraft {
   showtimeId: string;
   seats: BookedSeatSummary[];
   couponCode?: string;
+  lockId?: string;
+  lockExpiresAt?: string;
 }
 
 interface AppContextValue {
+  locale: SupportedLocale;
+  setLocale: (loc: SupportedLocale) => void;
+  t: TranslationDictionary;
   user: User | null;
   selectedCity: City;
   cities: City[];
   setSelectedCityId: (cityId: string) => void;
-  login: (email: string, password: string) => { ok: true; user: User } | { ok: false; error: string };
-  loginAsDemo: (email: string) => User | null;
-  loginWithGoogleMock: () => User;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: true; user: User } | { ok: false; error: string }>;
+  loginAsDemo: (email: string) => Promise<User | null>;
+  loginWithGoogleMock: () => Promise<User>;
   register: (payload: {
     name: string;
     email: string;
     phone: string;
     password: string;
     cityId: string;
-  }) => { ok: true; user: User } | { ok: false; error: string };
-  updateUserProfile: (updates: Partial<Pick<User, 'name' | 'phone' | 'cityId'>>) => void;
-  logout: () => void;
+  }) => Promise<{ ok: true; user: User } | { ok: false; error: string }>;
+  updateUserProfile: (updates: Partial<Pick<User, 'name' | 'phone' | 'cityId'>>) => Promise<void>;
+  logout: () => Promise<void>;
   bookingDraft: BookingDraft | null;
   setBookingDraft: (draft: BookingDraft | null) => void;
   dataVersion: number;
@@ -53,10 +62,21 @@ interface AppContextValue {
 }
 
 const DRAFT_STORAGE_KEY = 'cinebook_booking_draft_uz_v4';
+const LOCALE_STORAGE_KEY = 'novastreams_locale_v1';
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
+    const saved = readStorage<SupportedLocale | null>(LOCALE_STORAGE_KEY, null);
+    return saved && (saved === 'en' || saved === 'uz' || saved === 'ru') ? saved : 'en';
+  });
+  const setLocale = useCallback((loc: SupportedLocale) => {
+    setLocaleState(loc);
+    writeStorage(LOCALE_STORAGE_KEY, loc);
+  }, []);
+  const t = useMemo(() => TRANSLATIONS[locale] ?? TRANSLATIONS.en, [locale]);
+
   const cities = useMemo(() => cinemaService.getCities(), []);
   const selectedCity = BUKHARA_LOCATION;
   const [user, setUser] = useState<User | null>(() => authService.getCurrentUser());
@@ -102,6 +122,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void refreshMoviesCatalog(false);
   }, [refreshMoviesCatalog]);
 
+  useEffect(() => {
+    let active = true;
+    authService.verifySessionWithServer().then((verified) => {
+      if (active) setUser(verified);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Location is strictly locked to Bukhara, Uzbekistan
   const setSelectedCityId = useCallback((_id: string) => {
     // Bukhara is the sole supported location
@@ -117,33 +147,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     else removeStorage(DRAFT_STORAGE_KEY);
   }, []);
 
-  const login = useCallback((email: string, password: string) => {
-    const res = authService.login(email, password);
+  const login = useCallback(async (email: string, password: string) => {
+    const res = await authService.login(email, password);
     if (res.ok) setUser(res.user);
     return res;
   }, []);
 
-  const loginAsDemo = useCallback((email: string) => {
-    const logged = authService.loginAsDemo(email);
+  const loginAsDemo = useCallback(async (email: string) => {
+    const logged = await authService.loginAsDemo(email);
     if (logged) setUser(logged);
     return logged;
   }, []);
 
-  const loginWithGoogleMock = useCallback(() => {
-    const logged = authService.loginWithGoogleMock();
+  const loginWithGoogleMock = useCallback(async () => {
+    const logged = await authService.loginWithGoogleMock();
     setUser(logged);
     return logged;
   }, []);
 
   const register = useCallback(
-    (payload: {
+    async (payload: {
       name: string;
       email: string;
       phone: string;
       password: string;
       cityId: string;
     }) => {
-      const res = authService.register({ ...payload, cityId: 'bukhara' });
+      const res = await authService.register({ ...payload, cityId: 'bukhara' });
       if (res.ok) setUser(res.user);
       return res;
     },
@@ -151,9 +181,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const updateUserProfile = useCallback(
-    (updates: Partial<Pick<User, 'name' | 'phone' | 'cityId'>>) => {
+    async (updates: Partial<Pick<User, 'name' | 'phone' | 'cityId'>>) => {
       if (!user) return;
-      const updated = authService.updateProfile(user.id, {
+      const updated = await authService.updateProfile(user.id, {
         ...updates,
         cityId: 'bukhara',
       });
@@ -164,8 +194,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [user]
   );
 
-  const logout = useCallback(() => {
-    authService.logout();
+  const logout = useCallback(async () => {
+    await authService.logout();
     setUser(null);
   }, []);
 
@@ -190,6 +220,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
+        locale,
+        setLocale,
+        t,
         user,
         selectedCity,
         cities,

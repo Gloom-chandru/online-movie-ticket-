@@ -1,6 +1,13 @@
+import crypto from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
 
 /**
  * Idempotent Bukhara, Uzbekistan Cinema Network Seed
@@ -154,7 +161,38 @@ export async function seedBukharaCinema() {
     await prisma.seat.createMany({ data: kinoSeats, skipDuplicates: true });
   }
 
-  console.log('Seeded Bukhara, Uzbekistan with Ark Cinema and Kino Theatre.');
+  // Strictly two platform roles: USER and ADMIN (never Theatre Partner)
+  await prisma.user.upsert({
+    where: { email: 'timur@novastreams.uz' },
+    update: { role: 'USER', cityId: 'bukhara' },
+    create: {
+      id: 'user-demo-1',
+      name: 'Timur Rakhimov',
+      email: 'timur@novastreams.uz',
+      phone: '+998 90 123 45 67',
+      countryCode: '+998',
+      passwordHash: hashPassword('Password@123'),
+      role: 'USER',
+      cityId: 'bukhara',
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'admin@novastreams.uz' },
+    update: { role: 'ADMIN', cityId: 'bukhara' },
+    create: {
+      id: 'admin-demo-1',
+      name: 'Madina Karimova',
+      email: 'admin@novastreams.uz',
+      phone: '+998 90 999 00 11',
+      countryCode: '+998',
+      passwordHash: hashPassword('Password@123'),
+      role: 'ADMIN',
+      cityId: 'bukhara',
+    },
+  });
+
+  console.log('Seeded Bukhara, Uzbekistan with Ark Cinema, Kino Theatre, USER & ADMIN.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

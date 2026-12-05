@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'ADMIN' | 'THEATRE_PARTNER';
+export type UserRole = 'USER' | 'ADMIN';
 
 export type SeatCategory = 'standard' | 'gold' | 'premium' | 'vip';
 
@@ -22,12 +22,118 @@ export type SeatPreference =
   | 'seats_together'
   | 'avoid_front';
 
+export type SupportedLocale = 'en' | 'uz' | 'ru';
+
+export type PaymentProviderId =
+  | 'uzum'
+  | 'octo'
+  | 'globalpay'
+  | 'click'
+  | 'payme'
+  | 'sandbox_mock';
+
 export type PaymentMethod =
   | 'uzcard'
   | 'humo'
-  | 'payme'
   | 'click'
+  | 'payme'
+  | 'uzum_bank'
+  | 'visa'
+  | 'mastercard'
   | 'credit_card';
+
+export type PaymentLifecycleStatus =
+  | 'CREATED'
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'SUCCESS'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'REFUNDED'
+  | 'PARTIALLY_REFUNDED'
+  | 'EXPIRED'
+  | 'PAID';
+
+export type BookingLifecycleStatus =
+  | 'PENDING_PAYMENT'
+  | 'CONFIRMED'
+  | 'UPCOMING'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'REFUND_PENDING'
+  | 'REFUNDED';
+
+export type RefundLifecycleStatus =
+  | 'REQUESTED'
+  | 'APPROVED'
+  | 'PROCESSING'
+  | 'COMPLETED'
+  | 'REJECTED';
+
+export interface SeatLockRecord {
+  id: string;
+  showId: string;
+  seatIds: string[];
+  userId: string;
+  expiresAt: string;
+  lockStatus: 'ACTIVE' | 'RELEASED' | 'EXPIRED' | 'CONVERTED';
+  createdAt: string;
+}
+
+export interface PaymentEventLog {
+  id: string;
+  paymentId: string;
+  eventType: string;
+  providerReference: string | null;
+  verificationStatus: string;
+  eventPayload: string;
+  createdAt: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  paymentId: string;
+  bookingId: string;
+  bookingRef: string;
+  refundAmount: number;
+  cancellationFee: number;
+  refundReference: string;
+  reason?: string;
+  refundStatus: RefundLifecycleStatus;
+  createdAt: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  bookingId: string;
+  bookingRef: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  provider: PaymentProviderId;
+  paymentMethod: PaymentMethod;
+  providerTransactionId: string | null;
+  idempotencyKey: string;
+  amount: number;
+  currency: 'UZS';
+  paymentStatus: PaymentLifecycleStatus;
+  failureMessage?: string;
+  sandboxMode: boolean;
+  createdAt: string;
+  updatedAt: string;
+  events: PaymentEventLog[];
+}
+
+export interface PaymentProviderConfig {
+  id: PaymentProviderId;
+  name: string;
+  mode: 'SANDBOX_MOCK' | 'SANDBOX_CONFIGURED';
+  configured: boolean;
+  supportedMethods: PaymentMethod[];
+  supportsAutoRefund: boolean;
+  note: string;
+}
 
 export interface CastMember {
   name: string;
@@ -199,7 +305,6 @@ export interface User {
   phone: string;
   role: UserRole;
   cityId: 'bukhara';
-  partnerTheatreId?: string;
   createdAt: string;
 }
 
@@ -235,6 +340,9 @@ export interface Booking {
   time: string;
   format: string;
   seats: BookedSeatSummary[];
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   subtotal: number;
   convenienceFee: number;
   taxes: number;
@@ -242,11 +350,15 @@ export interface Booking {
   couponCode?: string;
   totalAmount: number;
   currency: 'UZS';
+  paymentProvider?: PaymentProviderId;
   paymentMethod: PaymentMethod;
-  paymentStatus: 'PAID' | 'REFUNDED';
-  bookingStatus: 'UPCOMING' | 'COMPLETED' | 'CANCELLED';
+  transactionId?: string;
+  lockId?: string;
+  paymentStatus: PaymentLifecycleStatus;
+  bookingStatus: BookingLifecycleStatus;
   createdAt: string;
   qrPayload: string;
+  emailDispatchedAt?: string;
 }
 
 export interface OfferItem {

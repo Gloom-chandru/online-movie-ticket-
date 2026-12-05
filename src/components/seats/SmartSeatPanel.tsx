@@ -82,7 +82,7 @@ export const SmartSeatPanel: React.FC<SmartSeatPanelProps> = ({
             onClick={() => onPreferenceChange(opt.id)}
             className={`rounded-xl px-3.5 py-1.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
               preference === opt.id
-                ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]'
                 : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-[var(--primary)]/50 hover:text-[var(--primary)]'
             }`}
           >

@@ -459,8 +459,8 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+            <div className="min-w-0 lg:col-span-6">
+              <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
                 <div className="mx-auto mb-5 w-4/5 text-center">
                   <div className="h-2 rounded-full bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent" />
                   <span className="mt-2 block text-[13px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
@@ -469,8 +469,8 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="space-y-1.5">
                   {[1, 2, 3, 4, 5, 6, 7].map((r) => (
-                    <div key={r} className="flex items-center justify-center gap-1.5">
-                      <span className="w-6 text-[13px] font-medium text-[var(--text-muted)]">R{r}</span>
+                    <div key={r} className="flex items-center justify-center gap-1 sm:gap-1.5">
+                      <span className="w-6 shrink-0 text-[13px] font-medium text-[var(--text-muted)]">R{r}</span>
                       {Array.from({ length: 12 }, (_, idx) => {
                         const c = idx + 1;
                         const isSelected = r === 5 && (c === 6 || c === 7);
@@ -479,8 +479,8 @@ export const HomePage: React.FC = () => {
                         return (
                           <div
                             key={c}
-                            className={`h-4 w-4 rounded-t-md border ${
-                              c === 3 || c === 9 ? 'mr-2.5' : ''
+                            className={`h-3 w-3 shrink-0 rounded-t-md border sm:h-4 sm:w-4 ${
+                              c === 3 || c === 9 ? 'mr-1.5 sm:mr-2.5' : ''
                             } ${
                               isSelected
                                 ? 'border-[var(--primary)] bg-[var(--primary)]'

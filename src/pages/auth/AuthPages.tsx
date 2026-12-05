@@ -37,24 +37,27 @@ export const LoginPage: React.FC = () => {
       return;
     }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 450));
-    const res = login(email, password);
+    const res = await login(email, password);
     setLoading(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
     if (res.user.role === 'ADMIN') navigate('/admin');
-    else if (res.user.role === 'THEATRE_PARTNER') navigate('/partner');
-    else navigate(redirectTo);
+    else navigate(redirectTo && redirectTo !== '/' && !redirectTo.startsWith('/admin') ? redirectTo : '/profile');
   };
 
-  const handleDemoSignIn = (demoEmail: string) => {
-    const user = loginAsDemo(demoEmail);
-    if (!user) return;
+  const handleDemoSignIn = async (demoEmail: string) => {
+    setError(null);
+    setLoading(true);
+    const user = await loginAsDemo(demoEmail);
+    setLoading(false);
+    if (!user) {
+      setError('Unable to sign in with demo account.');
+      return;
+    }
     if (user.role === 'ADMIN') navigate('/admin');
-    else if (user.role === 'THEATRE_PARTNER') navigate('/partner');
-    else navigate(redirectTo);
+    else navigate(redirectTo && redirectTo !== '/' && !redirectTo.startsWith('/admin') ? redirectTo : '/profile');
   };
 
   return (
@@ -72,7 +75,7 @@ export const LoginPage: React.FC = () => {
           </span>
         </div>
         <p className="mt-2 text-sm text-[var(--text-muted)]">
-          Access your private passes, Smart Seat preferences, or partner portal.
+          Access your private passes, Smart Seat preferences, and NOVA Streams account.
         </p>
 
         {error && (
@@ -158,9 +161,9 @@ export const LoginPage: React.FC = () => {
           variant="secondary"
           className="w-full"
           size="lg"
-          onClick={() => {
-            loginWithGoogleMock();
-            navigate(redirectTo);
+          onClick={async () => {
+            await loginWithGoogleMock();
+            navigate(redirectTo && redirectTo !== '/' && !redirectTo.startsWith('/admin') ? redirectTo : '/profile');
           }}
         >
           Continue with Google (Demo OAuth)
@@ -180,7 +183,7 @@ export const LoginPage: React.FC = () => {
           <Shield className="h-4 w-4" /> Role-Based Demo Access
         </div>
         <p className="mt-2 text-[13px] text-[var(--text-muted)]">
-          Use one-click sign-in to explore Moviegoer, Admin, and Theatre Partner portals (password:{' '}
+          Use one-click sign-in to explore Customer (USER) and Administrator (ADMIN) dashboards (password:{' '}
           <code className="text-[var(--text-heading)]">Password@123</code>).
         </p>
 
@@ -203,7 +206,7 @@ export const LoginPage: React.FC = () => {
                 className="mt-2.5 w-full"
                 onClick={() => handleDemoSignIn(acc.email)}
               >
-                Sign in as {acc.role.replace('_', ' ')}
+                Sign in as {acc.role}
               </Button>
             </div>
           ))}
@@ -257,8 +260,7 @@ export const RegisterPage: React.FC = () => {
     }
 
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 450));
-    const res = register({ name, email, phone, password, cityId });
+    const res = await register({ name, email, phone, password, cityId });
     setLoading(false);
     if (!res.ok) {
       setError(res.error);

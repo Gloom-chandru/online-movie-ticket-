@@ -27,10 +27,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       <div className="mx-auto max-w-3xl px-4 py-16">
         <EmptyState
           icon={<ShieldAlert className="h-6 w-6 text-[var(--primary)]" />}
-          title="Role access restricted"
+          title="Access Denied"
           description={`You are signed in as ${user.role}. This workspace requires ${allowedRoles.join(
             ' or '
-          )} permissions.`}
+          )} privileges.`}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Link to="/login">

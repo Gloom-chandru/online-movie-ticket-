@@ -21,13 +21,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
+import { AdminPaymentsPanel } from '@/components/dashboard/AdminPaymentsPanel';
 import { MetricBarChart, TrendSparkColumns } from '@/components/dashboard/DashboardCharts';
 import { useApp } from '@/context/AppContext';
 import { getUpcomingDates } from '@/data/mockTheatres';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
-import { Movie, SeatCategory, Showtime } from '@/types';
+import { Movie, SeatCategory, Showtime, User, UserRole } from '@/types';
 import { formatCurrency } from '@/utils/format';
 
 type AdminSection =
@@ -58,14 +59,14 @@ const SIDEBAR_ITEMS: {
   { id: 'shows', label: 'Shows', icon: Calendar, path: '/admin/shows' },
   { id: 'bookings', label: 'Bookings', icon: Ticket, path: '/admin/bookings' },
   { id: 'users', label: 'Users', icon: Users, path: '/admin/users' },
-  { id: 'payments', label: 'Payments', icon: CreditCard },
+  { id: 'payments', label: 'Payments', icon: CreditCard, path: '/admin/payments' },
   { id: 'coupons', label: 'Coupons', icon: BadgePercent },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
-  const { dataVersion, refreshData } = useApp();
+  const { dataVersion, refreshData, user: currentAdmin } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -76,6 +77,7 @@ export const AdminDashboardPage: React.FC = () => {
     if (p.includes('/admin/shows')) return 'shows';
     if (p.includes('/admin/bookings')) return 'bookings';
     if (p.includes('/admin/users')) return 'users';
+    if (p.includes('/admin/payments')) return 'payments';
     return 'overview';
   };
 
@@ -88,8 +90,34 @@ export const AdminDashboardPage: React.FC = () => {
   const theatres = useMemo(() => cinemaService.getTheatres(), [dataVersion]);
   const showtimes = useMemo(() => cinemaService.getShowtimes(), [dataVersion]);
   const bookings = useMemo(() => bookingService.getAllBookings(), [dataVersion]);
-  const users = useMemo(() => authService.getAllUsers(), [dataVersion]);
+  const [adminUsers, setAdminUsers] = useState<User[]>(() => authService.getAllUsers());
+  const [userActionNotice, setUserActionNotice] = useState<string | null>(null);
+  const users = adminUsers;
   const coupons = useMemo(() => bookingService.getCoupons(), [dataVersion]);
+
+  useEffect(() => {
+    let active = true;
+    authService.fetchAdminUsers().then((res) => {
+      if (active && res.ok) {
+        setAdminUsers(res.users);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [dataVersion, section]);
+
+  const handleToggleUserRole = async (targetUser: User) => {
+    setUserActionNotice(null);
+    const nextRole: UserRole = targetUser.role === 'ADMIN' ? 'USER' : 'ADMIN';
+    const res = await authService.updateUserRole(targetUser.id, nextRole);
+    if (!res.ok) {
+      setUserActionNotice(res.error);
+      return;
+    }
+    setAdminUsers((prev) => prev.map((u) => (u.id === targetUser.id ? res.user : u)));
+    setUserActionNotice(`Updated ${res.user.email} role to ${res.user.role}.`);
+  };
 
   const [tableSearch, setTableSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -131,7 +159,7 @@ export const AdminDashboardPage: React.FC = () => {
   const totalRevenue = useMemo(
     () =>
       bookings
-        .filter((b) => b.paymentStatus === 'PAID')
+        .filter((b) => b.paymentStatus === 'PAID' || b.paymentStatus === 'SUCCESS')
         .reduce((sum, b) => sum + b.totalAmount, 0),
     [bookings]
   );
@@ -743,11 +771,13 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {(section === 'bookings' || section === 'payments') && (
+          {section === 'payments' && <AdminPaymentsPanel onRefreshParent={refreshData} />}
+
+          {section === 'bookings' && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
-                  {section === 'payments' ? 'Payments & Settlements' : 'Manage Bookings'}
+                  Manage Bookings
                 </h2>
                 <input
                   type="search"
@@ -788,9 +818,11 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3 pr-4">
                           <Badge
                             variant={
-                              b.bookingStatus === 'UPCOMING'
+                              b.bookingStatus === 'UPCOMING' || b.bookingStatus === 'CONFIRMED'
                                 ? 'success'
-                                : b.bookingStatus === 'CANCELLED'
+                                : b.bookingStatus === 'CANCELLED' ||
+                                  b.bookingStatus === 'REFUNDED' ||
+                                  b.bookingStatus === 'EXPIRED'
                                 ? 'danger'
                                 : 'gold'
                             }
@@ -799,7 +831,7 @@ export const AdminDashboardPage: React.FC = () => {
                           </Badge>
                         </td>
                         <td className="py-3 text-right">
-                          {b.bookingStatus === 'UPCOMING' && (
+                          {(b.bookingStatus === 'UPCOMING' || b.bookingStatus === 'CONFIRMED') && (
                             <Button
                               size="sm"
                               variant="danger"
@@ -822,9 +854,21 @@ export const AdminDashboardPage: React.FC = () => {
 
           {section === 'users' && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-              <h2 className="font-heading mb-4 text-xl font-bold text-[var(--text-heading)]">
-                Registered Users
-              </h2>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
+                    Registered Users & Role Privileges
+                  </h2>
+                  <p className="text-[13px] text-[var(--text-muted)]">
+                    Strictly two platform roles: USER and ADMIN. Public registration assigns USER only.
+                  </p>
+                </div>
+                {userActionNotice && (
+                  <span className="rounded-xl border border-[var(--border)] bg-[var(--primary-soft)] px-3 py-1.5 text-[13px] font-medium text-[var(--primary)]">
+                    {userActionNotice}
+                  </span>
+                )}
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[13px]">
                   <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
@@ -833,6 +877,7 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 pr-4">Email</th>
                       <th className="py-3 pr-4">Role</th>
                       <th className="py-3 pr-4">City</th>
+                      <th className="py-3 pr-4">Privileges</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/60">
@@ -841,9 +886,22 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3 pr-4 font-semibold text-[var(--text-heading)]">{u.name}</td>
                         <td className="py-3 pr-4 text-[var(--text-muted)]">{u.email}</td>
                         <td className="py-3 pr-4">
-                          <Badge variant="gold">{u.role}</Badge>
+                          <Badge variant={u.role === 'ADMIN' ? 'gold' : 'default'}>{u.role}</Badge>
                         </td>
                         <td className="py-3 pr-4 capitalize text-[var(--primary)]">Bukhara, Uzbekistan</td>
+                        <td className="py-3 pr-4">
+                          {currentAdmin?.id === u.id ? (
+                            <span className="text-[13px] text-[var(--text-muted)]">Current Admin</span>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleToggleUserRole(u)}
+                            >
+                              {u.role === 'ADMIN' ? 'Set USER' : 'Promote to ADMIN'}
+                            </Button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -1,5 +1,136 @@
 [
   {
+    "id": "bk-1796408997594",
+    "bookingRef": "NS-BUK-3823",
+    "userId": "user-demo-1",
+    "customerName": "Timur Rakhimov",
+    "customerEmail": "timur@novastreams.uz",
+    "customerPhone": "+998 90 123 45 67",
+    "showtimeId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-04-1100",
+    "movieId": "violent-night-2-2026",
+    "movieTitle": "Violent Night 2",
+    "moviePoster": null,
+    "theatreId": "ark-cinema-bukhara",
+    "theatreName": "Ark Cinema",
+    "screenName": "Hall 1 • 2K Digital",
+    "cityName": "Bukhara, Uzbekistan",
+    "date": "2026-12-04",
+    "time": "11:00",
+    "format": "2K • Dolby 5.1",
+    "seats": [
+      {
+        "id": "R6-7",
+        "category": "gold",
+        "price": 50000
+      },
+      {
+        "id": "R6-8",
+        "category": "gold",
+        "price": 50000
+      }
+    ],
+    "subtotal": 100000,
+    "convenienceFee": 6000,
+    "taxes": 0,
+    "discount": 0,
+    "totalAmount": 106000,
+    "currency": "UZS",
+    "paymentProvider": "octo",
+    "paymentMethod": "visa",
+    "lockId": "lock_1796408987508_izz7",
+    "paymentStatus": "SUCCESS",
+    "bookingStatus": "CONFIRMED",
+    "createdAt": "2026-12-04T18:29:57.599Z",
+    "qrPayload": "{\"ref\":\"NS-BUK-3823\",\"sig\":\"3F090C1DD73F\",\"theatre\":\"Ark Cinema\",\"date\":\"2026-12-04\",\"time\":\"11:00\",\"seats\":[\"R6-7\",\"R6-8\"],\"currency\":\"UZS\"}",
+    "transactionId": "UZUM_TX_MX9BJNSS",
+    "emailDispatchedAt": "2026-12-05T05:23:13.012Z"
+  },
+  {
+    "id": "bk-1796408929653",
+    "bookingRef": "NS-BUK-6338",
+    "userId": "user-demo-1",
+    "customerName": "Timur Rakhimov",
+    "customerEmail": "timur@novastreams.uz",
+    "customerPhone": "+998 90 123 45 67",
+    "showtimeId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-04-1100",
+    "movieId": "violent-night-2-2026",
+    "movieTitle": "Violent Night 2",
+    "moviePoster": null,
+    "theatreId": "ark-cinema-bukhara",
+    "theatreName": "Ark Cinema",
+    "screenName": "Hall 1 • 2K Digital",
+    "cityName": "Bukhara, Uzbekistan",
+    "date": "2026-12-04",
+    "time": "11:00",
+    "format": "2K • Dolby 5.1",
+    "seats": [
+      {
+        "id": "R7-7",
+        "category": "gold",
+        "price": 50000
+      },
+      {
+        "id": "R7-8",
+        "category": "gold",
+        "price": 50000
+      }
+    ],
+    "subtotal": 100000,
+    "convenienceFee": 6000,
+    "taxes": 0,
+    "discount": 0,
+    "totalAmount": 106000,
+    "currency": "UZS",
+    "paymentProvider": "uzum",
+    "paymentMethod": "uzcard",
+    "lockId": "lock_1796408919158_kbyi",
+    "paymentStatus": "REFUNDED",
+    "bookingStatus": "CANCELLED",
+    "createdAt": "2026-12-04T18:28:49.659Z",
+    "qrPayload": "{\"ref\":\"NS-BUK-6338\",\"sig\":\"8A105DBA6EB4\",\"theatre\":\"Ark Cinema\",\"date\":\"2026-12-04\",\"time\":\"11:00\",\"seats\":[\"R7-7\",\"R7-8\"],\"currency\":\"UZS\"}",
+    "transactionId": "UZUM_TX_MX9BHTAC",
+    "emailDispatchedAt": "2026-12-04T18:29:30.655Z"
+  },
+  {
+    "id": "bk-1796408328864",
+    "bookingRef": "CB-BUK-9287",
+    "userId": "user-demo-1",
+    "showtimeId": "show-ark-cinema-bukhara-ark-hall-2-2026-12-06-2300",
+    "movieId": "violent-night-2-2026",
+    "movieTitle": "Violent Night 2",
+    "moviePoster": null,
+    "theatreId": "ark-cinema-bukhara",
+    "theatreName": "Ark Cinema",
+    "screenName": "Hall 2 • 2K Cozy",
+    "cityName": "Bukhara, Uzbekistan",
+    "date": "2026-12-06",
+    "time": "23:00",
+    "format": "2K • Dolby 5.1",
+    "seats": [
+      {
+        "id": "R5-6",
+        "category": "gold",
+        "price": 55000
+      },
+      {
+        "id": "R5-7",
+        "category": "gold",
+        "price": 55000
+      }
+    ],
+    "subtotal": 110000,
+    "convenienceFee": 10000,
+    "taxes": 2000,
+    "discount": 0,
+    "totalAmount": 122000,
+    "paymentMethod": "uzcard",
+    "currency": "UZS",
+    "paymentStatus": "PAID",
+    "bookingStatus": "UPCOMING",
+    "createdAt": "2026-12-04T18:18:48.878Z",
+    "qrPayload": "{\"ref\":\"CB-BUK-9287\",\"movie\":\"Violent Night 2\",\"theatre\":\"Ark Cinema\",\"screen\":\"Hall 2 • 2K Cozy\",\"city\":\"Bukhara, Uzbekistan\",\"date\":\"2026-12-06\",\"time\":\"23:00\",\"seats\":[\"R5-6\",\"R5-7\"],\"currency\":\"UZS\"}"
+  },
+  {
     "id": "bk-1796407338209",
     "bookingRef": "CB-BUK-8362",
     "userId": "user-demo-1",

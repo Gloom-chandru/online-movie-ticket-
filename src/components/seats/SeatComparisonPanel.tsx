@@ -64,7 +64,7 @@ export const SeatComparisonPanel: React.FC<SeatComparisonPanelProps> = ({
     const isWinner = seat.id === winnerId;
     return (
       <div
-        className={`rounded-2xl border p-4 transition ${
+        className={`min-w-0 rounded-2xl border p-4 transition ${
           isWinner
             ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)]'
             : 'border-[var(--border)] bg-[var(--surface)]'
@@ -81,11 +81,11 @@ export const SeatComparisonPanel: React.FC<SeatComparisonPanelProps> = ({
           )}
         </div>
 
-        <div className="mt-2.5 flex items-center gap-2">
+        <div className="mt-2.5 flex min-w-0 items-center gap-2">
           <select
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--text-heading)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
           >
             {availableSeats.map((s) => (
               <option key={s.id} value={s.id}>

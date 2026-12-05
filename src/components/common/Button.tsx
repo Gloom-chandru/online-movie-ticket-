@@ -10,15 +10,15 @@ const buttonVariants = cva(
         primary:
           'bg-[var(--primary)] text-[var(--surface)] hover:bg-[var(--primary-hover)] shadow-goldGlow',
         secondary:
-          'bg-[var(--surface)] text-[var(--text-heading)] border border-[var(--border)] hover:bg-[var(--primary-soft)] hover:border-[var(--primary)] hover:text-[var(--primary)]',
+          'bg-[var(--surface)] text-[var(--text-heading)] border border-[var(--border)] hover:bg-[var(--primary-soft)] hover:border-[var(--primary)] hover:text-[var(--primary-hover)]',
         gold:
           'bg-[var(--primary)] text-[var(--surface)] hover:bg-[var(--primary-hover)] shadow-goldGlow',
         burgundy:
           'bg-[var(--primary-hover)] text-[var(--surface)] border border-[var(--primary-hover)] hover:bg-[var(--primary)] shadow-burgundyGlow',
         ghost:
-          'bg-transparent text-[var(--text-body)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)]',
+          'bg-transparent text-[var(--text-body)] hover:text-[var(--primary-hover)] hover:bg-[var(--primary-soft)]',
         outline:
-          'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-heading)] hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]',
+          'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-heading)] hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-hover)]',
         danger:
           'bg-[var(--primary-soft)] text-[var(--primary-hover)] border border-[var(--primary)]/35 hover:bg-[#FFE4E6]',
       },

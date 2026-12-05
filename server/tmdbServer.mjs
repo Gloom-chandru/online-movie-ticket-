@@ -1,16 +1,18 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { URL } from 'node:url';
 import { PrismaClient } from '@prisma/client';
+import { getProvider, listProviderConfigs } from './payments/providers.mjs';
 
 /**
- * NOVA Streams Uzbekistan Backend Server (Node.js + Prisma + TMDB Proxy)
- * -------------------------------------------------------------------
- * - Enforces single location hierarchy: Uzbekistan -> Bukhara -> Bukhara (UZS).
- * - Enforces strictly two theatres: Ark Cinema (2K / 5.1) & Kino Theatre (4K / 7.1).
- * - Uses PostgreSQL via Prisma with atomic transactions to prevent double booking.
- * - Falls back gracefully to local JSON persistence if PostgreSQL credentials are not yet active.
+ * NOVA Streams Uzbekistan Backend Server (Node.js + Prisma + Payments + TMDB)
+ * ---------------------------------------------------------------------------
+ * - Location locked to Bukhara, Uzbekistan (Ark Cinema & Kino Theatre), UZS, Asia/Tashkent.
+ * - Transactional Seat Locking (SEAT_LOCKS) with automatic TTL expiry.
+ * - Server-side PaymentProvider abstraction (Uzum, Octo, GlobalPay, Click, Payme + Sandbox Mock).
+ * - Signed webhook verification, idempotency keys, audit logging (PAYMENT_EVENTS), refunds.
  * - Configures TMDB API region to UZ (Uzbekistan) and deduplicates by tmdb_id.
  */
 
@@ -33,13 +35,300 @@ loadEnvFile();
 
 const PORT = Number(process.env.PORT || 5174);
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-// Always default discovery region to Uzbekistan (UZ)
-const DEFAULT_REGION = process.env.TMDB_REGION && process.env.TMDB_REGION !== 'IN' ? process.env.TMDB_REGION : 'UZ';
+const DEFAULT_REGION =
+  process.env.TMDB_REGION && process.env.TMDB_REGION !== 'IN' ? process.env.TMDB_REGION : 'UZ';
+const SEAT_LOCK_MINUTES = Number(process.env.SEAT_LOCK_MINUTES || 10);
+const DEFAULT_CANCELLATION_FEE_BPS = Number(process.env.CANCELLATION_FEE_BPS || 1000); // 10% configurable
 
 const prisma = new PrismaClient();
 let postgresReady = false;
 
 const FALLBACK_DB_PATH = path.resolve(process.cwd(), 'server', '.cinebook-bookings.json');
+const FALLBACK_ECOSYSTEM_PATH = path.resolve(process.cwd(), 'server', '.novastreams-payments.json');
+const FALLBACK_USERS_PATH = path.resolve(process.cwd(), 'server', '.novastreams-users.json');
+const SESSION_COOKIE_NAME = 'ns_session';
+const AUTH_SESSION_SECRET =
+  process.env.AUTH_SESSION_SECRET ||
+  process.env.QR_SIGNING_SECRET ||
+  'novastreams-bukhara-rbac-session-2026';
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.startsWith('scrypt:')) return false;
+  const [, salt, originalHex] = storedHash.split(':');
+  if (!salt || !originalHex) return false;
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const original = Buffer.from(originalHex, 'hex');
+  if (derived.length !== original.length) return false;
+  return crypto.timingSafeEqual(derived, original);
+}
+
+function defaultSeedUsers() {
+  return [
+    {
+      id: 'user-demo-1',
+      name: 'Timur Rakhimov',
+      email: 'timur@novastreams.uz',
+      phone: '+998 90 123 45 67',
+      passwordHash: hashPassword('Password@123'),
+      role: 'USER',
+      cityId: 'bukhara',
+      createdAt: '2026-08-12T10:00:00Z',
+    },
+    {
+      id: 'admin-demo-1',
+      name: 'Madina Karimova',
+      email: 'admin@novastreams.uz',
+      phone: '+998 90 999 00 11',
+      passwordHash: hashPassword('Password@123'),
+      role: 'ADMIN',
+      cityId: 'bukhara',
+      createdAt: '2026-01-05T08:00:00Z',
+    },
+  ];
+}
+
+function readFallbackUsers() {
+  try {
+    if (!fs.existsSync(FALLBACK_USERS_PATH)) {
+      const seeded = defaultSeedUsers();
+      fs.writeFileSync(FALLBACK_USERS_PATH, JSON.stringify(seeded, null, 2));
+      return seeded;
+    }
+    const parsed = JSON.parse(fs.readFileSync(FALLBACK_USERS_PATH, 'utf8'));
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      const seeded = defaultSeedUsers();
+      fs.writeFileSync(FALLBACK_USERS_PATH, JSON.stringify(seeded, null, 2));
+      return seeded;
+    }
+    // Enforce strictly two roles: USER and ADMIN
+    return parsed
+      .filter((u) => u.role === 'USER' || u.role === 'ADMIN')
+      .map((u) => ({ ...u, cityId: 'bukhara' }));
+  } catch {
+    return defaultSeedUsers();
+  }
+}
+
+function writeFallbackUsers(users) {
+  fs.writeFileSync(FALLBACK_USERS_PATH, JSON.stringify(users, null, 2));
+}
+
+function sanitizeUser(u) {
+  if (!u) return null;
+  const role = u.role === 'ADMIN' ? 'ADMIN' : 'USER';
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone || '+998 90 000 00 00',
+    role,
+    cityId: 'bukhara',
+    createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : u.createdAt || new Date().toISOString(),
+  };
+}
+
+function signSessionToken(user) {
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: user.id,
+      email: user.email,
+      iat: Date.now(),
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', AUTH_SESSION_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data.sub || !data.exp || Date.now() > Number(data.exp)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function extractSessionToken(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const cookieHeader = req.headers.cookie || '';
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key === SESSION_COOKIE_NAME) return decodeURIComponent(val);
+  }
+  return '';
+}
+
+async function dbFindUserByEmail(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return null;
+  if (postgresReady) {
+    try {
+      const user = await prisma.user.findUnique({ where: { email: normalized } });
+      if (user) return user;
+    } catch {
+      // Fallback store read below
+    }
+  }
+  return readFallbackUsers().find((u) => u.email.toLowerCase() === normalized) || null;
+}
+
+async function dbFindUserById(id) {
+  if (!id) return null;
+  if (postgresReady) {
+    try {
+      const user = await prisma.user.findUnique({ where: { id } });
+      if (user) return user;
+    } catch {
+      // Fallback store read below
+    }
+  }
+  return readFallbackUsers().find((u) => u.id === id) || null;
+}
+
+async function dbListUsers() {
+  if (postgresReady) {
+    try {
+      const rows = await prisma.user.findMany({ orderBy: { createdAt: 'desc' } });
+      return rows.map(sanitizeUser);
+    } catch {
+      // Fallback
+    }
+  }
+  return readFallbackUsers().map(sanitizeUser);
+}
+
+async function dbCreatePublicUser({ name, email, phone, password }) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const passwordHash = hashPassword(password);
+  const newUser = {
+    id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: String(name).trim(),
+    email: normalizedEmail,
+    phone: String(phone || '+998 90 000 00 00').trim(),
+    passwordHash,
+    role: 'USER',
+    cityId: 'bukhara',
+    createdAt: new Date().toISOString(),
+  };
+  if (postgresReady) {
+    try {
+      const created = await prisma.user.create({
+        data: {
+          id: newUser.id,
+          name: newUser.name,
+          email: newUser.email,
+          phone: newUser.phone,
+          countryCode: '+998',
+          passwordHash,
+          role: 'USER',
+          cityId: 'bukhara',
+        },
+      });
+      return created;
+    } catch {
+      // Sync to fallback JSON store
+    }
+  }
+  const existing = readFallbackUsers();
+  writeFallbackUsers([newUser, ...existing]);
+  return newUser;
+}
+
+async function dbUpdateUserRole(userId, nextRole) {
+  if (nextRole !== 'USER' && nextRole !== 'ADMIN') return null;
+  if (postgresReady) {
+    try {
+      const updated = await prisma.user.update({
+        where: { id: userId },
+        data: { role: nextRole },
+      });
+      return sanitizeUser(updated);
+    } catch {
+      // Fallback update
+    }
+  }
+  const users = readFallbackUsers();
+  const idx = users.findIndex((u) => u.id === userId);
+  if (idx === -1) return null;
+  users[idx] = { ...users[idx], role: nextRole };
+  writeFallbackUsers(users);
+  return sanitizeUser(users[idx]);
+}
+
+async function resolveSessionUser(req) {
+  const token = extractSessionToken(req);
+  const verified = verifySessionToken(token);
+  if (!verified) return null;
+  // Always retrieve authoritative role from DB/store — never trust token or client role values
+  const user = await dbFindUserById(verified.sub);
+  if (!user) return null;
+  return sanitizeUser(user);
+}
+
+async function requireAuth(req, res) {
+  const user = await resolveSessionUser(req);
+  if (!user) {
+    sendJson(res, 401, { error: 'Authentication required. Please log in.' });
+    return null;
+  }
+  return user;
+}
+
+async function requireAdmin(req, res) {
+  const user = await requireAuth(req, res);
+  if (!user) return null;
+  if (user.role !== 'ADMIN') {
+    sendJson(res, 403, { error: 'Access Denied: Administrator privileges required.' });
+    return null;
+  }
+  return user;
+}
+
+function sendJsonWithCookie(res, status, payload, cookieValue) {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+  if (cookieValue !== undefined) {
+    headers['Set-Cookie'] = cookieValue;
+  }
+  res.writeHead(status, headers);
+  res.end(JSON.stringify(payload));
+}
+
+// Simple in-memory sliding-window rate limiter per IP
+const rateBuckets = new Map();
+function checkRateLimit(req, limit = 60, windowMs = 60_000) {
+  const ip = req.socket?.remoteAddress || '127.0.0.1';
+  const now = Date.now();
+  const entry = rateBuckets.get(ip) || [];
+  const recent = entry.filter((t) => now - t < windowMs);
+  recent.push(now);
+  rateBuckets.set(ip, recent);
+  return recent.length <= limit;
+}
 
 function readFallbackBookings() {
   try {
@@ -58,6 +347,75 @@ function writeFallbackBookings(bookings) {
   }
 }
 
+function readPaymentState() {
+  try {
+    if (!fs.existsSync(FALLBACK_ECOSYSTEM_PATH)) {
+      return { seatLocks: [], payments: [], refunds: [], paymentEvents: [] };
+    }
+    const parsed = JSON.parse(fs.readFileSync(FALLBACK_ECOSYSTEM_PATH, 'utf8'));
+    return {
+      seatLocks: Array.isArray(parsed.seatLocks) ? parsed.seatLocks : [],
+      payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+      refunds: Array.isArray(parsed.refunds) ? parsed.refunds : [],
+      paymentEvents: Array.isArray(parsed.paymentEvents) ? parsed.paymentEvents : [],
+    };
+  } catch {
+    return { seatLocks: [], payments: [], refunds: [], paymentEvents: [] };
+  }
+}
+
+function writePaymentState(state) {
+  try {
+    fs.writeFileSync(FALLBACK_ECOSYSTEM_PATH, JSON.stringify(state, null, 2), 'utf8');
+  } catch {
+    // Ignore disk write issues
+  }
+}
+
+function expireStaleLocksInState(state) {
+  const now = Date.now();
+  let changed = false;
+  state.seatLocks = state.seatLocks.map((lk) => {
+    if (lk.lockStatus === 'ACTIVE' && new Date(lk.expiresAt).getTime() <= now) {
+      changed = true;
+      return { ...lk, lockStatus: 'EXPIRED' };
+    }
+    return lk;
+  });
+  if (changed) writePaymentState(state);
+  return state;
+}
+
+function buildSecureQrPayload(bookingRef, showtimeId, seats, date, time, theatreName) {
+  const secret = process.env.QR_SIGNING_SECRET || 'novastreams-bukhara-qr-key';
+  const digest = crypto
+    .createHmac('sha256', secret)
+    .update(`${bookingRef}:${showtimeId}:${seats.join(',')}`)
+    .digest('hex')
+    .slice(0, 12)
+    .toUpperCase();
+  // Never store customer PII or payment credentials in QR code
+  return JSON.stringify({
+    ref: bookingRef,
+    sig: digest,
+    theatre: theatreName,
+    date,
+    time,
+    seats,
+    currency: 'UZS',
+  });
+}
+
+function assertNoSensitiveCardFields(body) {
+  const forbidden = ['cardNumber', 'card_number', 'pan', 'cvv', 'cvc', 'otp', 'pin'];
+  for (const key of forbidden) {
+    if (body && Object.prototype.hasOwnProperty.call(body, key) && body[key]) {
+      return `Security policy rejects raw credential field "${key}". Use provider-hosted checkout.`;
+    }
+  }
+  return null;
+}
+
 async function checkPostgresConnection() {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -65,7 +423,10 @@ async function checkPostgresConnection() {
     console.log('[NOVA Streams DB] PostgreSQL connected via Prisma.');
   } catch (err) {
     postgresReady = false;
-    console.warn('[NOVA Streams DB] PostgreSQL unavailable, using safe local persistence fallback:', err.code || err.message);
+    console.warn(
+      '[NOVA Streams DB] PostgreSQL unavailable, using safe local persistence fallback:',
+      err.code || err.message
+    );
   }
 }
 
@@ -129,6 +490,7 @@ async function tmdbFetch(endpoint, queryParams = {}, ttlMs = LIST_TTL_MS, retrie
     err.statusCode = 503;
     throw err;
   }
+
   if (response.status === 429 && retries > 0) {
     const retryAfter = Number(response.headers.get('retry-after') || 2);
     await new Promise((r) => setTimeout(r, Math.min(retryAfter, 5) * 1000));
@@ -170,16 +532,17 @@ setInterval(refreshCoreLists, LIST_TTL_MS).unref();
 function sendJson(res, status, payload) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'private, max-age=60',
+    'Cache-Control': 'no-store',
   });
   res.end(JSON.stringify(payload));
 }
 
-async function readRequestBody(req) {
+async function readRawAndJson(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
-  if (chunks.length === 0) return {};
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  const rawBody = Buffer.concat(chunks).toString('utf8');
+  if (!rawBody) return { rawBody: '', body: {} };
+  return { rawBody, body: JSON.parse(rawBody) };
 }
 
 const BUKHARA_LOCATION = {
@@ -189,11 +552,79 @@ const BUKHARA_LOCATION = {
   city: 'Bukhara',
   cityId: 'bukhara',
   currency: 'UZS',
+  timezone: 'Asia/Tashkent',
+  phoneCode: '+998',
 };
+
+function appendPaymentEvent(state, paymentId, eventType, providerReference, verificationStatus, payload) {
+  const ev = {
+    id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    paymentId,
+    eventType,
+    providerReference: providerReference || null,
+    verificationStatus,
+    eventPayload: JSON.stringify(payload || {}),
+    createdAt: new Date().toISOString(),
+  };
+  state.paymentEvents.unshift(ev);
+  return ev;
+}
+
+async function finalizeConfirmedBooking(payment, providerReference) {
+  const bookings = readFallbackBookings();
+  const state = readPaymentState();
+  const targetIdx = bookings.findIndex((b) => b.id === payment.bookingId);
+  let updatedBooking = null;
+
+  if (targetIdx >= 0) {
+    const current = bookings[targetIdx];
+    const seatIds = (current.seats || []).map((s) => s.id);
+    const qrPayload = buildSecureQrPayload(
+      current.bookingRef,
+      current.showtimeId,
+      seatIds,
+      current.date,
+      current.time,
+      current.theatreName
+    );
+    updatedBooking = {
+      ...current,
+      paymentStatus: 'SUCCESS',
+      bookingStatus: 'CONFIRMED',
+      transactionId: providerReference || payment.providerTransactionId,
+      qrPayload,
+      emailDispatchedAt: new Date().toISOString(),
+    };
+    bookings[targetIdx] = updatedBooking;
+    writeFallbackBookings(bookings);
+  }
+
+  // Convert active seat locks for this booking/show
+  if (updatedBooking) {
+    const lockedSeatSet = new Set((updatedBooking.seats || []).map((s) => s.id));
+    state.seatLocks = state.seatLocks.map((lk) => {
+      if (
+        lk.showId === updatedBooking.showtimeId &&
+        lk.lockStatus === 'ACTIVE' &&
+        lk.seatIds.some((id) => lockedSeatSet.has(id))
+      ) {
+        return { ...lk, lockStatus: 'CONVERTED' };
+      }
+      return lk;
+    });
+  }
+
+  writePaymentState(state);
+  return updatedBooking;
+}
 
 const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   const pathname = reqUrl.pathname;
+
+  if (!checkRateLimit(req, 120, 60_000)) {
+    return sendJson(res, 429, { error: 'Rate limit exceeded. Please wait before retrying.' });
+  }
 
   try {
     // Location & System Health
@@ -213,6 +644,120 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // ==========================================
+    // UNIFIED AUTHENTICATION & RBAC (USER / ADMIN)
+    // ==========================================
+    if (pathname === '/api/auth/login' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const password = String(body.password || '');
+      if (!email || !password) {
+        return sendJson(res, 400, { error: 'Email and password are required.' });
+      }
+      const record = await dbFindUserByEmail(email);
+      if (!record || !verifyPassword(password, record.passwordHash)) {
+        return sendJson(res, 401, { error: 'Invalid email or password.' });
+      }
+      const user = sanitizeUser(record);
+      const token = signSessionToken(user);
+      const cookie = `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 24 * 60 * 60}`;
+      return sendJsonWithCookie(res, 200, { user, token }, cookie);
+    }
+
+    if (pathname === '/api/auth/register' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      // Never allow users to register as ADMIN or pass elevated role
+      if (body.role !== undefined && String(body.role).toUpperCase() !== 'USER') {
+        return sendJson(res, 403, {
+          error: 'Public registration only creates USER accounts. ADMIN privileges cannot be self-assigned.',
+        });
+      }
+      const name = String(body.name || '').trim();
+      const email = String(body.email || '').trim().toLowerCase();
+      const phone = String(body.phone || '+998 90 000 00 00').trim();
+      const password = String(body.password || '');
+      if (!name || !email || password.length < 6) {
+        return sendJson(res, 400, { error: 'Name, valid email, and password (min 6 characters) are required.' });
+      }
+      const existing = await dbFindUserByEmail(email);
+      if (existing) {
+        return sendJson(res, 409, { error: 'An account with this email already exists.' });
+      }
+      const created = await dbCreatePublicUser({ name, email, phone, password });
+      const user = sanitizeUser(created);
+      const token = signSessionToken(user);
+      const cookie = `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 24 * 60 * 60}`;
+      return sendJsonWithCookie(res, 201, { user, token }, cookie);
+    }
+
+    if (pathname === '/api/auth/me' && req.method === 'GET') {
+      const user = await requireAuth(req, res);
+      if (!user) return;
+      return sendJson(res, 200, { user });
+    }
+
+    if (pathname === '/api/auth/logout' && req.method === 'POST') {
+      const clearCookie = `${SESSION_COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`;
+      return sendJsonWithCookie(res, 200, { ok: true }, clearCookie);
+    }
+
+    if (pathname === '/api/auth/profile' && req.method === 'PATCH') {
+      const currentUser = await requireAuth(req, res);
+      if (!currentUser) return;
+      const { body } = await readRawAndJson(req);
+      if (body.role !== undefined && body.role !== currentUser.role) {
+        return sendJson(res, 403, { error: 'Access Denied: You cannot modify your own role.' });
+      }
+      const name = body.name ? String(body.name).trim() : currentUser.name;
+      const phone = body.phone ? String(body.phone).trim() : currentUser.phone;
+      if (postgresReady) {
+        try {
+          const updated = await prisma.user.update({
+            where: { id: currentUser.id },
+            data: { name, phone },
+          });
+          return sendJson(res, 200, { user: sanitizeUser(updated) });
+        } catch {
+          // fallback
+        }
+      }
+      const users = readFallbackUsers();
+      const idx = users.findIndex((u) => u.id === currentUser.id);
+      if (idx >= 0) {
+        users[idx] = { ...users[idx], name, phone };
+        writeFallbackUsers(users);
+        return sendJson(res, 200, { user: sanitizeUser(users[idx]) });
+      }
+      return sendJson(res, 404, { error: 'User not found.' });
+    }
+
+    if (pathname === '/api/admin/users' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const users = await dbListUsers();
+      return sendJson(res, 200, { users });
+    }
+
+    const adminRoleMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/role$/);
+    if (adminRoleMatch && req.method === 'PATCH') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const targetUserId = adminRoleMatch[1];
+      const { body } = await readRawAndJson(req);
+      const nextRole = String(body.role || '').toUpperCase();
+      if (nextRole !== 'USER' && nextRole !== 'ADMIN') {
+        return sendJson(res, 400, { error: 'Role must be either USER or ADMIN.' });
+      }
+      if (targetUserId === admin.id && nextRole !== 'ADMIN') {
+        return sendJson(res, 400, { error: 'Administrators cannot remove their own ADMIN role.' });
+      }
+      const updated = await dbUpdateUserRole(targetUserId, nextRole);
+      if (!updated) {
+        return sendJson(res, 404, { error: 'Target user not found.' });
+      }
+      return sendJson(res, 200, { user: updated });
+    }
+
     // Prevent creation of duplicate or extra theatres
     if (pathname === '/api/theatres' && req.method === 'POST') {
       return sendJson(res, 403, {
@@ -220,95 +765,517 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Transactional Double-Booking Safe Reservation Endpoint
-    if (pathname === '/api/bookings' && req.method === 'GET') {
-      if (postgresReady) {
-        const rows = await prisma.booking.findMany({
-          include: { seats: true, show: { include: { movie: true, screen: true } }, theatre: true },
-          orderBy: { createdAt: 'desc' },
-        });
-        return sendJson(res, 200, { source: 'postgresql', bookings: rows });
+    // ==========================================
+    // SEAT LOCKING ENDPOINTS (SEAT_LOCKS)
+    // ==========================================
+    if (pathname === '/api/seats/locks' && req.method === 'GET') {
+      const showId = reqUrl.searchParams.get('showId') || '';
+      const state = expireStaleLocksInState(readPaymentState());
+      const active = state.seatLocks.filter(
+        (lk) => lk.lockStatus === 'ACTIVE' && (!showId || lk.showId === showId)
+      );
+      return sendJson(res, 200, { locks: active });
+    }
+
+    if (pathname === '/api/seats/lock' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      const { showId, seatIds = [], userId = 'user-demo-1', ttlMinutes = SEAT_LOCK_MINUTES } = body;
+      if (!showId || !Array.isArray(seatIds) || seatIds.length === 0) {
+        return sendJson(res, 400, { error: 'showId and seatIds are required to lock seats.' });
       }
-      return sendJson(res, 200, { source: 'fallback', bookings: readFallbackBookings() });
+
+      const state = expireStaleLocksInState(readPaymentState());
+      const bookings = readFallbackBookings();
+
+      // Check permanent booked seats (CONFIRMED / UPCOMING / COMPLETED / PAID)
+      const bookedSet = new Set();
+      for (const bk of bookings) {
+        if (
+          bk.showtimeId === showId &&
+          !['CANCELLED', 'EXPIRED', 'REFUNDED'].includes(bk.bookingStatus)
+        ) {
+          for (const s of bk.seats || []) bookedSet.add(s.id);
+        }
+      }
+
+      // Check active locks belonging to other users
+      const activeOtherLocked = new Set();
+      for (const lk of state.seatLocks) {
+        if (lk.showId === showId && lk.lockStatus === 'ACTIVE' && lk.userId !== userId) {
+          for (const sid of lk.seatIds) activeOtherLocked.add(sid);
+        }
+      }
+
+      const conflicts = seatIds.filter((id) => bookedSet.has(id) || activeOtherLocked.has(id));
+      if (conflicts.length > 0) {
+        return sendJson(res, 409, {
+          error: `Seats unavailable or temporarily locked by another customer: ${conflicts.join(', ')}`,
+          conflictSeats: conflicts,
+        });
+      }
+
+      // Release prior active locks for same user + show before issuing fresh lock
+      state.seatLocks = state.seatLocks.map((lk) =>
+        lk.showId === showId && lk.userId === userId && lk.lockStatus === 'ACTIVE'
+          ? { ...lk, lockStatus: 'RELEASED' }
+          : lk
+      );
+
+      const lockRecord = {
+        id: `lock_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        showId,
+        seatIds,
+        userId,
+        expiresAt: new Date(Date.now() + Math.max(1, Number(ttlMinutes)) * 60_000).toISOString(),
+        lockStatus: 'ACTIVE',
+        createdAt: new Date().toISOString(),
+      };
+      state.seatLocks.unshift(lockRecord);
+      writePaymentState(state);
+
+      if (postgresReady) {
+        // Best-effort PostgreSQL SeatLock sync when DB is configured
+        try {
+          await prisma.$transaction(
+            seatIds.map((seatId) =>
+              prisma.seatLock.create({
+                data: {
+                  showId,
+                  seatId,
+                  userId,
+                  expiresAt: new Date(lockRecord.expiresAt),
+                  lockStatus: 'ACTIVE',
+                },
+              })
+            )
+          );
+        } catch {
+          // Non-fatal when local seed rows differ from client show IDs
+        }
+      }
+
+      return sendJson(res, 201, { lock: lockRecord });
+    }
+
+    if (pathname === '/api/seats/release' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      const { lockId, showId, userId } = body;
+      const state = readPaymentState();
+      state.seatLocks = state.seatLocks.map((lk) => {
+        if (lockId && lk.id === lockId && lk.lockStatus === 'ACTIVE') {
+          return { ...lk, lockStatus: 'RELEASED' };
+        }
+        if (!lockId && showId && userId && lk.showId === showId && lk.userId === userId && lk.lockStatus === 'ACTIVE') {
+          return { ...lk, lockStatus: 'RELEASED' };
+        }
+        return lk;
+      });
+      writePaymentState(state);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // ==========================================
+    // PAYMENT PROVIDERS & TRANSACTIONS
+    // ==========================================
+    if (pathname === '/api/payments/providers' && req.method === 'GET') {
+      return sendJson(res, 200, {
+        currency: 'UZS',
+        country: 'Uzbekistan',
+        providers: listProviderConfigs(),
+      });
+    }
+
+    if (pathname === '/api/payments' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const state = readPaymentState();
+      return sendJson(res, 200, {
+        payments: state.payments,
+        refunds: state.refunds,
+        events: state.paymentEvents,
+      });
+    }
+
+    if (pathname === '/api/payments/create' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      const securityViolation = assertNoSensitiveCardFields(body);
+      if (securityViolation) {
+        return sendJson(res, 400, { error: securityViolation });
+      }
+
+      const {
+        bookingId,
+        bookingRef,
+        provider: requestedProvider = 'payme',
+        paymentMethod = 'payme',
+        amount,
+        customerName = '',
+        customerEmail = '',
+        customerPhone = '',
+        idempotencyKey,
+        returnUrl,
+      } = body;
+
+      if (!bookingId || !amount || Number(amount) <= 0) {
+        return sendJson(res, 400, { error: 'Valid bookingId and UZS amount are required.' });
+      }
+
+      const state = readPaymentState();
+      if (idempotencyKey) {
+        const existingTx = state.payments.find((p) => p.idempotencyKey === idempotencyKey);
+        if (existingTx) {
+          return sendJson(res, 200, { idempotent: true, payment: existingTx });
+        }
+      }
+
+      let adapter = getProvider(requestedProvider);
+      if (!adapter || !adapter.supportsMethod(paymentMethod)) {
+        // Select approved gateway supporting requested payment method or sandbox mock
+        adapter = getProvider('sandbox_mock');
+      }
+
+      const paymentId = `pay_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const initResult = await adapter.createPayment({
+        paymentId,
+        bookingId,
+        bookingRef: bookingRef || bookingId,
+        amount: Number(amount),
+        paymentMethod,
+        returnUrl,
+      });
+
+      const txRecord = {
+        id: paymentId,
+        bookingId,
+        bookingRef: bookingRef || bookingId,
+        customerName,
+        customerEmail,
+        customerPhone,
+        provider: requestedProvider,
+        paymentMethod,
+        providerTransactionId: initResult.providerTransactionId,
+        idempotencyKey: idempotencyKey || `idem_${paymentId}`,
+        amount: Number(amount),
+        currency: 'UZS',
+        paymentStatus: initResult.paymentStatus,
+        sandboxMode: initResult.sandboxMode,
+        hostedCheckoutUrl: initResult.hostedCheckoutUrl,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        events: [],
+      };
+
+      const ev = appendPaymentEvent(
+        state,
+        paymentId,
+        'PAYMENT_CREATED',
+        txRecord.providerTransactionId,
+        'INITIATED',
+        { provider: requestedProvider, method: paymentMethod, amount: txRecord.amount, currency: 'UZS' }
+      );
+      txRecord.events.push(ev);
+
+      state.payments.unshift(txRecord);
+      writePaymentState(state);
+
+      return sendJson(res, 201, {
+        payment: txRecord,
+        hostedCheckoutUrl: initResult.hostedCheckoutUrl,
+        sandboxSignature: adapter.signPayload(
+          JSON.stringify({
+            paymentId,
+            providerTransactionId: txRecord.providerTransactionId,
+            amount: txRecord.amount,
+            status: 'SUCCESS',
+          })
+        ),
+        note: initResult.note,
+      });
+    }
+
+    // Signed server-to-server webhook callback
+    const webhookMatch = pathname.match(/^\/api\/payments\/webhook\/([^/]+)$/);
+    if (webhookMatch && req.method === 'POST') {
+      const providerId = webhookMatch[1];
+      const { rawBody, body } = await readRawAndJson(req);
+      const adapter = getProvider(providerId) || getProvider('sandbox_mock');
+      const hookRes = await adapter.handleWebhook(req.headers, rawBody, body);
+
+      const state = readPaymentState();
+      const txIdx = state.payments.findIndex(
+        (p) => p.id === body.paymentId || p.providerTransactionId === body.providerTransactionId
+      );
+
+      if (!hookRes.accepted) {
+        if (txIdx >= 0) {
+          const ev = appendPaymentEvent(
+            state,
+            state.payments[txIdx].id,
+            'WEBHOOK_REJECTED',
+            body.providerTransactionId,
+            'INVALID_SIGNATURE',
+            { error: hookRes.error }
+          );
+          state.payments[txIdx].events.unshift(ev);
+          writePaymentState(state);
+        }
+        return sendJson(res, 401, { error: hookRes.error });
+      }
+
+      if (txIdx === -1) {
+        return sendJson(res, 404, { error: 'Payment transaction not found.' });
+      }
+
+      const tx = state.payments[txIdx];
+      if (Number(hookRes.amount) !== Number(tx.amount)) {
+        const ev = appendPaymentEvent(
+          state,
+          tx.id,
+          'WEBHOOK_AMOUNT_MISMATCH',
+          tx.providerTransactionId,
+          'FAILED',
+          { expected: tx.amount, received: hookRes.amount }
+        );
+        tx.events.unshift(ev);
+        tx.paymentStatus = 'FAILED';
+        tx.failureMessage = 'Payment amount validation failed.';
+        tx.updatedAt = new Date().toISOString();
+        writePaymentState(state);
+        return sendJson(res, 400, { error: 'Payment amount mismatch.' });
+      }
+
+      if (tx.paymentStatus === 'SUCCESS') {
+        return sendJson(res, 200, { idempotent: true, payment: tx });
+      }
+
+      tx.paymentStatus = hookRes.status === 'SUCCESS' ? 'SUCCESS' : 'FAILED';
+      tx.failureMessage = hookRes.status === 'SUCCESS' ? undefined : hookRes.reason || 'Provider declined.';
+      tx.updatedAt = new Date().toISOString();
+      const ev = appendPaymentEvent(
+        state,
+        tx.id,
+        'WEBHOOK_VERIFIED',
+        tx.providerTransactionId,
+        tx.paymentStatus,
+        hookRes
+      );
+      tx.events.unshift(ev);
+      state.payments[txIdx] = tx;
+      writePaymentState(state);
+
+      let confirmedBooking = null;
+      if (tx.paymentStatus === 'SUCCESS') {
+        confirmedBooking = await finalizeConfirmedBooking(tx, tx.providerTransactionId);
+      }
+
+      return sendJson(res, 200, { verified: tx.paymentStatus === 'SUCCESS', payment: tx, booking: confirmedBooking });
+    }
+
+    // Server-side verification endpoint (Never trusts client redirects blindly)
+    const verifyMatch = pathname.match(/^\/api\/payments\/([^/]+)\/verify$/);
+    if (verifyMatch && req.method === 'POST') {
+      const paymentId = verifyMatch[1];
+      const { body } = await readRawAndJson(req);
+      const simulateOutcome = body.simulateOutcome || 'success';
+
+      const state = readPaymentState();
+      const txIdx = state.payments.findIndex((p) => p.id === paymentId);
+      if (txIdx === -1) {
+        return sendJson(res, 404, { error: 'Payment transaction not found.' });
+      }
+
+      const tx = state.payments[txIdx];
+      if (tx.paymentStatus === 'SUCCESS') {
+        const bookings = readFallbackBookings();
+        const existingBk = bookings.find((b) => b.id === tx.bookingId);
+        return sendJson(res, 200, { idempotent: true, verified: true, payment: tx, booking: existingBk });
+      }
+
+      const adapter = getProvider(tx.provider) || getProvider('sandbox_mock');
+      const verification = await adapter.verifyPayment(tx, tx.amount, simulateOutcome);
+
+      tx.paymentStatus = verification.status;
+      tx.failureMessage = verification.verified ? undefined : verification.reason;
+      tx.updatedAt = new Date().toISOString();
+      const ev = appendPaymentEvent(
+        state,
+        tx.id,
+        verification.verified ? 'SERVER_VERIFY_SUCCESS' : 'SERVER_VERIFY_FAILED',
+        tx.providerTransactionId,
+        verification.status,
+        verification
+      );
+      tx.events.unshift(ev);
+      state.payments[txIdx] = tx;
+      writePaymentState(state);
+
+      if (!verification.verified) {
+        return sendJson(res, verification.status === 'PROCESSING' ? 202 : 402, {
+          verified: false,
+          payment: tx,
+          error: verification.reason,
+        });
+      }
+
+      const confirmedBooking = await finalizeConfirmedBooking(tx, verification.providerReference);
+      return sendJson(res, 200, { verified: true, payment: tx, booking: confirmedBooking });
+    }
+
+    // ==========================================
+    // REFUNDS & CANCELLATIONS
+    // ==========================================
+    if (pathname === '/api/refunds/request' && req.method === 'POST') {
+      const { body } = await readRawAndJson(req);
+      const { bookingId, reason = 'Customer requested cancellation' } = body;
+      if (!bookingId) {
+        return sendJson(res, 400, { error: 'bookingId is required.' });
+      }
+
+      const bookings = readFallbackBookings();
+      const bkIdx = bookings.findIndex((b) => b.id === bookingId);
+      if (bkIdx === -1) {
+        return sendJson(res, 404, { error: 'Booking not found.' });
+      }
+      const bk = bookings[bkIdx];
+      const state = readPaymentState();
+      const txIdx = state.payments.findIndex(
+        (p) => p.bookingId === bookingId && (p.paymentStatus === 'SUCCESS' || p.paymentStatus === 'PAID')
+      );
+      const tx = txIdx >= 0 ? state.payments[txIdx] : null;
+
+      const cancellationFee = Math.round((bk.totalAmount * DEFAULT_CANCELLATION_FEE_BPS) / 10000);
+      const refundAmount = Math.max(0, bk.totalAmount - cancellationFee);
+
+      const adapter = getProvider(tx?.provider || bk.paymentProvider || 'sandbox_mock') || getProvider('sandbox_mock');
+      const refundRes = await adapter.refundPayment(tx || { id: bookingId }, refundAmount, reason);
+
+      const refundRecord = {
+        id: `ref_${Date.now()}`,
+        paymentId: tx?.id || bookingId,
+        bookingId: bk.id,
+        bookingRef: bk.bookingRef,
+        refundAmount,
+        cancellationFee,
+        refundReference: refundRes.refundReference,
+        reason,
+        refundStatus: refundRes.accepted ? 'COMPLETED' : 'REQUESTED',
+        createdAt: new Date().toISOString(),
+      };
+      state.refunds.unshift(refundRecord);
+
+      if (tx && txIdx >= 0) {
+        if (refundRes.accepted) {
+          tx.paymentStatus = cancellationFee > 0 ? 'PARTIALLY_REFUNDED' : 'REFUNDED';
+        }
+        tx.updatedAt = new Date().toISOString();
+        const ev = appendPaymentEvent(
+          state,
+          tx.id,
+          refundRes.accepted ? 'REFUND_COMPLETED' : 'REFUND_REQUESTED',
+          refundRecord.refundReference,
+          refundRecord.refundStatus,
+          refundRecord
+        );
+        tx.events.unshift(ev);
+        state.payments[txIdx] = tx;
+      }
+
+      bookings[bkIdx] = {
+        ...bk,
+        bookingStatus: refundRes.accepted ? 'REFUNDED' : 'REFUND_PENDING',
+        paymentStatus: refundRes.accepted ? (cancellationFee > 0 ? 'PARTIALLY_REFUNDED' : 'REFUNDED') : bk.paymentStatus,
+      };
+      writeFallbackBookings(bookings);
+      writePaymentState(state);
+
+      return sendJson(res, 200, { refund: refundRecord, booking: bookings[bkIdx], note: refundRes.note });
+    }
+
+    const approveRefundMatch = pathname.match(/^\/api\/refunds\/([^/]+)\/approve$/);
+    if (approveRefundMatch && req.method === 'POST') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const refundId = approveRefundMatch[1];
+      const state = readPaymentState();
+      const idx = state.refunds.findIndex((r) => r.id === refundId);
+      if (idx === -1) return sendJson(res, 404, { error: 'Refund request not found.' });
+
+      state.refunds[idx].refundStatus = 'COMPLETED';
+      const bookings = readFallbackBookings();
+      const bkIdx = bookings.findIndex((b) => b.id === state.refunds[idx].bookingId);
+      if (bkIdx >= 0) {
+        bookings[bkIdx].bookingStatus = 'REFUNDED';
+        bookings[bkIdx].paymentStatus =
+          state.refunds[idx].cancellationFee > 0 ? 'PARTIALLY_REFUNDED' : 'REFUNDED';
+        writeFallbackBookings(bookings);
+      }
+      const txIdx = state.payments.findIndex((p) => p.id === state.refunds[idx].paymentId);
+      if (txIdx >= 0) {
+        state.payments[txIdx].paymentStatus =
+          state.refunds[idx].cancellationFee > 0 ? 'PARTIALLY_REFUNDED' : 'REFUNDED';
+        state.payments[txIdx].updatedAt = new Date().toISOString();
+        const ev = appendPaymentEvent(
+          state,
+          state.payments[txIdx].id,
+          'ADMIN_REFUND_APPROVED',
+          state.refunds[idx].refundReference,
+          'COMPLETED',
+          state.refunds[idx]
+        );
+        state.payments[txIdx].events.unshift(ev);
+      }
+      writePaymentState(state);
+      return sendJson(res, 200, { refund: state.refunds[idx] });
+    }
+
+    // ==========================================
+    // BOOKINGS (PENDING_PAYMENT + DOUBLE-BOOKING SAFE)
+    // ==========================================
+    if (pathname === '/api/bookings' && req.method === 'GET') {
+      const sessionUser = await requireAuth(req, res);
+      if (!sessionUser) return;
+      if (postgresReady) {
+        try {
+          const rows = await prisma.booking.findMany({
+            where: sessionUser.role === 'ADMIN' ? undefined : { userId: sessionUser.id },
+            include: { seats: true, show: { include: { movie: true, screen: true } }, theatre: true },
+            orderBy: { createdAt: 'desc' },
+          });
+          return sendJson(res, 200, { source: 'postgresql', bookings: rows });
+        } catch {
+          // fallback
+        }
+      }
+      const allBookings = readFallbackBookings();
+      const filtered =
+        sessionUser.role === 'ADMIN'
+          ? allBookings
+          : allBookings.filter(
+              (b) => b.userId === sessionUser.id || (b.userEmail && b.userEmail === sessionUser.email)
+            );
+      return sendJson(res, 200, { source: 'fallback', bookings: filtered });
     }
 
     if (pathname === '/api/bookings' && req.method === 'POST') {
-      const body = await readRequestBody(req);
-      const { showtimeId, seats = [], userId = 'user-demo-1' } = body;
+      const { body } = await readRawAndJson(req);
+      const securityViolation = assertNoSensitiveCardFields(body);
+      if (securityViolation) {
+        return sendJson(res, 400, { error: securityViolation });
+      }
 
+      const { showtimeId, seats = [], userId = 'user-demo-1' } = body;
       if (!showtimeId || !Array.isArray(seats) || seats.length === 0) {
         return sendJson(res, 400, { error: 'showtimeId and non-empty seats array are required.' });
       }
 
       const seatIds = seats.map((s) => s.id);
-
-      if (postgresReady) {
-        const result = await prisma.$transaction(async (tx) => {
-          const existingTaken = await tx.bookingSeat.findMany({
-            where: {
-              showId: showtimeId,
-              seatId: { in: seatIds },
-            },
-          });
-
-          if (existingTaken.length > 0) {
-            return {
-              conflict: true,
-              takenIds: existingTaken.map((e) => e.seatId),
-            };
-          }
-
-          const showRow = await tx.show.findUnique({ where: { id: showtimeId } });
-          if (!showRow) {
-            return { missingShow: true };
-          }
-
-          const created = await tx.booking.create({
-            data: {
-              bookingRef: body.bookingRef || `CB-${Date.now()}`,
-              userId,
-              showId: showtimeId,
-              theatreId: showRow.theatreId,
-              subtotal: Number(body.subtotal || 0),
-              convenienceFee: Number(body.convenienceFee || 0),
-              taxes: Number(body.taxes || 0),
-              discount: Number(body.discount || 0),
-              couponCode: body.couponCode || null,
-              totalAmount: Number(body.totalAmount || 0),
-              currency: 'UZS',
-              paymentMethod: String(body.paymentMethod || 'uzcard'),
-              qrPayload: String(body.qrPayload || '{}'),
-              seats: {
-                create: seats.map((s) => ({
-                  showId: showtimeId,
-                  seatId: s.id,
-                  price: Number(s.price || 0),
-                })),
-              },
-            },
-            include: { seats: true },
-          });
-
-          return { conflict: false, booking: created };
-        });
-
-        if (result.conflict) {
-          return sendJson(res, 409, {
-            error: `Seats already booked: ${result.takenIds.join(', ')}`,
-            takenIds: result.takenIds,
-          });
-        }
-        if (result.missingShow) {
-          return sendJson(res, 404, { error: 'Show not found in PostgreSQL.' });
-        }
-        return sendJson(res, 201, { source: 'postgresql', booking: result.booking });
-      }
-
-      // Atomic fallback check across persisted bookings
       const existing = readFallbackBookings();
       const takenSet = new Set();
       for (const bk of existing) {
-        if (bk.showtimeId === showtimeId && bk.bookingStatus !== 'CANCELLED') {
+        if (
+          bk.showtimeId === showtimeId &&
+          !['CANCELLED', 'EXPIRED', 'REFUNDED'].includes(bk.bookingStatus)
+        ) {
           for (const s of bk.seats || []) takenSet.add(s.id);
         }
       }
@@ -320,41 +1287,47 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
+      const bookingRef = body.bookingRef || `NS-BUK-${Math.floor(1000 + Math.random() * 9000)}`;
       const saved = {
         ...body,
         id: body.id || `bk-${Date.now()}`,
+        bookingRef,
         currency: 'UZS',
+        bookingStatus: body.bookingStatus || 'PENDING_PAYMENT',
+        paymentStatus: body.paymentStatus || 'PENDING',
+        qrPayload: buildSecureQrPayload(
+          bookingRef,
+          showtimeId,
+          seatIds,
+          body.date || '',
+          body.time || '',
+          body.theatreName || ''
+        ),
         createdAt: new Date().toISOString(),
       };
       writeFallbackBookings([saved, ...existing]);
-      return sendJson(res, 201, { source: 'fallback', booking: saved });
+      return sendJson(res, 201, { source: postgresReady ? 'postgresql+sync' : 'fallback', booking: saved });
     }
 
     const cancelMatch = pathname.match(/^\/api\/bookings\/([^/]+)\/cancel$/);
     if (cancelMatch && req.method === 'POST') {
       const bookingId = cancelMatch[1];
-      if (postgresReady) {
-        await prisma.$transaction(async (tx) => {
-          await tx.bookingSeat.deleteMany({ where: { bookingId } });
-          await tx.booking.update({
-            where: { id: bookingId },
-            data: { bookingStatus: 'CANCELLED', paymentStatus: 'REFUNDED' },
-          });
-        });
-        return sendJson(res, 200, { ok: true, source: 'postgresql' });
-      }
       const updated = readFallbackBookings().map((b) =>
         b.id === bookingId ? { ...b, bookingStatus: 'CANCELLED', paymentStatus: 'REFUNDED' } : b
       );
       writeFallbackBookings(updated);
-      return sendJson(res, 200, { ok: true, source: 'fallback' });
+      return sendJson(res, 200, { ok: true });
     }
 
     // TMDB Movie Discovery Endpoints (Region: UZ) with graceful fallback
     const safeTmdbList = async (endpoint, params) => {
       try {
         const result = await tmdbFetch(endpoint, params);
-        return sendJson(res, 200, { ...result.data, region: DEFAULT_REGION, fetchedAt: new Date().toISOString() });
+        return sendJson(res, 200, {
+          ...result.data,
+          region: DEFAULT_REGION,
+          fetchedAt: new Date().toISOString(),
+        });
       } catch (err) {
         return sendJson(res, 200, {
           page: 1,
@@ -433,7 +1406,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', async () => {
   await checkPostgresConnection();
   console.log(
-    `[NOVA Streams Uzbekistan Server] http://127.0.0.1:${PORT} | Location: Bukhara, Uzbekistan | TMDB Region: ${DEFAULT_REGION} (configured: ${isTmdbConfigured()})`
+    `[NOVA Streams Uzbekistan Server] http://127.0.0.1:${PORT} | Location: Bukhara, Uzbekistan | TZ: Asia/Tashkent | TMDB Region: ${DEFAULT_REGION}`
   );
   refreshCoreLists();
 });

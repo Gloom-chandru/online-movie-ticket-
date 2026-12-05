@@ -1,0 +1,22 @@
+[
+  {
+    "id": "user-demo-1",
+    "name": "Timur Rakhimov",
+    "email": "timur@novastreams.uz",
+    "phone": "+998 90 123 45 67",
+    "passwordHash": "scrypt:fc2584d30faf94b244b17d008a42cfff:1acf79495b8bedf345724015ec300db6db0c41ad862f5c2e7f3f69d4fdc9269d98cc2d2d701f840e853d1fd8a76248cea9b086a4347b742b9bd484eaa88eaaed",
+    "role": "USER",
+    "cityId": "bukhara",
+    "createdAt": "2026-08-12T10:00:00Z"
+  },
+  {
+    "id": "admin-demo-1",
+    "name": "Madina Karimova",
+    "email": "admin@novastreams.uz",
+    "phone": "+998 90 999 00 11",
+    "passwordHash": "scrypt:ef46ee1b3fb06b3f880232c8b4bb10b1:5668643d46652e073bda8dfc2ad5d27c9e7e9ead472d51c791aa10d717dcc37254256c4c1cc28e58fe6e0c22796522e5ead979a346e69a9d04e204fd77b59df0",
+    "role": "ADMIN",
+    "cityId": "bukhara",
+    "createdAt": "2026-01-05T08:00:00Z"
+  }
+]
