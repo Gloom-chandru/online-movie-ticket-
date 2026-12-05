@@ -35,12 +35,12 @@ import { Booking, PaymentProviderConfig, PaymentTransaction } from '@/types';
 import { formatCurrency, formatDateLabel, formatSeatCategory } from '@/utils/format';
 
 export const CheckoutPage: React.FC = () => {
-  const { user, bookingDraft, setBookingDraft, refreshData, t } = useApp();
+  const { user, bookingDraft, setBookingDraft, refreshData, dataVersion, t } = useApp();
   const navigate = useNavigate();
 
   const bundle = useMemo(
     () => (bookingDraft ? cinemaService.getShowtimeById(bookingDraft.showtimeId) : null),
-    [bookingDraft]
+    [bookingDraft, dataVersion]
   );
 
   // Customer info (+998 prefix enforced)
@@ -132,8 +132,14 @@ export const CheckoutPage: React.FC = () => {
   }
 
   const { showtime, movie, theatre, screen } = bundle;
-  const subtotal = bookingDraft.seats.reduce((sum, s) => sum + s.price, 0);
-  const convenienceFee = bookingDraft.seats.length * 3000;
+  const liveSeats = bookingDraft.seats.map((s) => {
+    const rowLabel = s.id.match(/^R([^-]+)-/)?.[1] ?? '';
+    const category = (rowLabel && screen.rowCategories[rowLabel]) || s.category;
+    const serverUpdatedPrice = showtime.prices[category] ?? s.price;
+    return { id: s.id, category, price: serverUpdatedPrice };
+  });
+  const subtotal = liveSeats.reduce((sum, s) => sum + s.price, 0);
+  const convenienceFee = liveSeats.length * 3000;
   // Taxes remain configurable pending official local fiscal/tax confirmation
   const taxes = 0;
   const discount = appliedCoupon?.discount ?? 0;
@@ -201,7 +207,7 @@ export const CheckoutPage: React.FC = () => {
         date: showtime.date,
         time: showtime.time,
         format: showtime.format,
-        seats: bookingDraft.seats,
+        seats: liveSeats,
         subtotal,
         convenienceFee,
         taxes,
@@ -222,13 +228,14 @@ export const CheckoutPage: React.FC = () => {
       setPendingBooking(currentBooking);
     }
 
-    const idempotencyKey = `idem_${currentBooking.id}_${selectedOption.providerId}_${selectedOption.id}_${finalAmount}`;
+    const authoritativeAmount = currentBooking.totalAmount;
+    const idempotencyKey = `idem_${currentBooking.id}_${selectedOption.providerId}_${selectedOption.id}_${authoritativeAmount}`;
     const txRes = await paymentService.createPaymentTransaction({
       bookingId: currentBooking.id,
       bookingRef: currentBooking.bookingRef,
       provider: selectedOption.providerId,
       paymentMethod: selectedOption.id,
-      amount: finalAmount,
+      amount: authoritativeAmount,
       customerName: customerName.trim(),
       customerEmail: customerEmail.trim(),
       customerPhone: fullPhone,

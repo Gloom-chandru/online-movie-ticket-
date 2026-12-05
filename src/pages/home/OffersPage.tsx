@@ -3,10 +3,15 @@ import { Check, Copy, Sparkles, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
-import { MOCK_OFFERS } from '@/data/mockCoupons';
+import { useApp } from '@/context/AppContext';
 
 export const OffersPage: React.FC = () => {
+  const { offers } = useApp();
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const visibleOffers = offers.filter(
+    (o) => o.active !== false && (o.publishStatus || 'PUBLISHED') === 'PUBLISHED'
+  );
 
   const handleCopy = (code: string) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -29,25 +34,29 @@ export const OffersPage: React.FC = () => {
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        {MOCK_OFFERS.map((offer) => (
+        {visibleOffers.map((offer) => (
           <div
-            key={offer.id}
+            key={offer.id || offer.code}
             className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)]/50"
           >
             <div>
               <div className="flex items-center justify-between">
                 <span
                   className="rounded-full border border-[var(--primary)]/40 bg-[var(--surface)] px-3 py-1 text-[13px] font-bold tracking-wider"
-                  style={{ color: offer.accentHex }}
+                  style={{ color: offer.accentHex || '#E11D48' }}
                 >
                   {offer.badge}
                 </span>
-                <span className="text-[13px] text-[var(--text-muted)]">Valid until {offer.validUntil}</span>
+                <span className="text-[13px] text-[var(--text-muted)]">
+                  Valid until {offer.validUntil}
+                </span>
               </div>
               <h2 className="font-heading mt-4 text-xl font-bold text-[var(--text-heading)]">
                 {offer.title}
               </h2>
-              <p className="mt-2 text-sm text-[var(--text-muted)]">{offer.subtitle}</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                {offer.subtitle || offer.description}
+              </p>
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--primary)]/45 bg-[var(--surface)] px-4 py-3">

@@ -6,14 +6,26 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { TRANSLATIONS, TranslationDictionary } from '@/i18n/translations';
 import { BUKHARA_LOCATION } from '@/data/mockCities';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
 import { movieDataService, TmdbSyncState } from '@/services/movieDataService';
+import { queryClient } from '@/services/queryClient';
+import { realtimeClient } from '@/services/realtimeClient';
 import { readStorage, removeStorage, writeStorage } from '@/services/storage';
-import { BookedSeatSummary, City, Movie, MovieReminder, SupportedLocale, User } from '@/types';
+import {
+  BookedSeatSummary,
+  City,
+  CustomerNotification,
+  Movie,
+  MovieReminder,
+  OfferItem,
+  SupportedLocale,
+  User,
+} from '@/types';
 
 export interface BookingDraft {
   showtimeId: string;
@@ -50,6 +62,13 @@ interface AppContextValue {
   setBookingDraft: (draft: BookingDraft | null) => void;
   dataVersion: number;
   refreshData: () => void;
+  refetchCatalog: () => Promise<void>;
+  catalogLoading: boolean;
+  catalogError: string | null;
+  syncConnected: boolean;
+  offers: OfferItem[];
+  notifications: CustomerNotification[];
+  markNotificationRead: (id: string) => Promise<void>;
   movies: Movie[];
   tmdbStatus: TmdbSyncState;
   refreshMoviesCatalog: (force?: boolean) => Promise<void>;
@@ -97,9 +116,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [reminders, setReminders] = useState<MovieReminder[]>(() =>
     movieDataService.getReminders()
   );
+  const [syncConnected, setSyncConnected] = useState(false);
+
+  const catalogQuery = useQuery({
+    queryKey: ['catalog', user?.role ?? 'PUBLIC'],
+    queryFn: async () => {
+      const snap = await cinemaService.fetchCatalogSnapshot(user?.role === 'ADMIN');
+      if (Array.isArray(snap.offers)) {
+        bookingService.applyOffersSnapshot(snap.offers as OfferItem[]);
+      }
+      setDataVersion((v) => v + 1);
+      return snap;
+    },
+  });
+
+  const offersQuery = useQuery({
+    queryKey: ['offers', user?.role ?? 'PUBLIC'],
+    queryFn: async () => {
+      const list = await bookingService.fetchOffersApi(user?.role === 'ADMIN');
+      setDataVersion((v) => v + 1);
+      return list;
+    },
+  });
+
+  const notificationsQuery = useQuery({
+    queryKey: ['notifications', user?.id ?? 'anon'],
+    queryFn: () => bookingService.fetchNotificationsApi(),
+    enabled: Boolean(user),
+  });
+
+  const offers = useMemo(
+    () => offersQuery.data ?? bookingService.getOffers(),
+    [offersQuery.data, dataVersion]
+  );
+
+  const notifications = useMemo(
+    () => notificationsQuery.data ?? [],
+    [notificationsQuery.data]
+  );
 
   const movies = useMemo(() => {
-    const base = cinemaService.getMovies();
+    const rawCatalog = catalogQuery.data?.movies ?? cinemaService.getMovies();
+    const base =
+      user?.role === 'ADMIN'
+        ? rawCatalog
+        : rawCatalog.filter((m) => (m.publishStatus || 'PUBLISHED') === 'PUBLISHED');
     if (liveMovies.length === 0) return base;
     const seenTmdbIds = new Set(base.map((m) => m.tmdbId).filter(Boolean));
     const seenTitles = new Set(base.map((m) => m.title.toLowerCase()));
@@ -109,7 +170,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         !seenTitles.has(lm.title.toLowerCase())
     );
     return [...base, ...extras];
-  }, [liveMovies, dataVersion]);
+  }, [catalogQuery.data, liveMovies, dataVersion, user?.role]);
 
   const refreshMoviesCatalog = useCallback(async (force = false) => {
     setTmdbStatus((prev) => ({ ...prev, loading: true, error: null }));
@@ -121,6 +182,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     void refreshMoviesCatalog(false);
   }, [refreshMoviesCatalog]);
+
+  useEffect(() => {
+    realtimeClient.connect();
+    setSyncConnected(realtimeClient.isConnected());
+    const unsub = realtimeClient.subscribe((event) => {
+      if (event === 'socket:connected' || event === 'socket:reconnected') {
+        setSyncConnected(true);
+      } else if (event === 'socket:disconnected') {
+        setSyncConnected(false);
+      }
+      setDataVersion((v) => v + 1);
+    });
+    const handleOnline = () => {
+      void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      void queryClient.invalidateQueries({ queryKey: ['offers'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    };
+    window.addEventListener('online', handleOnline);
+    return () => {
+      unsub();
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -139,6 +223,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshData = useCallback(() => {
     setDataVersion((v) => v + 1);
+    void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    void queryClient.invalidateQueries({ queryKey: ['offers'] });
+  }, []);
+
+  const refetchCatalog = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    await queryClient.invalidateQueries({ queryKey: ['offers'] });
+  }, []);
+
+  const markNotificationRead = useCallback(async (id: string) => {
+    await bookingService.markNotificationReadApi(id);
   }, []);
 
   const setBookingDraft = useCallback((draft: BookingDraft | null) => {
@@ -149,19 +244,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await authService.login(email, password);
-    if (res.ok) setUser(res.user);
+    if (res.ok) {
+      setUser(res.user);
+      realtimeClient.reconnectWithAuth();
+      void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      void queryClient.invalidateQueries({ queryKey: ['offers'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    }
     return res;
   }, []);
 
   const loginAsDemo = useCallback(async (email: string) => {
     const logged = await authService.loginAsDemo(email);
-    if (logged) setUser(logged);
+    if (logged) {
+      setUser(logged);
+      realtimeClient.reconnectWithAuth();
+      void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      void queryClient.invalidateQueries({ queryKey: ['offers'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    }
     return logged;
   }, []);
 
   const loginWithGoogleMock = useCallback(async () => {
     const logged = await authService.loginWithGoogleMock();
     setUser(logged);
+    realtimeClient.reconnectWithAuth();
+    void queryClient.invalidateQueries({ queryKey: ['catalog'] });
     return logged;
   }, []);
 
@@ -174,7 +283,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cityId: string;
     }) => {
       const res = await authService.register({ ...payload, cityId: 'bukhara' });
-      if (res.ok) setUser(res.user);
+      if (res.ok) {
+        setUser(res.user);
+        realtimeClient.reconnectWithAuth();
+        void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      }
       return res;
     },
     []
@@ -197,6 +310,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = useCallback(async () => {
     await authService.logout();
     setUser(null);
+    realtimeClient.reconnectWithAuth();
+    void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    void queryClient.invalidateQueries({ queryKey: ['offers'] });
   }, []);
 
   const isMovieReminded = useCallback(
@@ -237,6 +353,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setBookingDraft,
         dataVersion,
         refreshData,
+        refetchCatalog,
+        catalogLoading: catalogQuery.isLoading,
+        catalogError: catalogQuery.error ? String(catalogQuery.error) : null,
+        syncConnected,
+        offers,
+        notifications,
+        markNotificationRead,
         movies,
         tmdbStatus,
         refreshMoviesCatalog,

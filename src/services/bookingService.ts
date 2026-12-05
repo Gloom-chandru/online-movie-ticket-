@@ -1,11 +1,45 @@
 import { INITIAL_MOCK_BOOKINGS } from '@/data/mockBookings';
-import { MOCK_COUPONS } from '@/data/mockCoupons';
+import { MOCK_COUPONS, MOCK_OFFERS } from '@/data/mockCoupons';
+import { authService } from '@/services/authService';
 import { cinemaService } from '@/services/cinemaService';
+import { queryClient } from '@/services/queryClient';
 import { readStorage, writeStorage } from '@/services/storage';
-import { Booking, BookedSeatSummary, Coupon, PaymentMethod, PaymentProviderId } from '@/types';
+import {
+  AuditLogEntry,
+  Booking,
+  BookedSeatSummary,
+  Coupon,
+  CustomerNotification,
+  OfferItem,
+  PaymentMethod,
+  PaymentProviderId,
+} from '@/types';
 
 const STORAGE_BOOKINGS_KEY = 'cinebook_bookings_uz_v4';
-const STORAGE_COUPONS_KEY = 'cinebook_coupons_uz_v4';
+let syncedOffers: OfferItem[] | null = null;
+
+function defaultOfferItems(): OfferItem[] {
+  const byCode = new Map(MOCK_OFFERS.map((o) => [o.code, o]));
+  return MOCK_COUPONS.map((c) => {
+    const promo = byCode.get(c.code);
+    return {
+      id: promo?.id || `offer-${c.code.toLowerCase()}`,
+      code: c.code,
+      title: promo?.title || `${c.code} Privilege`,
+      subtitle: promo?.subtitle || c.description,
+      description: c.description,
+      discountType: c.discountType,
+      value: c.value,
+      maxDiscount: c.maxDiscount,
+      minOrder: c.minOrder,
+      badge: promo?.badge || (c.discountType === 'percent' ? `${c.value}% OFF` : `${c.value.toLocaleString()} UZS OFF`),
+      validUntil: promo?.validUntil || '31 Dec 2026',
+      accentHex: promo?.accentHex || '#E11D48',
+      active: c.active,
+      publishStatus: 'PUBLISHED',
+    };
+  });
+}
 
 function getInitializedBookings(): Booking[] {
   const cached = readStorage<Booking[] | null>(STORAGE_BOOKINGS_KEY, null);
@@ -14,11 +48,27 @@ function getInitializedBookings(): Booking[] {
   return INITIAL_MOCK_BOOKINGS;
 }
 
+function getOffersStore(): OfferItem[] {
+  return syncedOffers ?? defaultOfferItems();
+}
+
 function getInitializedCoupons(): Coupon[] {
-  const cached = readStorage<Coupon[] | null>(STORAGE_COUPONS_KEY, null);
-  if (cached) return cached;
-  writeStorage(STORAGE_COUPONS_KEY, MOCK_COUPONS);
-  return MOCK_COUPONS;
+  return getOffersStore().map((o) => ({
+    id: o.id,
+    code: o.code,
+    title: o.title,
+    subtitle: o.subtitle,
+    description: o.description || o.subtitle,
+    discountType: o.discountType || 'flat',
+    value: o.value ?? 15000,
+    maxDiscount: o.maxDiscount,
+    minOrder: o.minOrder ?? 40000,
+    badge: o.badge,
+    validUntil: o.validUntil,
+    accentHex: o.accentHex,
+    active: o.active !== false,
+    publishStatus: o.publishStatus || 'PUBLISHED',
+  }));
 }
 
 export const bookingService = {
@@ -38,16 +88,92 @@ export const bookingService = {
     return getInitializedBookings().find((b) => b.id === id || b.bookingRef === id);
   },
 
+  applyOffersSnapshot(offers: OfferItem[]): void {
+    syncedOffers = offers;
+  },
+
+  getOffers(): OfferItem[] {
+    return getOffersStore();
+  },
+
   getCoupons(): Coupon[] {
     return getInitializedCoupons();
   },
 
-  saveCoupon(coupon: Coupon): Coupon[] {
-    const list = getInitializedCoupons();
-    const idx = list.findIndex((c) => c.code === coupon.code);
-    const updated = idx >= 0 ? list.map((c, i) => (i === idx ? coupon : c)) : [coupon, ...list];
-    writeStorage(STORAGE_COUPONS_KEY, updated);
-    return updated;
+  async fetchOffersApi(includeDrafts = false): Promise<OfferItem[]> {
+    const qs = includeDrafts ? '?includeDrafts=true' : '';
+    const res = await fetch(`/api/offers${qs}`, {
+      credentials: 'include',
+      headers: includeDrafts ? { ...authService.getAuthHeaders() } : {},
+    });
+    if (!res.ok) return getOffersStore();
+    const json = (await res.json()) as { offers?: OfferItem[] };
+    if (Array.isArray(json.offers)) {
+      syncedOffers = json.offers;
+      return json.offers;
+    }
+    return getOffersStore();
+  },
+
+  async saveOfferApi(
+    offer: Partial<OfferItem> & { code: string }
+  ): Promise<{ ok: true; offer: OfferItem } | { ok: false; error: string }> {
+    const res = await fetch('/api/admin/offers', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...authService.getAuthHeaders() },
+      body: JSON.stringify(offer),
+    });
+    const json = (await res.json()) as { offer?: OfferItem; error?: string };
+    if (!res.ok || !json.offer) {
+      return { ok: false, error: json.error || 'Unable to save offer.' };
+    }
+    await queryClient.invalidateQueries({ queryKey: ['offers'] });
+    await queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    return { ok: true, offer: json.offer };
+  },
+
+  async deleteOfferApi(codeOrId: string): Promise<boolean> {
+    const res = await fetch(`/api/admin/offers/${encodeURIComponent(codeOrId)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: { ...authService.getAuthHeaders() },
+    });
+    if (res.ok) {
+      await queryClient.invalidateQueries({ queryKey: ['offers'] });
+      await queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    }
+    return res.ok;
+  },
+
+  async fetchAuditLogsApi(limit = 100): Promise<AuditLogEntry[]> {
+    const res = await fetch(`/api/admin/audit-logs?limit=${limit}`, {
+      credentials: 'include',
+      headers: { ...authService.getAuthHeaders() },
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { auditLogs?: AuditLogEntry[] };
+    return json.auditLogs ?? [];
+  },
+
+  async fetchNotificationsApi(): Promise<CustomerNotification[]> {
+    if (!authService.getAuthToken() && !authService.getCurrentUser()) return [];
+    const res = await fetch('/api/notifications', {
+      credentials: 'include',
+      headers: { ...authService.getAuthHeaders() },
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { notifications?: CustomerNotification[] };
+    return json.notifications ?? [];
+  },
+
+  async markNotificationReadApi(id: string): Promise<void> {
+    await fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { ...authService.getAuthHeaders() },
+    });
+    await queryClient.invalidateQueries({ queryKey: ['notifications'] });
   },
 
   validateCoupon(
@@ -184,10 +310,11 @@ export const bookingService = {
     try {
       const res = await fetch('/api/bookings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authService.getAuthHeaders() },
         body: JSON.stringify(pendingBooking),
       });
-      if (res.status === 409) {
+      if (res.status === 409 || res.status === 403 || res.status === 400) {
         const errJson = (await res.json()) as { error?: string };
         return {
           ok: false,
@@ -197,7 +324,8 @@ export const bookingService = {
       if (res.ok) {
         const json = (await res.json()) as { booking?: Booking };
         if (json.booking) {
-          pendingBooking.qrPayload = json.booking.qrPayload;
+          // Always adopt server-authoritative pricing & QR payload
+          Object.assign(pendingBooking, json.booking);
         }
       }
     } catch {

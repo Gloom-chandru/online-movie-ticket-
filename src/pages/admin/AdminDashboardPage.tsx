@@ -4,10 +4,13 @@ import {
   BarChart3,
   Building2,
   Calendar,
+  CheckCircle2,
   CreditCard,
   Edit3,
+  Eye,
   Film,
   Grid,
+  History,
   LayoutDashboard,
   Monitor,
   Plus,
@@ -16,6 +19,7 @@ import {
   Ticket,
   Trash2,
   Users,
+  Wifi,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
@@ -28,7 +32,16 @@ import { getUpcomingDates } from '@/data/mockTheatres';
 import { authService } from '@/services/authService';
 import { bookingService } from '@/services/bookingService';
 import { cinemaService } from '@/services/cinemaService';
-import { Movie, SeatCategory, Showtime, User, UserRole } from '@/types';
+import {
+  AuditLogEntry,
+  Movie,
+  MovieStatus,
+  PublishStatus,
+  SeatCategory,
+  Showtime,
+  User,
+  UserRole,
+} from '@/types';
 import { formatCurrency } from '@/utils/format';
 
 type AdminSection =
@@ -42,6 +55,7 @@ type AdminSection =
   | 'users'
   | 'payments'
   | 'coupons'
+  | 'audit_logs'
   | 'reports'
   | 'settings';
 
@@ -60,13 +74,14 @@ const SIDEBAR_ITEMS: {
   { id: 'bookings', label: 'Bookings', icon: Ticket, path: '/admin/bookings' },
   { id: 'users', label: 'Users', icon: Users, path: '/admin/users' },
   { id: 'payments', label: 'Payments', icon: CreditCard, path: '/admin/payments' },
-  { id: 'coupons', label: 'Coupons', icon: BadgePercent },
+  { id: 'coupons', label: 'Coupons & Offers', icon: BadgePercent },
+  { id: 'audit_logs', label: 'Audit Logs', icon: History, path: '/admin/audit-logs' },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
-  const { dataVersion, refreshData, user: currentAdmin } = useApp();
+  const { dataVersion, refreshData, user: currentAdmin, syncConnected, offers } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -78,6 +93,7 @@ export const AdminDashboardPage: React.FC = () => {
     if (p.includes('/admin/bookings')) return 'bookings';
     if (p.includes('/admin/users')) return 'users';
     if (p.includes('/admin/payments')) return 'payments';
+    if (p.includes('/admin/audit-logs')) return 'audit_logs';
     return 'overview';
   };
 
@@ -92,8 +108,17 @@ export const AdminDashboardPage: React.FC = () => {
   const bookings = useMemo(() => bookingService.getAllBookings(), [dataVersion]);
   const [adminUsers, setAdminUsers] = useState<User[]>(() => authService.getAllUsers());
   const [userActionNotice, setUserActionNotice] = useState<string | null>(null);
+  const [adminToast, setAdminToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const users = adminUsers;
-  const coupons = useMemo(() => bookingService.getCoupons(), [dataVersion]);
+  const coupons = useMemo(() => bookingService.getCoupons(), [dataVersion, offers]);
+
+  const notifyAdmin = (type: 'ok' | 'err', text: string) => {
+    setAdminToast({ type, text });
+    window.setTimeout(() => {
+      setAdminToast((prev) => (prev?.text === text ? null : prev));
+    }, 4000);
+  };
 
   useEffect(() => {
     let active = true;
@@ -102,6 +127,11 @@ export const AdminDashboardPage: React.FC = () => {
         setAdminUsers(res.users);
       }
     });
+    if (section === 'audit_logs') {
+      bookingService.fetchAuditLogsApi(100).then((logs) => {
+        if (active) setAuditLogs(logs);
+      });
+    }
     return () => {
       active = false;
     };
@@ -125,6 +155,7 @@ export const AdminDashboardPage: React.FC = () => {
   const pageSize = 6;
 
   const [movieModalOpen, setMovieModalOpen] = useState(false);
+  const [previewMovie, setPreviewMovie] = useState<Movie | null>(null);
   const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
   const [mvTitle, setMvTitle] = useState('');
   const [mvLang, setMvLang] = useState('English');
@@ -132,6 +163,29 @@ export const AdminDashboardPage: React.FC = () => {
   const [mvRating, setMvRating] = useState(8.5);
   const [mvDuration, setMvDuration] = useState(145);
   const [mvDirector, setMvDirector] = useState('');
+  const [mvPosterUrl, setMvPosterUrl] = useState('');
+  const [mvBackdropUrl, setMvBackdropUrl] = useState('');
+  const [mvReleaseDate, setMvReleaseDate] = useState(getUpcomingDates(1)[0]);
+  const [mvStatus, setMvStatus] = useState<MovieStatus>('now_showing');
+  const [mvPublishStatus, setMvPublishStatus] = useState<PublishStatus>('PUBLISHED');
+  const [mvFeatured, setMvFeatured] = useState(true);
+  const [mvStreamProvider, setMvStreamProvider] = useState('');
+  const [mvStreamUrl, setMvStreamUrl] = useState('');
+
+  const [theatreModalOpen, setTheatreModalOpen] = useState(false);
+  const [editingTheatreId, setEditingTheatreId] = useState<string | null>(null);
+  const [thName, setThName] = useState('');
+  const [thArea, setThArea] = useState('Central Bukhara');
+  const [thAddress, setThAddress] = useState('');
+  const [thAudio, setThAudio] = useState('Dolby 7.1');
+  const [thProjection, setThProjection] = useState('4K');
+  const [thCategory, setThCategory] = useState('Premium');
+  const [thFacilities, setThFacilities] = useState('4K Projection, 7.1 Surround Sound, VIP Lounge');
+  const [thPublishStatus, setThPublishStatus] = useState<PublishStatus>('PUBLISHED');
+
+  const [newScreenName, setNewScreenName] = useState('');
+  const [newScreenRows, setNewScreenRows] = useState(8);
+  const [newScreenCols, setNewScreenCols] = useState(12);
 
   const [showModalOpen, setShowModalOpen] = useState(false);
   const [editingShowPrices, setEditingShowPrices] = useState<Showtime | null>(null);
@@ -174,11 +228,19 @@ export const AdminDashboardPage: React.FC = () => {
   const openAddMovie = () => {
     setEditingMovie(null);
     setMvTitle('');
-    setMvLang('Tamil');
+    setMvLang('Uzbek');
     setMvGenre('Action');
     setMvRating(8.4);
     setMvDuration(148);
     setMvDirector('');
+    setMvPosterUrl('');
+    setMvBackdropUrl('');
+    setMvReleaseDate(getUpcomingDates(1)[0]);
+    setMvStatus('now_showing');
+    setMvPublishStatus('PUBLISHED');
+    setMvFeatured(true);
+    setMvStreamProvider('');
+    setMvStreamUrl('');
     setMovieModalOpen(true);
   };
 
@@ -190,105 +252,149 @@ export const AdminDashboardPage: React.FC = () => {
     setMvRating(m.rating ?? 0);
     setMvDuration(m.durationMinutes ?? 130);
     setMvDirector(m.director ?? '');
+    setMvPosterUrl(m.posterUrl ?? '');
+    setMvBackdropUrl(m.backdropUrl ?? '');
+    setMvReleaseDate(m.releaseDate ?? getUpcomingDates(1)[0]);
+    setMvStatus(m.status);
+    setMvPublishStatus(m.publishStatus ?? 'PUBLISHED');
+    setMvFeatured(Boolean(m.isFeatured ?? m.trending));
+    setMvStreamProvider(m.streamingUZ?.[0]?.provider ?? '');
+    setMvStreamUrl(m.streamingUZ?.[0]?.officialUrl ?? '');
     setMovieModalOpen(true);
   };
 
-  const handleSaveMovie = (e: React.FormEvent) => {
+  const handleSaveMovie = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mvTitle.trim()) return;
-    const today = getUpcomingDates(1)[0];
-    const movie: Movie = editingMovie
-      ? {
-          ...editingMovie,
-          title: mvTitle.trim(),
-          language: mvLang,
-          genres: [mvGenre, ...editingMovie.genres.slice(1)],
-          rating: mvRating > 0 ? mvRating : null,
-          durationMinutes: mvDuration > 0 ? mvDuration : null,
-          director: mvDirector || editingMovie.director,
-          lastUpdatedAt: today,
-        }
-      : {
-          id: mvTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          title: mvTitle.trim(),
-          originalTitle: mvTitle.trim(),
-          tagline: '',
-          synopsis: `${mvTitle.trim()} theatrical listing.`,
-          industry:
-            mvLang === 'Uzbek'
-              ? 'Uzbek'
-              : ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'Bengali', 'Marathi', 'Punjabi', 'Gujarati'].includes(mvLang)
-              ? 'Indian'
-              : 'International',
-          genres: [mvGenre],
-          language: mvLang,
-          availableLanguages: [mvLang],
-          dubbedLanguages: [],
-          rating: mvRating > 0 ? mvRating : null,
-          votesCount: null,
-          durationMinutes: mvDuration > 0 ? mvDuration : null,
-          releaseDate: today,
-          releaseDateConfirmed: true,
-          releaseYear: Number(today.slice(0, 4)),
-          certificate: 'UA',
-          status: 'now_showing',
-          trending: true,
-          recommended: true,
-          formats: ['4K', '2K', 'Dolby 7.1', 'Dolby 5.1'],
-          director: mvDirector || null,
-          productionCompanies: [],
-          cast: [],
-          trailerYoutubeKey: null,
-          trailerOfficialUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(
-            mvTitle.trim() + ' trailer'
-          )}`,
-          posterUrl: null,
-          backdropUrl: null,
-          accentHex: 'var(--primary)',
-          popularityScore: 85,
-          theatricalCities: ['bukhara'],
-          streamingUZ: [],
-          similarMovieIds: [],
-          reviews: [],
-          lastUpdatedAt: today,
-          dataSource: 'VERIFIED_REFERENCE',
-        };
-    cinemaService.saveMovie(movie);
+    const today = mvReleaseDate || getUpcomingDates(1)[0];
+    const streamingUZ = mvStreamProvider.trim()
+      ? [
+          {
+            provider: mvStreamProvider.trim(),
+            region: 'UZ' as const,
+            availabilityType: 'subscription' as const,
+            officialUrl: mvStreamUrl.trim() || 'https://www.justwatch.com/',
+            verifiedRegion: true,
+            lastVerifiedAt: new Date().toISOString().slice(0, 10),
+          },
+        ]
+      : editingMovie?.streamingUZ ?? [];
+
+    const payload: Partial<Movie> = {
+      title: mvTitle.trim(),
+      originalTitle: mvTitle.trim(),
+      language: mvLang,
+      availableLanguages: [mvLang],
+      genres: editingMovie ? [mvGenre, ...editingMovie.genres.filter((g) => g !== mvGenre)] : [mvGenre],
+      rating: mvRating > 0 ? mvRating : null,
+      durationMinutes: mvDuration > 0 ? mvDuration : null,
+      director: mvDirector.trim() || null,
+      posterUrl: mvPosterUrl.trim() || null,
+      backdropUrl: mvBackdropUrl.trim() || null,
+      releaseDate: today,
+      releaseYear: Number(today.slice(0, 4)) || 2026,
+      status: mvStatus,
+      publishStatus: mvPublishStatus,
+      isFeatured: mvFeatured,
+      trending: mvFeatured,
+      theatricalCities: ['bukhara'],
+      streamingUZ,
+    };
+
+    const res = editingMovie
+      ? await cinemaService.updateMovieApi(editingMovie.id, payload)
+      : await cinemaService.createMovieApi(payload);
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
     refreshData();
     setMovieModalOpen(false);
+    notifyAdmin(
+      'ok',
+      `${editingMovie ? 'Updated' : 'Created'} "${res.movie.title}" (${res.movie.publishStatus ?? 'PUBLISHED'}). Changes synced live.`
+    );
   };
 
-  const handleDeleteMovie = (id: string) => {
-    cinemaService.deleteMovie(id);
+  const handleTogglePublishMovie = async (m: Movie) => {
+    const nextStatus: PublishStatus =
+      (m.publishStatus ?? 'PUBLISHED') === 'PUBLISHED' ? 'UNPUBLISHED' : 'PUBLISHED';
+    const res = await cinemaService.publishMovieApi(m.id, nextStatus);
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
     refreshData();
+    notifyAdmin(
+      'ok',
+      `"${m.title}" is now ${nextStatus}. Public user website updated automatically.`
+    );
   };
 
-  const handleCreateShowtime = (e: React.FormEvent) => {
+  const handleDeleteMovie = async (id: string, title: string) => {
+    const res = await cinemaService.deleteMovieApi(id);
+    if (!res.ok) {
+      notifyAdmin('err', res.error || 'Failed to delete movie.');
+      return;
+    }
+    refreshData();
+    notifyAdmin('ok', `Removed "${title}" from catalog and notified connected sessions.`);
+  };
+
+  const handleSaveTheatre = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!thName.trim()) return;
+    const payload = {
+      name: thName.trim(),
+      area: thArea.trim() || 'Central Bukhara',
+      address: thAddress.trim() || 'Bukhara, Uzbekistan',
+      audioSystem: thAudio,
+      projectionQuality: thProjection,
+      category: thCategory,
+      facilities: thFacilities
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      publishStatus: thPublishStatus,
+    };
+    const res = editingTheatreId
+      ? await cinemaService.updateTheatreApi(editingTheatreId, payload)
+      : await cinemaService.createTheatreApi(payload);
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
+    refreshData();
+    setTheatreModalOpen(false);
+    notifyAdmin('ok', `Saved theatre "${res.theatre.name}" and synced to Bukhara discovery.`);
+  };
+
+  const handleCreateShowtime = async (e: React.FormEvent) => {
     e.preventDefault();
     const th = theatres.find((t) => t.id === newShowTheatreId) ?? theatres[0];
     const scr = th?.screens[0];
     if (!th || !scr) return;
 
-    const show: Showtime = {
-      id: `show-${th.id}-${scr.id}-${newShowDate}-${newShowTime.replace(':', '')}-${Date.now()}`,
-      movieId: newShowMovieId || movies[0].id,
+    const res = await cinemaService.createShowtimeApi({
+      movieId: newShowMovieId || movies[0]?.id,
       theatreId: th.id,
       screenId: scr.id,
       date: newShowDate,
       time: newShowTime,
       format: scr.format,
-      language: 'English',
+      language: movies.find((m) => m.id === (newShowMovieId || movies[0]?.id))?.language || 'English',
       prices: th.isPremiumTier
         ? { standard: 55000, gold: 70000, premium: 90000, vip: 120000 }
         : { standard: 45000, gold: 55000, premium: 75000, vip: 95000 },
-      occupiedSeatIds: ['R6-7', 'R6-8'],
-      lockedSeatIds: [],
-      unavailableSeatIds: [],
-      status: 'available',
-    };
-    cinemaService.createShowtime(show);
+      publishStatus: 'PUBLISHED',
+    });
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
     refreshData();
     setShowModalOpen(false);
+    notifyAdmin('ok', `Published new showtime at ${th.name} (${newShowDate} ${newShowTime}).`);
   };
 
   const openPriceEditor = (s: Showtime) => {
@@ -299,28 +405,68 @@ export const AdminDashboardPage: React.FC = () => {
     setPriceVip(s.prices.vip);
   };
 
-  const handleSaveShowPrices = (e: React.FormEvent) => {
+  const handleSaveShowPrices = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingShowPrices) return;
-    cinemaService.updateShowtimePrices(editingShowPrices.id, {
-      standard: priceStandard,
-      gold: priceGold,
-      premium: pricePremium,
-      vip: priceVip,
+    const res = await cinemaService.updateShowtimeApi(editingShowPrices.id, {
+      prices: {
+        standard: priceStandard,
+        gold: priceGold,
+        premium: pricePremium,
+        vip: priceVip,
+      },
     });
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
     refreshData();
     setEditingShowPrices(null);
+    notifyAdmin('ok', 'Updated ticket pricing in backend DB. Checkout pricing synced live.');
   };
 
-  const handleRowCategoryChange = (rowLabel: string, cat: SeatCategory) => {
+  const handleCancelShow = async (s: Showtime) => {
+    const res = await cinemaService.cancelShowtimeApi(s.id, 'Cancelled via Executive Admin Dashboard');
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
+    refreshData();
+    notifyAdmin(
+      'ok',
+      `Show cancelled cleanly. ${res.notifiedCustomers} customer notification(s) dispatched.`
+    );
+  };
+
+  const handleRowCategoryChange = async (rowLabel: string, cat: SeatCategory) => {
     if (!selectedConfigTheatre || !selectedConfigScreen) return;
     const updatedMap = { ...selectedConfigScreen.rowCategories, [rowLabel]: cat };
-    cinemaService.updateScreenRowCategories(
-      selectedConfigTheatre.id,
-      selectedConfigScreen.id,
-      updatedMap
-    );
+    const res = await cinemaService.updateScreenLayoutApi(selectedConfigScreen.id, {
+      rowCategories: updatedMap,
+    });
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
     refreshData();
+    notifyAdmin('ok', `Row ${rowLabel} category updated to ${cat.toUpperCase()} safely.`);
+  };
+
+  const handleAddScreen = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedConfigTheatre || !newScreenName.trim()) return;
+    const res = await cinemaService.addScreenToTheatreApi(selectedConfigTheatre.id, {
+      name: newScreenName.trim(),
+      rowsCount: newScreenRows,
+      seatsPerRow: newScreenCols,
+    });
+    if (!res.ok) {
+      notifyAdmin('err', res.error);
+      return;
+    }
+    setNewScreenName('');
+    refreshData();
+    notifyAdmin('ok', `Added screen "${res.screen.name}" to ${selectedConfigTheatre.name}.`);
   };
 
   const filteredMovies = useMemo(() => {
@@ -358,7 +504,17 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Minimal Luxury Sidebar */}
         <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-3 xl:col-span-2 lg:self-start">
           <div className="mb-4 border-b border-[var(--border)] pb-3">
-            <Badge variant="gold">Executive Admin</Badge>
+            <div className="flex items-center justify-between gap-2">
+              <Badge variant="gold">Executive Admin</Badge>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                  syncConnected ? 'text-[var(--success)]' : 'text-[var(--text-muted)]'
+                }`}
+                title="Real-time Socket.IO Sync Status"
+              >
+                <Wifi className="h-3 w-3" /> {syncConnected ? 'Live' : 'Sync'}
+              </span>
+            </div>
             <h1 className="font-heading mt-2 text-lg font-bold text-[var(--text-heading)]">
               NOVA Streams Control
             </h1>
@@ -390,6 +546,27 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* Main Content */}
         <div className="space-y-6 lg:col-span-9 xl:col-span-10">
+          {adminToast && (
+            <div
+              className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium ${
+                adminToast.type === 'ok'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary-hover)]'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                {adminToast.text}
+              </span>
+              <button
+                type="button"
+                onClick={() => setAdminToast(null)}
+                className="text-xs font-semibold underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {section === 'overview' && (
             <>
               {/* Analytics KPI Cards */}
@@ -517,55 +694,87 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-3 pr-4">Language</th>
                       <th className="py-3 pr-4">Genres</th>
                       <th className="py-3 pr-4">Rating</th>
-                      <th className="py-3 pr-4">Status</th>
+                      <th className="py-3 pr-4">Category</th>
+                      <th className="py-3 pr-4">Publishing</th>
                       <th className="py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/60">
-                    {pagedMovies.map((m) => (
-                      <tr key={m.id} className="hover:bg-[var(--surface)]">
-                        <td className="font-movie py-3 pr-4 font-semibold text-[var(--text-heading)]">
-                          {m.title}
-                        </td>
-                        <td className="py-3 pr-4 text-[var(--primary)]">{m.language}</td>
-                        <td className="py-3 pr-4 text-[var(--text-muted)]">{m.genres.join(', ')}</td>
-                        <td className="py-3 pr-4 font-semibold text-[var(--primary)]">
-                          {m.rating !== null ? m.rating.toFixed(1) : 'N/A'}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <Badge
-                            variant={
-                              m.status === 'now_showing'
-                                ? 'gold'
-                                : m.status === 'upcoming'
-                                ? 'burgundy'
-                                : 'success'
-                            }
-                          >
-                            {m.status === 'now_showing'
-                              ? 'Now Showing'
-                              : m.status === 'upcoming'
-                              ? 'Upcoming'
-                              : 'Streaming'}
-                          </Badge>
-                        </td>
-                        <td className="py-3 text-right">
-                          <div className="inline-flex gap-1.5">
-                            <Button size="sm" variant="ghost" onClick={() => openEditMovie(m)}>
-                              <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-[var(--primary-hover)]"
-                              onClick={() => handleDeleteMovie(m.id)}
+                    {pagedMovies.map((m) => {
+                      const pub = m.publishStatus ?? 'PUBLISHED';
+                      return (
+                        <tr key={m.id} className="hover:bg-[var(--surface)]">
+                          <td className="font-movie py-3 pr-4 font-semibold text-[var(--text-heading)]">
+                            {m.title}
+                          </td>
+                          <td className="py-3 pr-4 text-[var(--primary)]">{m.language}</td>
+                          <td className="py-3 pr-4 text-[var(--text-muted)]">{m.genres.join(', ')}</td>
+                          <td className="py-3 pr-4 font-semibold text-[var(--primary)]">
+                            {m.rating !== null ? m.rating.toFixed(1) : 'N/A'}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <Badge
+                              variant={
+                                m.status === 'now_showing'
+                                  ? 'gold'
+                                  : m.status === 'upcoming'
+                                  ? 'burgundy'
+                                  : 'success'
+                              }
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                              {m.status === 'now_showing'
+                                ? 'Now Showing'
+                                : m.status === 'upcoming'
+                                ? 'Upcoming'
+                                : 'Streaming'}
+                            </Badge>
+                          </td>
+                          <td className="py-3 pr-4">
+                            <Badge
+                              variant={
+                                pub === 'PUBLISHED'
+                                  ? 'success'
+                                  : pub === 'DRAFT'
+                                  ? 'default'
+                                  : 'burgundy'
+                              }
+                            >
+                              {pub}
+                            </Badge>
+                          </td>
+                          <td className="py-3 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Preview Movie"
+                                onClick={() => setPreviewMovie(m)}
+                              >
+                                <Eye className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => void handleTogglePublishMovie(m)}
+                              >
+                                {pub === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => openEditMovie(m)}>
+                                <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-[var(--primary-hover)]"
+                                onClick={() => void handleDeleteMovie(m.id, m.title)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -604,10 +813,29 @@ export const AdminDashboardPage: React.FC = () => {
                     Bukhara Partner Theatres
                   </h2>
                   <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
-                    Strictly configured for Ark Cinema & Kino Theatre in Bukhara, Uzbekistan.
+                    Manage Ark Cinema, Kino Theatre, or add/update Bukhara venues synced live.
                   </p>
                 </div>
-                <Badge variant="gold">2 Active Cinemas • Bukhara</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="gold">{theatres.length} Cinemas • Bukhara</Badge>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setEditingTheatreId(null);
+                      setThName('');
+                      setThArea('Central Bukhara');
+                      setThAddress('Bukhara, Uzbekistan');
+                      setThAudio('Dolby 7.1');
+                      setThProjection('4K');
+                      setThCategory('Premium');
+                      setThFacilities('4K Projection, 7.1 Surround Sound, VIP Lounge');
+                      setThPublishStatus('PUBLISHED');
+                      setTheatreModalOpen(true);
+                    }}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Theatre
+                  </Button>
+                </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {theatres.map((t) => (
@@ -628,7 +856,27 @@ export const AdminDashboardPage: React.FC = () => {
                           {t.area} • Bukhara, Uzbekistan
                         </p>
                       </div>
-                      <Badge variant={t.isPremiumTier ? 'gold' : 'success'}>{t.status}</Badge>
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant={t.isPremiumTier ? 'gold' : 'success'}>{t.status}</Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setEditingTheatreId(t.id);
+                            setThName(t.name);
+                            setThArea(t.area);
+                            setThAddress(t.address);
+                            setThAudio(t.audioSystem);
+                            setThProjection(t.projectionQuality);
+                            setThCategory(t.category);
+                            setThFacilities(t.facilities.join(', '));
+                            setThPublishStatus(t.publishStatus ?? 'PUBLISHED');
+                            setTheatreModalOpen(true);
+                          }}
+                        >
+                          <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
+                        </Button>
+                      </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       <Badge variant="gold">{t.projectionQuality} Projection</Badge>
@@ -683,30 +931,69 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {selectedConfigScreen && (
-                <div className="mt-5 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-                  {selectedConfigScreen.rows.map((rowLabel) => (
-                    <div
-                      key={rowLabel}
-                      className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"
-                    >
-                      <span className="font-semibold text-[var(--text-heading)]">
-                        Row {rowLabel} ({selectedConfigScreen.seatsPerRow} seats)
-                      </span>
-                      <select
-                        value={selectedConfigScreen.rowCategories[rowLabel]}
-                        onChange={(e) =>
-                          handleRowCategoryChange(rowLabel, e.target.value as SeatCategory)
-                        }
-                        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[13px] text-[var(--primary)]"
+                <>
+                  <div className="mt-5 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+                    {selectedConfigScreen.rows.map((rowLabel) => (
+                      <div
+                        key={rowLabel}
+                        className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"
                       >
-                        <option value="standard">Standard</option>
-                        <option value="gold">Gold</option>
-                        <option value="premium">Premium</option>
-                        <option value="vip">VIP</option>
-                      </select>
+                        <span className="font-semibold text-[var(--text-heading)]">
+                          Row {rowLabel} ({selectedConfigScreen.seatsPerRow} seats)
+                        </span>
+                        <select
+                          value={selectedConfigScreen.rowCategories[rowLabel]}
+                          onChange={(e) =>
+                            void handleRowCategoryChange(rowLabel, e.target.value as SeatCategory)
+                          }
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[13px] text-[var(--primary)]"
+                        >
+                          <option value="standard">Standard</option>
+                          <option value="gold">Gold</option>
+                          <option value="premium">Premium</option>
+                          <option value="vip">VIP</option>
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                  <form onSubmit={handleAddScreen} className="mt-6 flex flex-wrap items-end gap-3 border-t border-[var(--border)] pt-4">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-medium text-[var(--text-muted)]">New Screen Name</label>
+                      <input
+                        type="text"
+                        value={newScreenName}
+                        onChange={(e) => setNewScreenName(e.target.value)}
+                        placeholder="Hall 3 • IMAX 4K"
+                        className="h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
+                      />
                     </div>
-                  ))}
-                </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-medium text-[var(--text-muted)]">Rows</label>
+                      <input
+                        type="number"
+                        min={4}
+                        max={16}
+                        value={newScreenRows}
+                        onChange={(e) => setNewScreenRows(Number(e.target.value))}
+                        className="h-9 w-20 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 text-[13px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-medium text-[var(--text-muted)]">Cols</label>
+                      <input
+                        type="number"
+                        min={6}
+                        max={20}
+                        value={newScreenCols}
+                        onChange={(e) => setNewScreenCols(Number(e.target.value))}
+                        className="h-9 w-20 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 text-[13px]"
+                      />
+                    </div>
+                    <Button type="submit" size="sm">
+                      <Plus className="h-3.5 w-3.5" /> Add Screen
+                    </Button>
+                  </form>
+                </>
               )}
             </div>
           )}
@@ -753,14 +1040,33 @@ export const AdminDashboardPage: React.FC = () => {
                             {formatCurrency(s.prices.premium)} / {formatCurrency(s.prices.vip)}
                           </td>
                           <td className="py-3 pr-4">
-                            <Badge variant={s.status === 'available' ? 'success' : 'gold'}>
+                            <Badge
+                              variant={
+                                s.status === 'available'
+                                  ? 'success'
+                                  : s.status === 'cancelled'
+                                  ? 'burgundy'
+                                  : 'gold'
+                              }
+                            >
                               {s.status}
                             </Badge>
                           </td>
                           <td className="py-3 text-right">
-                            <Button size="sm" variant="ghost" onClick={() => openPriceEditor(s)}>
-                              <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
-                            </Button>
+                            <div className="inline-flex items-center gap-1">
+                              <Button size="sm" variant="ghost" onClick={() => openPriceEditor(s)}>
+                                <Edit3 className="h-3.5 w-3.5 text-[var(--primary)]" />
+                              </Button>
+                              {s.status !== 'cancelled' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void handleCancelShow(s)}
+                                >
+                                  Cancel
+                                </Button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -914,19 +1220,27 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">Privilege Coupons</h2>
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   if (!couponCode.trim()) return;
-                  bookingService.saveCoupon({
+                  const res = await bookingService.saveOfferApi({
                     code: couponCode.trim().toUpperCase(),
+                    title: `${couponCode.trim().toUpperCase()} Bukhara Privilege`,
+                    subtitle: `Flat ${formatCurrency(couponValue)} privilege discount`,
                     description: `Flat ${formatCurrency(couponValue)} privilege discount`,
                     discountType: 'flat',
                     value: couponValue,
                     minOrder: 40000,
                     active: true,
+                    publishStatus: 'PUBLISHED',
                   });
+                  if (!res.ok) {
+                    notifyAdmin('err', res.error);
+                    return;
+                  }
                   refreshData();
                   setCouponCode('');
+                  notifyAdmin('ok', `Offer ${res.offer.code} saved and synced to public Offers & Checkout.`);
                 }}
                 className="mt-4 flex flex-wrap gap-2"
               >
@@ -964,9 +1278,12 @@ export const AdminDashboardPage: React.FC = () => {
                     <Button
                       size="sm"
                       variant={c.active ? 'secondary' : 'outline'}
-                      onClick={() => {
-                        bookingService.saveCoupon({ ...c, active: !c.active });
-                        refreshData();
+                      onClick={async () => {
+                        const res = await bookingService.saveOfferApi({ ...c, active: !c.active });
+                        if (res.ok) {
+                          refreshData();
+                          notifyAdmin('ok', `Offer ${c.code} set to ${!c.active ? 'Active' : 'Paused'}.`);
+                        }
                       }}
                     >
                       {c.active ? 'Active' : 'Paused'}
@@ -974,6 +1291,62 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {section === 'audit_logs' && (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading text-xl font-bold text-[var(--text-heading)]">
+                    Admin Activity & Audit Logs
+                  </h2>
+                  <p className="text-[13px] text-[var(--text-muted)]">
+                    Immutable record of admin content changes, publishing actions, and pricing updates.
+                  </p>
+                </div>
+                <Badge variant="gold">{auditLogs.length} Recorded Events</Badge>
+              </div>
+              {auditLogs.length === 0 ? (
+                <p className="text-sm text-[var(--text-muted)]">
+                  No administrative modifications logged yet in this database cycle.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[13px]">
+                    <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
+                      <tr>
+                        <th className="py-3 pr-4">Timestamp</th>
+                        <th className="py-3 pr-4">Admin</th>
+                        <th className="py-3 pr-4">Action</th>
+                        <th className="py-3 pr-4">Entity</th>
+                        <th className="py-3 pr-4">Updated Values</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border)]/60">
+                      {auditLogs.map((log) => (
+                        <tr key={log.id}>
+                          <td className="py-3 pr-4 text-[12px] text-[var(--text-muted)]">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </td>
+                          <td className="py-3 pr-4 font-medium text-[var(--text-heading)]">
+                            {log.adminEmail || log.adminId}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <Badge variant="gold">{log.action}</Badge>
+                          </td>
+                          <td className="py-3 pr-4 text-[var(--text-heading)]">
+                            {log.entityType} • <span className="font-mono text-xs">{log.entityId}</span>
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[12px] text-[var(--text-muted)]">
+                            {log.updatedValues ? JSON.stringify(log.updatedValues) : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -1053,15 +1426,202 @@ export const AdminDashboardPage: React.FC = () => {
               className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
             />
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={mvStatus}
+              onChange={(e) => setMvStatus(e.target.value as MovieStatus)}
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
+            >
+              <option value="now_showing">Now Showing</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="streaming">Now Streaming</option>
+            </select>
+            <select
+              value={mvPublishStatus}
+              onChange={(e) => setMvPublishStatus(e.target.value as PublishStatus)}
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
+            >
+              <option value="DRAFT">DRAFT (Hidden)</option>
+              <option value="PUBLISHED">PUBLISHED (Live)</option>
+              <option value="UNPUBLISHED">UNPUBLISHED</option>
+              <option value="ARCHIVED">ARCHIVED</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={mvDirector}
+              onChange={(e) => setMvDirector(e.target.value)}
+              placeholder="Director Name"
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
+            />
+            <input
+              type="date"
+              value={mvReleaseDate}
+              onChange={(e) => setMvReleaseDate(e.target.value)}
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
+            />
+          </div>
           <input
-            type="text"
-            value={mvDirector}
-            onChange={(e) => setMvDirector(e.target.value)}
-            placeholder="Director Name"
+            type="url"
+            value={mvPosterUrl}
+            onChange={(e) => setMvPosterUrl(e.target.value)}
+            placeholder="Poster Image URL (optional)"
             className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
           />
+          <input
+            type="url"
+            value={mvBackdropUrl}
+            onChange={(e) => setMvBackdropUrl(e.target.value)}
+            placeholder="Backdrop Image URL (optional)"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-heading)]"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={mvStreamProvider}
+              onChange={(e) => setMvStreamProvider(e.target.value)}
+              placeholder="Streaming Provider (e.g. Netflix)"
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
+            />
+            <input
+              type="url"
+              value={mvStreamUrl}
+              onChange={(e) => setMvStreamUrl(e.target.value)}
+              placeholder="Official Streaming URL"
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-heading)]"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-[13px] text-[var(--text-body)]">
+            <input
+              type="checkbox"
+              checked={mvFeatured}
+              onChange={(e) => setMvFeatured(e.target.checked)}
+              className="accent-[var(--primary)]"
+            />
+            Feature on Homepage Hero / Trending
+          </label>
           <Button type="submit" className="w-full">
-            {editingMovie ? 'Update Movie' : 'Save Movie'}
+            {editingMovie ? 'Update & Sync Movie' : 'Save Movie to Backend'}
+          </Button>
+        </form>
+      </Modal>
+
+      {/* Movie Preview Modal */}
+      <Modal
+        open={Boolean(previewMovie)}
+        onClose={() => setPreviewMovie(null)}
+        title={`Customer Preview: ${previewMovie?.title ?? ''}`}
+        maxWidthClass="max-w-lg"
+      >
+        {previewMovie && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Badge variant="gold">{previewMovie.publishStatus ?? 'PUBLISHED'}</Badge>
+              <span className="text-[13px] text-[var(--text-muted)]">
+                {previewMovie.language} • {previewMovie.genres.join(', ')}
+              </span>
+            </div>
+            <p className="text-sm text-[var(--text-body)]">{previewMovie.synopsis}</p>
+            {previewMovie.posterUrl && (
+              <img
+                src={previewMovie.posterUrl}
+                alt={previewMovie.title}
+                className="h-56 w-full rounded-xl object-cover"
+              />
+            )}
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setPreviewMovie(null)}>
+                Close Preview
+              </Button>
+              {(previewMovie.publishStatus ?? 'PUBLISHED') !== 'PUBLISHED' && (
+                <Button
+                  onClick={async () => {
+                    await handleTogglePublishMovie(previewMovie);
+                    setPreviewMovie(null);
+                  }}
+                >
+                  Publish Live Now
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Add / Edit Theatre Modal */}
+      <Modal
+        open={theatreModalOpen}
+        onClose={() => setTheatreModalOpen(false)}
+        title={editingTheatreId ? 'Edit Bukhara Theatre' : 'Add Bukhara Theatre'}
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSaveTheatre} className="space-y-3">
+          <input
+            type="text"
+            value={thName}
+            onChange={(e) => setThName(e.target.value)}
+            placeholder="Theatre Name"
+            required
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={thArea}
+              onChange={(e) => setThArea(e.target.value)}
+              placeholder="Area (e.g. Central Bukhara)"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+            />
+            <select
+              value={thPublishStatus}
+              onChange={(e) => setThPublishStatus(e.target.value as PublishStatus)}
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px]"
+            >
+              <option value="PUBLISHED">PUBLISHED</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="UNPUBLISHED">UNPUBLISHED</option>
+            </select>
+          </div>
+          <input
+            type="text"
+            value={thAddress}
+            onChange={(e) => setThAddress(e.target.value)}
+            placeholder="Address in Bukhara, Uzbekistan"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+          />
+          <div className="grid grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={thProjection}
+              onChange={(e) => setThProjection(e.target.value)}
+              placeholder="4K"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px]"
+            />
+            <input
+              type="text"
+              value={thAudio}
+              onChange={(e) => setThAudio(e.target.value)}
+              placeholder="Dolby 7.1"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px]"
+            />
+            <input
+              type="text"
+              value={thCategory}
+              onChange={(e) => setThCategory(e.target.value)}
+              placeholder="Premium"
+              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px]"
+            />
+          </div>
+          <input
+            type="text"
+            value={thFacilities}
+            onChange={(e) => setThFacilities(e.target.value)}
+            placeholder="Comma-separated facilities"
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px]"
+          />
+          <Button type="submit" className="w-full">
+            Save Theatre
           </Button>
         </form>
       </Modal>

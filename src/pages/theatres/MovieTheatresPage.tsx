@@ -71,7 +71,7 @@ export const MovieTheatresPage: React.FC = () => {
         return { theatre, shows };
       })
       .filter((entry) => entry.shows.length > 0);
-  }, [movie, selectedDate, bukharaTheatres, onlyAvailable, formatFilter, maxPrice, timeSlot]);
+  }, [movie, selectedDate, bukharaTheatres, onlyAvailable, formatFilter, maxPrice, timeSlot, dataVersion]);
 
   if (!movie) {
     return (

@@ -59,11 +59,13 @@ export const MovieDetailsPage: React.FC = () => {
     return {
       ...baseMovie,
       ...enriched,
+      posterUrl: baseMovie.posterUrl || enriched.posterUrl || null,
+      backdropUrl: baseMovie.backdropUrl || enriched.backdropUrl || null,
       cast: enriched.cast && enriched.cast.length > 0 ? enriched.cast : baseMovie.cast,
       streamingUZ:
-        enriched.streamingUZ && enriched.streamingUZ.length > 0
-          ? enriched.streamingUZ
-          : baseMovie.streamingUZ,
+        baseMovie.streamingUZ && baseMovie.streamingUZ.length > 0
+          ? baseMovie.streamingUZ
+          : enriched.streamingUZ || [],
       productionCompanies:
         enriched.productionCompanies && enriched.productionCompanies.length > 0
           ? enriched.productionCompanies

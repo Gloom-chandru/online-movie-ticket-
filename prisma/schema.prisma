@@ -23,6 +23,13 @@ enum MovieStatus {
   ARCHIVED
 }
 
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
 enum LanguageType {
   ORIGINAL
   DUBBED
@@ -134,8 +141,9 @@ model Theatre {
   audioSystem       String   @map("audio_system")
   projectionQuality String   @map("projection_quality")
   category          String
-  status            String   @default("ACTIVE")
-  partnerId         String   @map("partner_id")
+  status            String        @default("ACTIVE")
+  publishStatus     PublishStatus @default(PUBLISHED) @map("publish_status")
+  partnerId         String        @map("partner_id")
   createdAt         DateTime @default(now()) @map("created_at")
 
   city     City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
@@ -205,8 +213,10 @@ model Movie {
   runtime              Int?
   rating               Float?
   certification        String?
-  movieStatus          MovieStatus @default(NOW_SHOWING) @map("movie_status")
-  lastUpdatedAt        DateTime    @updatedAt @map("last_updated_at")
+  movieStatus          MovieStatus   @default(NOW_SHOWING) @map("movie_status")
+  publishStatus        PublishStatus @default(PUBLISHED) @map("publish_status")
+  isFeatured           Boolean       @default(false) @map("is_featured")
+  lastUpdatedAt        DateTime      @updatedAt @map("last_updated_at")
 
   genres             MovieGenre[]
   languages          MovieLanguage[]
@@ -344,8 +354,9 @@ model Show {
   standardPrice Int      @map("standard_price")
   goldPrice     Int      @map("gold_price")
   premiumPrice  Int      @map("premium_price")
-  vipPrice      Int      @map("vip_price")
-  status        String   @default("available")
+  vipPrice      Int           @map("vip_price")
+  status        String        @default("available")
+  publishStatus PublishStatus @default(PUBLISHED) @map("publish_status")
 
   theatre      Theatre       @relation(fields: [theatreId], references: [id], onDelete: Cascade)
   screen       Screen        @relation(fields: [screenId], references: [id], onDelete: Cascade)
@@ -470,4 +481,60 @@ model PaymentEvent {
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 
   @@map("payment_events")
+}
+
+// ==========================================
+// OFFERS, NOTIFICATIONS & AUDIT LOGS
+// ==========================================
+
+model Offer {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  title         String
+  subtitle      String
+  description   String
+  discountType  String        @default("flat") @map("discount_type")
+  value         Int
+  maxDiscount   Int?          @map("max_discount")
+  minOrder      Int           @default(40000) @map("min_order")
+  badge         String        @default("PRIVILEGE")
+  validUntil    String        @default("2026-12-31") @map("valid_until")
+  accentHex     String        @default("#E11D48") @map("accent_hex")
+  active        Boolean       @default(true)
+  publishStatus PublishStatus @default(PUBLISHED) @map("publish_status")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@map("offers")
+}
+
+model CustomerNotification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  bookingId String?  @map("booking_id")
+  showId    String?  @map("show_id")
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("customer_notifications")
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  adminId        String   @map("admin_id")
+  adminEmail     String?  @map("admin_email")
+  action         String
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  previousValues String?  @map("previous_values")
+  updatedValues  String?  @map("updated_values")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
 }

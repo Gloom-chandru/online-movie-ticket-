@@ -12,7 +12,9 @@ export type StreamingAvailabilityType =
   | 'purchase'
   | 'free_with_ads';
 
-export type ShowtimeStatus = 'available' | 'filling_fast' | 'sold_out';
+export type PublishStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED' | 'ARCHIVED';
+
+export type ShowtimeStatus = 'available' | 'filling_fast' | 'sold_out' | 'cancelled';
 
 export type SeatPreference =
   | 'best_overall'
@@ -199,6 +201,8 @@ export interface Movie {
   reviews: MovieReview[];
   lastUpdatedAt: string;
   dataSource: 'TMDB_LIVE' | 'VERIFIED_REFERENCE';
+  publishStatus?: PublishStatus;
+  isFeatured?: boolean;
 }
 
 export interface City {
@@ -241,6 +245,7 @@ export interface Theatre {
   facilities: string[];
   partnerId: string;
   screens: Screen[];
+  publishStatus?: PublishStatus;
 }
 
 export interface Showtime {
@@ -257,6 +262,7 @@ export interface Showtime {
   lockedSeatIds: string[];
   unavailableSeatIds: string[];
   status: ShowtimeStatus;
+  publishStatus?: PublishStatus;
 }
 
 export interface Seat {
@@ -309,13 +315,20 @@ export interface User {
 }
 
 export interface Coupon {
+  id?: string;
   code: string;
+  title?: string;
+  subtitle?: string;
   description: string;
   discountType: 'percent' | 'flat';
   value: number;
   maxDiscount?: number;
   minOrder: number;
+  badge?: string;
+  validUntil?: string;
+  accentHex?: string;
   active: boolean;
+  publishStatus?: PublishStatus;
 }
 
 export interface BookedSeatSummary {
@@ -365,10 +378,41 @@ export interface OfferItem {
   id: string;
   title: string;
   subtitle: string;
+  description?: string;
   code: string;
   badge: string;
   validUntil: string;
   accentHex: string;
+  discountType?: 'percent' | 'flat';
+  value?: number;
+  maxDiscount?: number;
+  minOrder?: number;
+  active?: boolean;
+  publishStatus?: PublishStatus;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  adminId: string;
+  adminEmail?: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  previousValues?: Record<string, unknown> | null;
+  updatedValues?: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface CustomerNotification {
+  id: string;
+  userId: string;
+  bookingId?: string;
+  showId?: string;
+  type: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
 }
 
 export interface MovieReminder {

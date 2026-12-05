@@ -38,6 +38,8 @@ export const ProfileDashboardPage: React.FC = () => {
     logout,
     dataVersion,
     refreshData,
+    notifications,
+    markNotificationRead,
   } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
@@ -247,6 +249,26 @@ export const ProfileDashboardPage: React.FC = () => {
 
         {/* Main Panel */}
         <div className="space-y-6 lg:col-span-9">
+          {notifications.some((n) => !n.read) && (
+            <div className="space-y-2">
+              {notifications
+                .filter((n) => !n.read)
+                .map((n) => (
+                  <div
+                    key={n.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-4 py-3 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold text-[var(--primary-hover)]">{n.title}</p>
+                      <p className="text-[13px] text-[var(--text-body)]">{n.message}</p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => void markNotificationRead(n.id)}>
+                      Dismiss
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          )}
           {activeTab === 'overview' && (
             <>
               <div className="grid gap-4 sm:grid-cols-3">

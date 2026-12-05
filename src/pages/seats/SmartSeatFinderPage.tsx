@@ -24,6 +24,7 @@ import { SmartSeatPanel } from '@/components/seats/SmartSeatPanel';
 import { useApp } from '@/context/AppContext';
 import { cinemaService } from '@/services/cinemaService';
 import { paymentService } from '@/services/paymentService';
+import { realtimeClient } from '@/services/realtimeClient';
 import { Seat, SeatPreference, SeatRecommendation } from '@/types';
 import { formatCurrency, formatDateLabel } from '@/utils/format';
 import { buildAuditoriumSeats, getSeatRecommendations } from '@/utils/seatRecommendation';
@@ -36,6 +37,14 @@ export const SmartSeatFinderPage: React.FC = () => {
   const { user, setBookingDraft, dataVersion } = useApp();
 
   const bundle = useMemo(() => (id ? cinemaService.getShowtimeById(id) : null), [id, dataVersion]);
+
+  useEffect(() => {
+    if (!id) return;
+    realtimeClient.joinShowRoom(id);
+    return () => {
+      realtimeClient.leaveShowRoom(id);
+    };
+  }, [id]);
 
   const [viewMode, setViewMode] = useState<'split' | '2d' | '3d'>('split');
   const [groupSize, setGroupSize] = useState<number>(2);

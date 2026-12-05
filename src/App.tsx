@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AppProvider } from '@/context/AppContext';
+import { queryClient } from '@/services/queryClient';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { ForgotPasswordPage, LoginPage, RegisterPage } from '@/pages/auth/AuthPages';
 import { BookingSuccessPage } from '@/pages/booking/BookingSuccessPage';
@@ -30,8 +32,9 @@ const ScrollToTop: React.FC = () => {
 export function App() {
   return (
     <ErrorBoundary>
-      <AppProvider>
-        <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <AppProvider>
+          <BrowserRouter>
         <ScrollToTop />
         <MainLayout>
           <Routes>
@@ -137,6 +140,14 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/admin/audit-logs"
+              element={
+                <ProtectedRoute allowedRoles={['ADMIN']}>
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Fallback 404 */}
             <Route path="*" element={<NotFoundPage />} />
@@ -144,6 +155,7 @@ export function App() {
         </MainLayout>
       </BrowserRouter>
     </AppProvider>
+    </QueryClientProvider>
     </ErrorBoundary>
   );
 }
