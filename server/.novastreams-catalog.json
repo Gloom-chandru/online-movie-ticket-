@@ -35,7 +35,7 @@
       "cast": [],
       "trailerYoutubeKey": null,
       "trailerOfficialUrl": null,
-      "posterUrl": "https://www.imdb.com/title/tt5440700/mediaindex/",
+      "posterUrl": "https://m.media-amazon.com/images/M/MV5BMjU0Y2NmYmQtZGY1MS00MTVlLTliMTgtMzkwN2I0NGQ2NzYxXkEyXkFqcGc@._V1_.jpg",
       "backdropUrl": null,
       "accentHex": "#E11D48",
       "popularityScore": 85,
@@ -263,6 +263,48 @@
     }
   ],
   "showtimes": [
+    {
+      "id": "show-kino-theatre-bukhara-kino-hall-1-2026-12-05-1900-mxa0jz2z",
+      "movieId": "theri-mxa0ei1s",
+      "theatreId": "kino-theatre-bukhara",
+      "screenId": "kino-hall-1",
+      "date": "2026-12-05",
+      "time": "19:00",
+      "format": "4K • Dolby 7.1",
+      "language": "Uzbek",
+      "prices": {
+        "standard": 55000,
+        "gold": 70000,
+        "premium": 90000,
+        "vip": 120000
+      },
+      "occupiedSeatIds": [],
+      "lockedSeatIds": [],
+      "unavailableSeatIds": [],
+      "status": "available",
+      "publishStatus": "PUBLISHED"
+    },
+    {
+      "id": "show-ark-cinema-bukhara-ark-hall-1-2026-12-05-1900-mxa0ju97",
+      "movieId": "theri-mxa0ei1s",
+      "theatreId": "ark-cinema-bukhara",
+      "screenId": "ark-hall-1",
+      "date": "2026-12-05",
+      "time": "19:00",
+      "format": "2K • Dolby 5.1",
+      "language": "Uzbek",
+      "prices": {
+        "standard": 45000,
+        "gold": 55000,
+        "premium": 75000,
+        "vip": 95000
+      },
+      "occupiedSeatIds": [],
+      "lockedSeatIds": [],
+      "unavailableSeatIds": [],
+      "status": "available",
+      "publishStatus": "PUBLISHED"
+    },
     {
       "id": "show-ark-cinema-bukhara-ark-hall-1-2026-12-05-1100",
       "movieId": "violent-night-2-2026",
@@ -6169,6 +6211,77 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_1796451020891_6mp8",
+      "adminId": "admin-demo-1",
+      "adminEmail": "admin@novastreams.uz",
+      "action": "CREATE",
+      "entityType": "SHOWTIME",
+      "entityId": "show-kino-theatre-bukhara-kino-hall-1-2026-12-05-1900-mxa0jz2z",
+      "previousValues": null,
+      "updatedValues": {
+        "movieId": "theri-mxa0ei1s",
+        "theatreId": "kino-theatre-bukhara",
+        "screenId": "kino-hall-1",
+        "date": "2026-12-05",
+        "time": "19:00",
+        "prices": {
+          "standard": 55000,
+          "gold": 70000,
+          "premium": 90000,
+          "vip": 120000
+        }
+      },
+      "createdAt": "2026-12-05T06:10:20.891Z"
+    },
+    {
+      "id": "aud_1796451014635_s5t5",
+      "adminId": "admin-demo-1",
+      "adminEmail": "admin@novastreams.uz",
+      "action": "CREATE",
+      "entityType": "SHOWTIME",
+      "entityId": "show-ark-cinema-bukhara-ark-hall-1-2026-12-05-1900-mxa0ju97",
+      "previousValues": null,
+      "updatedValues": {
+        "movieId": "theri-mxa0ei1s",
+        "theatreId": "ark-cinema-bukhara",
+        "screenId": "ark-hall-1",
+        "date": "2026-12-05",
+        "time": "19:00",
+        "prices": {
+          "standard": 45000,
+          "gold": 55000,
+          "premium": 75000,
+          "vip": 95000
+        }
+      },
+      "createdAt": "2026-12-05T06:10:14.635Z"
+    },
+    {
+      "id": "aud_1796450968697_1r8w",
+      "adminId": "admin-demo-1",
+      "adminEmail": "admin@novastreams.uz",
+      "action": "UPDATE",
+      "entityType": "MOVIE",
+      "entityId": "theri-mxa0ei1s",
+      "previousValues": {
+        "title": "theri",
+        "posterUrl": "https://www.imdb.com/title/tt5440700/mediaindex/",
+        "backdropUrl": null,
+        "status": "now_showing",
+        "publishStatus": "PUBLISHED",
+        "language": "Uzbek"
+      },
+      "updatedValues": {
+        "title": "theri",
+        "posterUrl": "https://m.media-amazon.com/images/M/MV5BMjU0Y2NmYmQtZGY1MS00MTVlLTliMTgtMzkwN2I0NGQ2NzYxXkEyXkFqcGc@._V1_.jpg",
+        "backdropUrl": null,
+        "status": "now_showing",
+        "publishStatus": "PUBLISHED",
+        "language": "Uzbek"
+      },
+      "createdAt": "2026-12-05T06:09:28.697Z"
+    },
+    {
       "id": "aud_1796450778827_11t0",
       "adminId": "admin-demo-1",
       "adminEmail": "admin@novastreams.uz",
@@ -6729,5 +6842,5 @@
     }
   ],
   "notifications": [],
-  "updatedAt": "2026-12-05T06:06:18.827Z"
+  "updatedAt": "2026-12-05T06:10:20.891Z"
 }
